@@ -1273,3 +1273,148 @@ ui projections и scripts/simulation/checkArchitecture. Остальные фа�
 
 Все критерии этапа 6 выполнены с явно сохранённым совместимым per-unit diagnostic
 tracking, разрешённым условиями этапа. Этапы 7 и 8 не начаты.
+
+## Этап 7 — самостоятельный Three.js Renderer
+
+Дата: 10 декабря 2026 г. **ЭТАП 7 ЗАВЕРШЁН.** Этап 8 не начинался.
+
+### Результат и состав изменений
+
+Графика полностью вынесена из app/startApplication в самостоятельный Renderer.
+Итоговое дерево, контракты и владельцы подробно описаны в
+[разделе 16 архитектуры](ARCHITECTURE_PLAN.md#16-фактическая-архитектура-после-этапа-7).
+Rendering содержит core, scene, units, groups, animation, controls, debug, resources;
+пустые effects/lighting/lifecycle wrappers не создавались.
+
+Пять прежних unit-модулей перенесены из rendering/ в rendering/units и дополнены.
+createDebugView заменён debug/debugRenderer; прежние реализации удалены.
+Созданы core/{createBattleRenderer,rendererTypes,simulationRenderView,renderLoop},
+scene/{createBattleScene,createBattlefield}, units/unitRenderer,
+groups/groupRenderer, animation/animationController, controls/{cameraController,picking},
+resources/resourceManager и integration/createSimulationRenderView. App теперь только
+связывает системы, UI и отдельный runner RAF; добавлен Vite HMR cleanup.
+
+Публичный API: start/stop/resize/reset/setDebug/setCameraMode/setSelectedUnit/
+setSimulationView/getMetrics/dispose. Внутренние Scene, camera, meshes и WebGLRenderer
+не выходят в App. onUnitSelect получает unitId|null. SimulationRenderView — живые
+read-only units/unitById/battleGroups/elapsed/world config без покадрового копирования
+контекста и без mutation API. UnitState/GroupState и все файлы Simulation/Game/Data
+остались неизменны.
+
+UnitRenderer хранит Map по существующему ID; обновляет позиции, ориентацию,
+процедурные состояния и HP bars, освобождает удалённые visuals. VisualDefinition
+владеет радиусом модели, масштабом/смещением и цветом; боевой radius не используется
+для построения модели. Resolver позволяет менять visual одного Kind без изменения
+HP, скорости, cooldown, targetId, маршрута и других полей. AnimationController
+производит idle/movement/attack/hit/knockback/death/healing из существующего состояния,
+не вызывает боевых операций. GroupRenderer показывает bounds/anchor/direction;
+DebugRenderer — slots, route/endpoint, target и visible hexes. Диагностический
+collector продолжает работу при выключенных overlays; JSON не менялся.
+
+Reference-counted ResourceManager и scopes явно владеют общими geometry/materials,
+индивидуальными HP materials, debug ресурсами, текстурами/targets. Удаление unit
+освобождает его scope; reset очищает карту/animation/debug/selection, общие ресурсы
+живут до последнего пользователя. Scene owner освобождает окружение, shadow targets,
+WebGLRenderer/context и canvas. Camera listeners, resize observer/window listener и
+render RAF имеют единый cleanup. Runner остаётся отдельным и не вызывается Renderer.
+
+### Реальный браузерный и GPU-прогон
+
+Использован локальный Playwright с настоящим Google Chrome 158.0.8127.109,
+headless, WebGL 2.0, ANGLE Metal Renderer Apple M4; 1440×1000, DPR 1.
+Встроенный Browser runtime не был доступен; Playwright найден в локальном npm cache,
+зависимости/lockfile игры не менялись. Vite запускался локально. WebGLRenderer/DOM/
+RAF/Simulation не заменялись заглушками. Тестовые exports и счётчики вводятся только
+перехватом ответов в тесте, production globals для тестирования отсутствуют.
+
+Артефакты: [полный JSON](stage7/browser-report.json),
+[200 юнитов](stage7/200-units.png), [группы/debug](stage7/200-units-debug.png),
+[бой, HP, цели и маршруты](stage7/combat.png).
+
+Все 16 сценариев — PASS:
+
+- Создание реального WebGLRenderer, поле, 200 visuals и 200 живых units.
+- Pause: elapsed неизменен, render frames продолжаются.
+- Повторный start даёт один render RAF; stop/start не останавливает runner.
+- Picking передаёт ID; пустой клик отменяет выбор; drag не выбирает бойца.
+- Drag/zoom/overview камеры работают; resize синхронизирует canvas с контейнером.
+- Debug/группы/slots/маршруты/hexes/target отображаются; overlays выключаются.
+- 10 последовательных reset: 200 visuals, прежние GPU/CPU counts, прежнее число
+  renderer listeners, ровно два независимых RAF; selection очищен.
+- Picking после повторных reset работает с новыми visuals.
+- ×1/×2/×4: за окна ~2 wall seconds elapsed растёт соответственно на 2/4/8 секунд,
+  renderer сохраняет около 60 FPS и отдельный RAF.
+- Движение, HP, смерть/завершение боя отображаются; диагностический JSON скачивается.
+- Источник view заменяется на пустой и восстанавливается без изменения Simulation.
+- Повторный dispose удаляет canvas, renderer listeners/RAF и все owned ресурсы;
+  GPU geometries/textures = 0; start/reset после dispose не создают ресурсов.
+- Dispose App завершает оставшийся runner RAF; ошибок страницы/console.error нет.
+
+Первый прогон выявил ошибку измерителя listeners: в общий счётчик попадал обработчик
+инфраструктуры браузерного теста. Счётчик ограничен регистрациями из Rendering;
+последующие прогоны прошли. Это была ошибка стенда, а не скрытая утечка Renderer.
+
+### Производительность при 200 units
+
+Значения последнего прогона; draw calls — последний реальный кадр окна с учётом
+проходов Three.js. Во время боёв число живых меняется, поэтому поздний ×4/debug
+нельзя сравнивать с ранним ×1 как одинаковую сцену. Для сравнения debug приведены
+две неподвижные сцены с 200 живыми и выбранным бойцом.
+
+| Сценарий | FPS | Calls | Owned geometry | Materials | GPU geometry | Unit sync, мс/кадр | Debug, мс/redraw | Изменений HP bar за окно |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Pause, debug off | 59.998 | 1018 | 22 | 219 | 18 | .102 | 0 | 0 |
+| Pause, debug on | 60.000 | 1247 | 23 | 219 | 23 | .075 | .600 | 0 |
+| Running ×1 | 60.010 | 1026 | 22 | 219 | 18 | .090 | 0 | 0 |
+| Running ×2 | 60.000 | 1026 | 22 | 219 | 18 | .072 | 0 | 0 |
+| Running ×4 | 60.000 | 1073 | 22 | 219 | 18 | .077 | 0 | 365 |
+| Running ×4, debug | 60.004 | 771 | 25 | 219 | 25 | .070 | .600 | 806 |
+
+GPU textures = 3 во всех окнах (внутренние shadow resources). На паузе HP bars не
+переписываются каждый кадр. Unit sync включает анимации, позиции и HP updates;
+это CPU-время, а не GPU timing. Debug перестраивается максимум 5 раз/с.
+После десяти reset counts совпали с исходными, после dispose owned geometry/materials/
+textures/targets/scopes и GPU geometry/textures равны нулю. Проверен ограниченный
+lifecycle, а не доказано отсутствие любых возможных утечек при произвольном использовании.
+Instancing/батчинг не внедрялись; измерение не показало необходимости усложнять picking.
+
+### Технические проверки и точная регрессия
+
+- npm run typecheck — PASS.
+- npm run build — PASS; прежнее предупреждение chunk >500 kB.
+- npm run test:simulation — PASS.
+- npm run test:rendering — PASS: типовой read-only контракт; reference counts;
+  geometry/material/texture/render target dispose; 200 visuals; 300-step exact
+  renderer-on/off; coordinates/HP; model swap; removal; 10 resets; семь animation
+  states; повторные start/stop/restart/dispose RAF.
+- npm run test:rendering:browser — PASS, 16 реальных WebGL-сценариев.
+- checkArchitecture/checkCombat/checkBehavior/checkFormation/checkCoreSequence — PASS.
+- npm run regression — PASS; baseline и historical fixtures неизменны, без допусков.
+
+| Бой | Шагов | Frames | Точный elapsed, с | Blue:red | Атак | Убийств | Лечений | Толчков |
+|---|---:|---:|---:|---|---:|---:|---:|---:|
+| 1 | 1065 | 799 | 53.24999999999911 | 15:0 | 2025 | 185 | 119 | 327 |
+| 2 | 1065 | 799 | 53.24999999999911 | 15:0 | 2025 | 185 | 119 | 327 |
+| 3 | 1065 | 799 | 53.24999999999911 | 15:0 | 2025 | 185 | 119 | 327 |
+| 4 | 1065 | 799 | 53.24999999999911 | 15:0 | 2025 | 185 | 119 | 327 |
+| 5 | 1065 | 799 | 53.24999999999911 | 15:0 | 2025 | 185 | 119 | 327 |
+
+Все 5325 полноточных состояний, маршруты, цели, HP, группы, события, решения,
+counters и сохранённые JSON sections совпали. Regression VM адаптирован к новому
+composition root, HMR и location каталога visual definitions. Визуальные проверки
+старой карты mesh вынесены в самостоятельный rendering suite: battle assertions,
+baseline source digest и протокол 60 Гц/×4 не ослаблены.
+
+### Ограничения и завершение
+
+Процедурные модели без skeletal/asset pipeline; transient hit/heal могут объединяться
+между кадрами. Group picking не добавлялся (в прототипе его не было). Общие стандартные
+текстуры поддержаны scope/trackTree; будущие custom uniform assets требуют явного own.
+FPS получен на одном M4/Chrome, в коротких ~2-секундных окнах, без long-running soak,
+других GPU/браузеров и без оценки максимального FPS сверх частоты RAF.
+Эти ограничения не являются невыполненными требованиями текущего этапа.
+
+Все критерии этапа 7 выполнены: самостоятельный Renderer, сохранённый Core, scene/unit/
+group/animation/camera/picking/debug, GPU ownership/lifecycle, независимые loops,
+reset/start/stop/dispose, реальный WebGL с 200 units, измеренные FPS/calls,
+точная регрессия, обновлённые документы. **ЭТАП 7 ЗАВЕРШЁН.**

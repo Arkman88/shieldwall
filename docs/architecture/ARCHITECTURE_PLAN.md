@@ -1,8 +1,8 @@
 # Shieldwall — архитектурный аудит и план модульной перестройки
 
-> Актуализация 10 декабря 2026 г.: этапы 0–6 выполнены. Исходный аудит ниже
-> сохранён как история планирования; фактическая архитектура этапа 6 описана
-> в разделе 15 и в [MIGRATION_PROGRESS](MIGRATION_PROGRESS.md#этап-6--полная-организация-архитектуры).
+> Актуализация 10 декабря 2026 г.: этапы 0–7 выполнены. Исходный аудит ниже
+> сохранён как история планирования; актуальный Renderer описан в разделе 16
+> и в [MIGRATION_PROGRESS](MIGRATION_PROGRESS.md#этап-7--самостоятельный-threejs-renderer).
 
 Дата: 9 декабря 2026 г. Статус: план, реализация миграции не выполнялась.
 
@@ -610,3 +610,134 @@ contracts + core; simulation → core. Обратных зависимостей
 
 Все обязательные команды прошли; пять боёв дали 5325 точных пошаговых совпадений
 с неизменным baseline, без допусков. Следующий этап автоматически не начинается.
+
+## 16. Фактическая архитектура после этапа 7
+
+10 декабря 2026 г. выделен самостоятельный Three.js Renderer. История этапов 0–6
+выше сохранена. React и этап 8 не начинались.
+
+```text
+src/rendering/
+  core/
+    createBattleRenderer.ts    # Публичный API, композиция и lifecycle графики
+    rendererTypes.ts           # BattleRenderer, параметры и метрики
+    simulationRenderView.ts    # Узкий read-only контракт
+    renderLoop.ts              # Собственный идемпотентный RAF
+  scene/
+    createBattleScene.ts       # Scene, camera, WebGLRenderer, lights, cleanup
+    createBattlefield.ts       # Прежние поле, сетка и стены
+  units/
+    unitRenderer.ts            # Map<unitId, UnitVisualState>, sync, HP, удаление
+    createUnitVisual.ts        # Procedural model, отдельные model/root/HP bar
+    disposeUnitVisual.ts
+    unitVisualState.ts
+    unitVisualDefinition.ts
+    unitVisualDefinitions.ts
+  groups/groupRenderer.ts     # Bounds, anchor, направление существующих групп
+  animation/animationController.ts
+  controls/cameraController.ts
+  controls/picking.ts
+  debug/debugRenderer.ts
+  resources/resourceManager.ts
+```
+
+### Контракт и связь систем
+
+`createBattleRenderer({ container, simulationView, onUnitSelect?,
+getVisualDefinition? })` возвращает:
+
+- `start()` / `stop()` — только render loop, без изменения паузы/скорости боя;
+- `resize()` — размеры собственного контейнера и projection matrix;
+- `reset()` — удаление прежних visual instances, очистка selection и создание
+  графики текущего view; Simulation не сбрасывается;
+- `setDebug(boolean)` — только графическая диагностика;
+- `setCameraMode('free' | 'overview')` — drag/zoom или обзор;
+- `setSelectedUnit(id | null)` — внешний выбор без изменения игровых данных;
+- `setSimulationView(view)` — полная замена источника без нового Renderer;
+- `getMetrics()` — FPS, frames, draw calls/triangles, CPU-время синхронизации
+  юнитов/debug, число обновлений HP bars, CPU-owned/GPU-resident ресурсы;
+- `dispose()` — окончательное идемпотентное завершение; start после него ничего
+  не запускает. Для нового lifecycle создаётся новый Renderer.
+
+`SimulationRenderView` содержит readonly units (включая погибших), unitById,
+battleGroups, elapsed и world config (arena, hexSize). Вложенные UnitState и
+GroupState read-only, в том числе маршруты, Map и Set. Это прежние игровые модели,
+а не вторая модель бойца. integration/createSimulationRenderView возвращает живые
+getters: массивы/карты/объекты не копируются каждый кадр. Замена массива units
+сигнализирует reset, также доступен явный renderer.reset(). Контракт не содержит
+runner, behavior policies, spatial/occupancy caches и mutation API.
+
+App связывает Core, Runner, Diagnostics, Renderer и прежний DOM UI. В app больше
+нет импортов Three.js, построения сцены, доступа к mesh/bar, picking или debug
+рисования. Integration передаёт read-only view, callback выбора передаёт только ID
+или null; App разрешает его через Simulation для inspector. Пустой клик снимает
+выбор, drag не выбирает, смерть/reset исключают старый selection. Выбор групп
+раньше не поддерживался и отдельной командой не добавлялся.
+
+Два независимых RAF: App планирует advanceSimulationRunner, Renderer планирует
+только графику. Ни один render delta не попадает в Core. Pause сохраняет камеру и
+picking интерактивными; ×1/×2/×4 меняют только runner. pagehide и Vite HMR dispose
+снимают UI listeners через AbortController, завершают оба RAF и Renderer.
+
+### Юниты, группы, анимации и debug
+
+UnitRenderer владеет картой визуалов, историей анимаций и последними HP ratios.
+Позиции берутся из UnitState; ориентация модели — из velocity. Визуальные radius,
+scale, heightOffset, color, mounted и model отделены от боевого UnitDefinition.
+Исходные размеры/цвета моделей сохранены. Resolver getVisualDefinition позволяет
+одному Kind иметь разные оформления; замена definition пересоздаёт только visual.
+HP bar меняется только при изменении ratio; приватный материал каждой полоски
+позволяет менять её цвет, не затрагивая соседей. Погибший визуал кратко наклоняется
+и скрывается; его состояние/ID остаются в Simulation. При удалении бойца из view
+визуал и принадлежащие ему ресурсы освобождаются.
+
+AnimationController хранит только визуальную историю: idle, movement, attack
+(attackFlash), hit/healing (разность HP), knockback (knock velocity), death (alive).
+Смерть скрывается через .35 render seconds; движение использует simulation elapsed,
+так что пауза не продолжает шагание. Процедурные hit/death transitions могут закончиться
+на паузе. Урон, cooldown, цели, маршруты и результаты боя от анимаций не зависят.
+Полный поток событий не вводился: промежуточные события между render frames могут
+визуально объединяться, особенно при ускорении. Skeletal clips/asset pipeline отсутствуют.
+
+GroupRenderer читает существующие bounds/pos/anchor, рисует границы, anchor и линию
+направления pos→anchor; групповых правил не рассчитывает. Эти overlays видны в debug.
+DebugRenderer показывает slots живых членов, выбранный маршрут, его endpoint,
+выбранную цель и visible hexes. Используются только чистые projection helpers
+axialToWorld/formationSlot. Нет decide/findPath/collectVisible/simulationStep.
+Обновление overlays ограничено 5 Гц по render clock; выключение debug освобождает
+динамические геометрии и не влияет на диагностический collector/JSON.
+
+### Владение ресурсами
+
+| Владелец | Ресурсы и освобождение |
+|---|---|
+| Renderer | ResourceManager, scene owner, loops, controls, resize observer; dispose снимает обработчики и RAF |
+| Scene owner | Поле/стены/сетка и их scope; DirectionalLight.shadow.dispose освобождает созданные Three shadow targets; WebGLRenderer.dispose/forceContextLoss, удаление canvas |
+| ResourceManager | Reference counts, shared cache, scopes; ресурс освобождается при последнем release, ключ удаляется из cache |
+| Unit visual | Собственный scope, отдельный HP material; общие geometry/body/head/badge/horse materials удерживаются reference counts до последнего пользователя |
+| GroupRenderer | Постоянный scope общих bounds/ring/heading ресурсов, экземпляры очищаются при reset |
+| DebugRenderer | Постоянный scope материалов/ring и заменяемый scope маршрутных/hex геометрий; clear/dispose освобождают динамические ресурсы |
+
+Resource scopes поддерживают BufferGeometry, Material, Texture, WebGLRenderTarget;
+trackTree учитывает геометрии, массивы материалов и стандартные texture properties.
+Будущие custom shader uniforms/внешние assets должны явно регистрироваться через own,
+а не предполагать автоматический поиск произвольного графа объектов. Внутренние shadow
+render targets принадлежат LightShadow, поэтому GPU texture count отличается от
+счётчика textures в ResourceManager. Instancing/батчинг и новые зависимости не добавлялись.
+
+### Подтверждение
+
+Реальный Chrome 158 / WebGL2 / ANGLE Metal Apple M4, viewport 1440×1000, DPR 1:
+200 юнитов, около 60 FPS; 1018 calls на паузе без debug, 1247 с выбранным бойцом и
+debug. CPU синхронизация юнитов примерно .07–.10 мс/кадр, debug около .60 мс на
+перерисовку (5 Гц). 22 owned geometry / 219 materials; без debug 18 GPU geometries,
+3 внутренних GPU textures. 10 reset сохраняют показатели, dispose даёт нулевые
+owned scopes/materials/geometries и GPU geometries/textures. Это измерение одного
+устройства/коротких окон; долгий soak, другие GPU и предельная пропускная способность
+не проверялись. Подробности и воспроизведение: [отчёт этапа 7](MIGRATION_PROGRESS.md#этап-7--самостоятельный-threejs-renderer),
+[JSON браузерного прогона](stage7/browser-report.json), [проверки Renderer](../../scripts/rendering/README.md).
+
+Typecheck, build, test:simulation, test:rendering, browser и отдельные проверки
+архитектуры/combat/behavior/formation/core sequence прошли. Пять регрессионных боёв:
+все 5325 шагов совпали с неизменным baseline точно, без допусков; Simulation Core,
+баланс и JSON 0.6.0 не изменены. Сохранилось прежнее предупреждение bundle >500 kB.

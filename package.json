@@ -8,6 +8,8 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "regression": "node scripts/regression/runRegression.mjs",
+    "test:rendering": "node scripts/rendering/checkRenderer.mjs",
+    "test:rendering:browser": "node scripts/rendering/checkBrowser.mjs",
     "test:simulation": "node scripts/simulation/checkContextIndependence.mjs"
   },
   "dependencies": {

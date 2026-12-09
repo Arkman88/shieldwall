@@ -47,6 +47,12 @@ for (const path of files) {
         if (domain === 'game' || domain === 'data') {
           ok(['game', 'data', 'simulation', 'core'].includes(targetDomain), `Game/data boundary: ${path} -> ${target}`)
         }
+        if (domain === 'rendering' && targetDomain === 'simulation') {
+          ok(/\/(entities|observation|world)\//.test(target) || target.endsWith('/formation/formationSlot.ts'), `Renderer may only import simulation read contracts and pure projections: ${path} -> ${target}`)
+        }
+        if (domain === 'rendering') {
+          ok(['rendering', 'simulation', 'core'].includes(targetDomain), `Renderer boundary: ${path} -> ${target}`)
+        }
         if (domain === 'diagnostics') {
           ok(['diagnostics', 'simulation', 'core'].includes(targetDomain), `Diagnostics boundary: ${path} -> ${target}`)
         }

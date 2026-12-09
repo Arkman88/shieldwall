@@ -1,0 +1,48 @@
+import { type ObservedUnit } from '../../simulation/observation/simulationView'
+import { type UnitVisualState } from '../units/unitVisualState'
+
+export type AnimationState = 'idle' | 'movement' | 'attack' | 'hit' | 'knockback' | 'death' | 'healing'
+type AnimationInput = { unit: ObservedUnit; visual: UnitVisualState; deltaSeconds: number; elapsed: number }
+
+// Only presentation history is stored here. No callbacks enter combat or movement.
+export const createAnimationController = () => {
+  const history = new Map<number, { hp: number; pulse: number; state: AnimationState; deathAge: number; height: number }>()
+  const update = ({ unit: { id, hp, vx, vz, attackFlash, knockVx, knockVz, alive }, visual: { mesh, model, bar }, deltaSeconds, elapsed }: AnimationInput): AnimationState => {
+    const previous = history.get(id) ?? { hp: hp, pulse: 0, state: 'idle' as AnimationState, deathAge: 0, height: model.position.y }
+    const moving = Math.hypot(vx, vz) > .05
+    let state: AnimationState = moving ? 'movement' : 'idle'
+
+    if (hp !== previous.hp) {
+      previous.state = hp > previous.hp ? 'healing' : 'hit'
+      previous.pulse = .22
+    }
+    previous.pulse = Math.max(0, previous.pulse - deltaSeconds)
+    if (attackFlash > 0) {
+      state = 'attack'
+    }
+    if (previous.pulse > 0) {
+      state = previous.state
+    }
+    if (Math.hypot(knockVx, knockVz) > .1) {
+      state = 'knockback'
+    }
+    if (alive === false) {
+      state = 'death'
+      previous.deathAge += deltaSeconds
+    }
+    if (moving) {
+      model.rotation.y = Math.atan2(vx, vz)
+    }
+    model.rotation.x = state === 'attack' ? -.2 * attackFlash / .16 : state === 'knockback' ? -.15 : 0
+    model.rotation.z = state === 'hit' ? Math.sin(previous.pulse * 45) * .12 : state === 'death' ? Math.min(1, previous.deathAge / .3) * Math.PI / 2 : 0
+    model.position.y = previous.height + (state === 'movement' ? Math.sin(elapsed * 14 + id) * .025 : state === 'healing' ? .08 * previous.pulse / .22 : 0)
+    mesh.visible = alive || previous.deathAge < .35
+    bar.visible = alive
+    previous.hp = hp
+    previous.state = state
+    history.set(id, previous)
+    return state
+  }
+
+  return { update, remove: (id: number) => { history.delete(id) }, clear: () => { history.clear() } }
+}

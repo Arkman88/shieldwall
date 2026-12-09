@@ -2,7 +2,7 @@ import { createContext, Script } from 'node:vm'
 import { posix } from 'node:path'
 import { ModuleKind, ScriptTarget, transpileModule } from 'typescript'
 import {
-  BoxGeometry, BufferGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide,
+  Points, Material, Texture, WebGLRenderTarget, BoxGeometry, BufferGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide,
   EdgesGeometry, Float32BufferAttribute, GridHelper, Group, HemisphereLight, Line,
   LineBasicMaterial, LineSegments, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, Raycaster, RingGeometry, Scene,
@@ -12,7 +12,7 @@ import { contextObservation } from './contextObservation.mjs'
 import { createBrowserEnvironment } from './createBrowserEnvironment.mjs'
 
 const three = {
-  BoxGeometry, BufferGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide,
+  Points, Material, Texture, WebGLRenderTarget, BoxGeometry, BufferGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide,
   EdgesGeometry, Float32BufferAttribute, GridHelper, Group, HemisphereLight, Line,
   LineBasicMaterial, LineSegments, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, Raycaster, RingGeometry, Scene,
@@ -82,6 +82,12 @@ module.exports = {
 };
 `
 
+// Stage 7 graphics have a separate lifecycle suite. The same battle observation and
+// exact assertions still execute through the production runner and App reset.
+const rendererObservation = observation
+  .replace(/    const previous = units;[\s\S]*?    reset\(100\);/, `    const previous = units;\n    reset(100);`)
+  .replace(/    if \(previousVisuals.some[\s\S]*?    return JSON.stringify\(regressionInitial\(\)\);/, `    if (units.some(unit => 'mesh' in unit || 'bar' in unit)) { throw new Error('state/visual ownership'); }\n    return JSON.stringify(regressionInitial());`)
+
 export const createBattleVm = ({ readSource, observeStep }) => {
   const { globals, HeadlessRenderer, getReport } = createBrowserEnvironment()
   const context = createContext({ ...globals, observeStep })
@@ -93,7 +99,7 @@ export const createBattleVm = ({ readSource, observeStep }) => {
       return cached.exports
     } else {
       const source = readSource(path)
-      const tracedSource = source
+      const tracedSource = source.replace(/import\.meta\.hot/g, 'undefined')
         .replace(/(?<!function )\bquerySpatial\(/g, 'regressionQuerySpatial(')
         .replace(/(?<!function )\bcollectVisible\(/g, 'regressionCollectVisible(')
         .replace(/(?<!function )\bfindPath\(/g, 'regressionFindPath(')
@@ -133,7 +139,7 @@ function regressionCollectVisible(...args) {
 }
 `
       const observedSource = (path === 'src/main.ts' && source.includes('function frame(')) || path === 'src/app/startApplication.ts'
-        ? `globalThis.regressionSpatialQueries = []; globalThis.regressionPerceptions = [];\n${queryObservation}\n${tracedSource}\n${source.includes('const context = createSimulation(') ? contextObservation(observation) : observation}`
+        ? `${source.includes('createBattleRenderer') ? "import { unitVisualDefinitions } from '../rendering/units/unitVisualDefinitions';\n" : ''}globalThis.regressionSpatialQueries = []; globalThis.regressionPerceptions = [];\n${queryObservation}\n${tracedSource}\n${source.includes('const context = createSimulation(') ? contextObservation(source.includes('createBattleRenderer') ? rendererObservation : observation) : observation}`
         : `${queryObservation}\n${tracedSource}`
       const { outputText, diagnostics } = transpileModule(observedSource, {
         compilerOptions: { module: ModuleKind.CommonJS, target: ScriptTarget.ES2022 },

@@ -193,3 +193,14 @@ AST instrumentation читает context/diagnostics/runner по прежним 
 внешний переименованный каталог классов. Отдельная команда
 `node scripts/simulation/checkArchitecture.mjs` проверяет прямые импорты, доменные
 границы и отсутствие runtime/type-only циклов всех src-модулей.
+
+## Renderer после этапа 7
+
+App больше не хранит scene/unitVisuals: графические reset/dispose assertions прежней
+карты перенесены в `npm run test:rendering` и настоящий WebGL-прогон
+`npm run test:rendering:browser` ([описание](../rendering/README.md)). Regression
+по-прежнему исполняет production App reset и runner frame; источники baseline,
+SHA-256, fixtures, порядок и все battle snapshots/clocks/JSON assertions сохранены.
+Тестовый загрузчик адаптирует import.meta.hot для VM и читает перенесённый visual
+catalogue отдельно, не добавляя graphical imports обратно в App. Инертные браузерные
+ресурсы расширены ResizeObserver/AbortController/dispose API; боевые функции не заменяются.

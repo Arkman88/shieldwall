@@ -1,0 +1,49 @@
+import { BoxGeometry, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SphereGeometry, type Scene } from 'three'
+import { type ObservedUnit } from '../../simulation/observation/simulationView'
+import { type ResourceScope } from '../resources/resourceManager'
+import { type UnitVisualDefinition } from './unitVisualDefinition'
+import { type UnitVisualState } from './unitVisualState'
+
+type CreateUnitVisualInput = {
+  unit: ObservedUnit
+  visualDefinition: UnitVisualDefinition
+  scene: Scene
+  resources: ResourceScope
+}
+
+export const createUnitVisual = ({ unit: { side, id }, visualDefinition: { radius, color, mounted, scale = 1, heightOffset = 0 }, scene, resources }: CreateUnitVisualInput): UnitVisualState => {
+  const mesh = new Group()
+  const model = new Group()
+  const team = side === 'blue' ? 0x4f99d0 : 0xc45c54
+  const body = new Mesh(resources.share(`body:${radius}`, () => new CylinderGeometry(radius * .76, radius, .78, 9)), resources.share(`team:${side}`, () => new MeshStandardMaterial({ color: team, roughness: .8 })))
+  const head = new Mesh(resources.share(`head:${radius}`, () => new SphereGeometry(radius * .34, 8, 6)), resources.share('skin', () => new MeshStandardMaterial({ color: 0xd9bd91 })))
+  const badge = new Mesh(resources.share('badge', () => new BoxGeometry(.13, .62, .13)), resources.share(`badge:${color}`, () => new MeshStandardMaterial({ color, emissive: color, emissiveIntensity: .12 })))
+  const bg = new Mesh(resources.share('hp-background', () => new PlaneGeometry(.82, .065)), resources.share('hp-background-material', () => new MeshBasicMaterial({ color: 0x211d19, side: DoubleSide })))
+  const bar = new Mesh(resources.share('hp-bar', () => new PlaneGeometry(.82, .05)), resources.own(new MeshBasicMaterial({ color: 0x7dc77a, side: DoubleSide })))
+
+  mesh.userData.unitId = id
+  model.scale.setScalar(scale)
+  model.position.y = heightOffset
+  body.position.y = .42
+  body.castShadow = true
+  model.add(body)
+  head.position.y = .93
+  model.add(head)
+  badge.position.y = .5
+  model.add(badge)
+  if (mounted) {
+    const horse = new Mesh(resources.share('horse', () => new BoxGeometry(.78, .5, 1.05)), resources.share('horse-material', () => new MeshStandardMaterial({ color: 0x796247 })))
+
+    horse.position.y = .35
+    model.add(horse)
+  }
+  mesh.add(model)
+  bg.rotation.x = -Math.PI / 2
+  bg.position.set(0, 1.2 * scale + heightOffset, 0)
+  mesh.add(bg)
+  bar.rotation.x = -Math.PI / 2
+  bar.position.set(0, 1.21 * scale + heightOffset, 0)
+  mesh.add(bar)
+  scene.add(mesh)
+  return { mesh, model, bar, resources }
+}

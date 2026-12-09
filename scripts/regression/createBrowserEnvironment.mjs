@@ -12,6 +12,9 @@ export const createBrowserEnvironment = () => {
     textContent: '',
     addEventListener() {},
     setPointerCapture() {},
+    hasPointerCapture() { return false },
+    removeEventListener() {},
+    remove() {},
     click() {},
     appendChild(child) { this.children.push(child) },
     prepend(child) {
@@ -34,6 +37,9 @@ export const createBrowserEnvironment = () => {
   class HeadlessRenderer {
     domElement = createElement()
     shadowMap = {}
+    info = { render: { calls: 0, triangles: 0 }, memory: { geometries: 0, textures: 0 } }
+    dispose() {}
+    forceContextLoss() {}
     setPixelRatio() {}
     setSize() {}
     render() {}
@@ -44,7 +50,10 @@ export const createBrowserEnvironment = () => {
   let exportedReport
   const globals = {
     document,
-    window: { addEventListener() {} },
+    AbortController,
+    ResizeObserver: class { observe() {} disconnect() {} },
+    cancelAnimationFrame() {},
+    window: { addEventListener() {}, removeEventListener() {} },
     devicePixelRatio: 1,
     performance: { now: () => 0 },
     requestAnimationFrame() {},
