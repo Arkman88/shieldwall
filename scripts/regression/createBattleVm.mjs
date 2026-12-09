@@ -1,13 +1,24 @@
 import { createContext, Script } from 'node:vm'
-import { createRequire } from 'node:module'
 import { posix } from 'node:path'
 import { ModuleKind, ScriptTarget, transpileModule } from 'typescript'
+import {
+  BoxGeometry, BufferGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide,
+  EdgesGeometry, Float32BufferAttribute, GridHelper, Group, HemisphereLight, Line,
+  LineBasicMaterial, LineSegments, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, Raycaster, RingGeometry, Scene,
+  SphereGeometry, Vector2, Vector3
+} from 'three'
 import { createBrowserEnvironment } from './createBrowserEnvironment.mjs'
 
-const require = createRequire(import.meta.url)
-const three = require('three')
+const three = {
+  BoxGeometry, BufferGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide,
+  EdgesGeometry, Float32BufferAttribute, GridHelper, Group, HemisphereLight, Line,
+  LineBasicMaterial, LineSegments, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, Raycaster, RingGeometry, Scene,
+  SphereGeometry, Vector2, Vector3
+}
 
-// Appended only to the in-memory compiled script. Production sources are untouched.
+// Appended to the in-memory source before transpilation, so TS import aliases resolve.
 const observation = `
 const regressionUnit = ({mesh,bar,visibleHexes,knocked,...state}) => ({...state,visibleHexes:[...visibleHexes],knocked:[...knocked]});
 const regressionInitial = () => ({units:units.map(regressionUnit),groups:battleGroups});
@@ -60,7 +71,10 @@ module.exports = {
   exportReport: () => downloadDiagnostics(),
   tailEvents: () => JSON.stringify(diagnosticCounters),
   clock: () => regressionSerialize({elapsed,accumulator,last,uiClock,paused,finished,winner}),
-  definitions: () => JSON.stringify(defs)
+  definitions: () => JSON.stringify(Object.fromEntries(Object.entries(defs).map(([kind,definition]) => [kind,{
+    ...definition,
+    color: typeof unitVisualDefinitions === 'undefined' ? definition.color : unitVisualDefinitions[kind].color
+  }])))
 };
 `
 
@@ -73,35 +87,36 @@ export const createBattleVm = ({ readSource, observeStep }) => {
 
     if (cached !== undefined) {
       return cached.exports
-    }
-    const source = readSource(path)
-    const { outputText, diagnostics } = transpileModule(source, {
-      compilerOptions: { module: ModuleKind.CommonJS, target: ScriptTarget.ES2022 },
-      fileName: path,
-      reportDiagnostics: true
-    })
-    const module = { exports: {} }
-    const loadDependency = (specifier) => {
-      if (specifier === 'three') {
-        return { ...three, WebGLRenderer: HeadlessRenderer }
+    } else {
+      const source = readSource(path)
+      const observedSource = path === 'src/main.ts' ? `${source}\n${observation}` : source
+      const { outputText, diagnostics } = transpileModule(observedSource, {
+        compilerOptions: { module: ModuleKind.CommonJS, target: ScriptTarget.ES2022 },
+        fileName: path,
+        reportDiagnostics: true
+      })
+      const module = { exports: {} }
+      const loadDependency = (specifier) => {
+        if (specifier === 'three') {
+          return { ...three, WebGLRenderer: HeadlessRenderer }
+        }
+        if (specifier.endsWith('.css')) {
+          return {}
+        }
+        if (specifier.startsWith('.')) {
+          return load(posix.normalize(posix.join(posix.dirname(path), `${specifier}.ts`)))
+        }
+        throw new Error(`Unsupported regression dependency: ${specifier}`)
       }
-      if (specifier.endsWith('.css')) {
-        return {}
-      }
-      if (specifier.startsWith('.')) {
-        return load(posix.normalize(posix.join(posix.dirname(path), `${specifier}.ts`)))
-      }
-      throw new Error(`Unsupported regression dependency: ${specifier}`)
-    }
-    const suffix = path === 'src/main.ts' ? observation : ''
-    const script = new Script(`(function(require,module,exports){\n${outputText}\n${suffix}\n})`, { filename: path })
+      const script = new Script(`(function(require,module,exports){\n${outputText}\n})`, { filename: path })
 
-    if (diagnostics.length > 0) {
-      throw new Error(`Transpilation failed: ${path}: ${JSON.stringify(diagnostics)}`)
+      if (diagnostics.length > 0) {
+        throw new Error(`Transpilation failed: ${path}: ${JSON.stringify(diagnostics)}`)
+      }
+      modules.set(path, module)
+      script.runInContext(context)(loadDependency, module, module.exports)
+      return module.exports
     }
-    modules.set(path, module)
-    script.runInContext(context)(loadDependency, module, module.exports)
-    return module.exports
   }
   const api = load('src/main.ts')
 

@@ -43,6 +43,7 @@ for (run = 1; run <= runs; run++) {
   assertExact(JSON.parse(baselineInitial), initialState, `run ${run} saved initialState`)
   assertExact(JSON.parse(currentInitial), initialState, `run ${run} current initialState`)
   assertExact(JSON.parse(baseline.definitions()), definitions, 'saved definitions')
+  assertExact(JSON.parse(current.definitions()), definitions, 'current combat + visual definitions')
   while (baseline.isFinished() === false && frame < 10_000) {
     now += 1000 / frameHz
     frame++

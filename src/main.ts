@@ -1,31 +1,49 @@
-import * as THREE from "three";
+import {
+  BoxGeometry,
+  BufferGeometry,
+  Color,
+  CylinderGeometry,
+  DirectionalLight,
+  DoubleSide,
+  EdgesGeometry,
+  Float32BufferAttribute,
+  GridHelper,
+  Group,
+  HemisphereLight,
+  Line,
+  LineBasicMaterial,
+  LineSegments,
+  MathUtils,
+  Mesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  PCFSoftShadowMap,
+  PerspectiveCamera,
+  PlaneGeometry,
+  Raycaster,
+  RingGeometry,
+  Scene,
+  SphereGeometry,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+  type Object3D
+} from "three";
+import { type DecisionReason, type MovementBlockReason } from "./diagnostics/unitDiagnosticState";
+import { type UnitState } from "./simulation/entities/units/unitState";
+import { type Kind, type Side } from "./simulation/entities/units/unitTypes";
+import { type GroupState } from "./simulation/entities/groups/groupState";
+import { type Hex } from "./simulation/world/hex/hex";
+import { unitDefinitions as defs } from "./simulation/definitions/unitDefinitions";
+import { HEX_SIZE, STEP, ARENA, SPATIAL_CELL_SIZE, SEPARATION_CELL_SIZE } from "./simulation/setup/battleConfiguration";
+import { type UnitVisualState } from "./rendering/unitVisualState";
+import { unitVisualDefinitions } from "./rendering/unitVisualDefinitions";
 import {createClassDiagnostics,type ClassDiagnostic} from "./createClassDiagnostics";
+
 import "./style.css";
 
-type Side="blue"|"red";
-type Kind="infantry"|"spearman"|"cavalry"|"archer"|"healer";
-type Hex={q:number;r:number};
-type BattleGroup={id:number;side:Side;anchor:{x:number;z:number};pos:{x:number;y:number;z:number};size:{x:number;y:number;z:number};memberIds:number[];engaged:boolean;contactRatio:number;combatUntil:number};
-type Def={hp:number;dmg:number;speed:number;range:number;rate:number;radius:number;vision:number;heal?:number;push?:number;color:number};
-type DecisionReason="approaching"|"attacking"|"holding_attack_range"|"repositioning"|"searching_target"|"following_last_known"|"blocked"|"idle"|"unknown";
-type MovementBlockReason="none"|"attack_range"|"combat_lock"|"path_unavailable"|"route_endpoint_reached"|"separation"|"collision"|"unknown";
-type UnitDiagnosticState={decisionReason:DecisionReason;lastDecision:DecisionReason;lastDecisionTime:number|null;movementBlockReason:MovementBlockReason;movementBlockedDuration:number;movementRequested:boolean;holdingAttackRange:boolean;stepX:number;stepZ:number};
-type Unit={
- diagnostic:UnitDiagnosticState;id:number;side:Side;kind:Kind;x:number;z:number;vx:number;vz:number;knockVx:number;knockVz:number;groupId:number;formationOffset:{x:number;z:number};
- hp:number;max:number;cooldown:number;targetId:number|null;route:Hex[];routeIndex:number;routeTaskKey:string;directApproachKey:string|null;
- nextThinkAt:number;visibleHexes:Set<string>;knocked:Set<number>;alive:boolean;lastKnownAt:number;
- mesh:THREE.Group;bar:THREE.Mesh;attackFlash:number;lastKnownTarget:{x:number;z:number;side:Side}|null;
-};
-const defs:Record<Kind,Def>={
- infantry:{hp:150,dmg:15,speed:2.25,range:1.35,rate:.9,radius:.43,vision:10,color:0xb9c4ce},
- spearman:{hp:112,dmg:13,speed:2.35,range:1.95,rate:1,radius:.42,vision:11,push:1.15,color:0x79b9e5},
- cavalry:{hp:180,dmg:22,speed:3.45,range:1.65,rate:1.15,radius:.58,vision:14,push:1.45,color:0xd4ad5b},
- archer:{hp:88,dmg:11,speed:1.95,range:8.2,rate:1.35,radius:.38,vision:15,color:0x83b77b},
- healer:{hp:78,dmg:2,speed:2.2,range:1.25,rate:1.45,radius:.38,vision:10,heal:18,color:0x58b8a6}
-};
-const HEX_SIZE=1.05,STEP=1/20,ARENA={x:29,z:17};
-const SPATIAL_CELL_SIZE=4;
-const SEPARATION_CELL_SIZE=1.5;
+// Transitional composition while the simulation and renderer are still wired in main.
+type Unit=UnitState & UnitVisualState;
 type SpatialIndex=Map<string,Unit[]>;
 const spatialKey=(x:number,z:number,size:number)=>`${Math.floor(x/size)},${Math.floor(z/size)}`;
 function buildSpatialIndex(source:Unit[],cellSize=SPATIAL_CELL_SIZE):SpatialIndex{
@@ -39,16 +57,16 @@ function querySpatial(index:SpatialIndex,x:number,z:number,radius:number,cellSiz
  return found;
 }
 const mount=document.querySelector<HTMLDivElement>("#battle")!;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x18221e);
-const camera=new THREE.PerspectiveCamera(43,1,.1,180);camera.position.set(0,39,37);camera.lookAt(0,0,0);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;mount.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xd7e2e2,0x35372a,2));
-const sun=new THREE.DirectionalLight(0xffe5c3,2.1);sun.position.set(-13,28,16);sun.castShadow=true;scene.add(sun);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(62,38),new THREE.MeshStandardMaterial({color:0x46523e,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-const gridHelper=new THREE.GridHelper(62,31,0x8a8c6d,0x68715a);gridHelper.position.y=.015;scene.add(gridHelper);
-const wallMat=new THREE.MeshStandardMaterial({color:0x5b4a34});
-for(const [x,z,sx,sz] of [[0,-19.2,63,.55],[0,19.2,63,.55],[-31.2,0,.55,38],[31.2,0,.55,38]] as [number,number,number,number][]){const w=new THREE.Mesh(new THREE.BoxGeometry(sx,.65,sz),wallMat);w.position.set(x,.32,z);scene.add(w);}
-let units:Unit[]=[];let battleGroups:BattleGroup[]=[];let tacticalSpatialIndex:SpatialIndex=new Map();let unitById=new Map<number,Unit>();
+const scene=new Scene();scene.background=new Color(0x18221e);
+const camera=new PerspectiveCamera(43,1,.1,180);camera.position.set(0,39,37);camera.lookAt(0,0,0);
+const renderer=new WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=PCFSoftShadowMap;mount.appendChild(renderer.domElement);
+scene.add(new HemisphereLight(0xd7e2e2,0x35372a,2));
+const sun=new DirectionalLight(0xffe5c3,2.1);sun.position.set(-13,28,16);sun.castShadow=true;scene.add(sun);
+const ground=new Mesh(new PlaneGeometry(62,38),new MeshStandardMaterial({color:0x46523e,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const gridHelper=new GridHelper(62,31,0x8a8c6d,0x68715a);gridHelper.position.y=.015;scene.add(gridHelper);
+const wallMat=new MeshStandardMaterial({color:0x5b4a34});
+for(const [x,z,sx,sz] of [[0,-19.2,63,.55],[0,19.2,63,.55],[-31.2,0,.55,38],[31.2,0,.55,38]] as [number,number,number,number][]){const w=new Mesh(new BoxGeometry(sx,.65,sz),wallMat);w.position.set(x,.32,z);scene.add(w);}
+let units:Unit[]=[];let battleGroups:GroupState[]=[];let tacticalSpatialIndex:SpatialIndex=new Map();let unitById=new Map<number,Unit>();
 type DiagnosticCounters={decisions:number;pathRequests:number;pathFailures:number;attacks:number;kills:number;pushes:number;heals:number;targetInvalidations:number};
 type UnitDiagnostic={id:number;side:Side;kind:Kind;groupId:number;x:number;z:number;hp:number;targetId:number|null;targetDistance:number|null;nearestEnemyDistance:number|null;routeRemaining:number;speed:number;movementSinceLastSample:number;stuck:boolean;lastKnownAge:number|null;decisionReason:DecisionReason;attackRange:number;inAttackRange:boolean;attackCooldownRemaining:number;lastDecision:DecisionReason;lastDecisionTime:number|null;movementBlockReason:MovementBlockReason;movementBlockedDuration:number;blocked:boolean};
 type GroupDiagnostic={id:number;side:Side;alive:number;engaged:boolean;contactRatio:number;combatMemoryRemaining:number;anchor:{x:number;z:number};bounds:{x:number;z:number;width:number;depth:number};moving:number;withTargets:number;stuck:number;attacking:number;holdingAttackRange:number;blocked:number;withoutTargets:number};
@@ -60,8 +78,8 @@ let diagnosticSampleAt=1;let previousDiagnosticPositions=new Map<number,{x:numbe
 
 function findUnit(id:number){return unitById.get(id);}let nextId=1;let nextGroupId=1;let elapsed=0;let simulationSpeed:1|2|4=1;let paused=false;let finished=false;let winner:Side|null=null;let accumulator=0;let logThrottle=0;let selectedId:number|null=null;
 const logEl=document.querySelector<HTMLDivElement>("#log")!;
-const debugGroup=new THREE.Group();scene.add(debugGroup);
-const debugMaterials={route:new THREE.LineBasicMaterial({color:0x6bd6e5}),vision:new THREE.MeshBasicMaterial({color:0x62b9a0,transparent:true,opacity:.12,side:THREE.DoubleSide}),hex:new THREE.LineBasicMaterial({color:0x64806f,transparent:true,opacity:.3}),groupBounds:new THREE.LineBasicMaterial({color:0xe7bd68})};
+const debugGroup=new Group();scene.add(debugGroup);
+const debugMaterials={route:new LineBasicMaterial({color:0x6bd6e5}),vision:new MeshBasicMaterial({color:0x62b9a0,transparent:true,opacity:.12,side:DoubleSide}),hex:new LineBasicMaterial({color:0x64806f,transparent:true,opacity:.3}),groupBounds:new LineBasicMaterial({color:0xe7bd68})};
 function log(s:string){const p=document.createElement("p");p.textContent=s;logEl.prepend(p);while(logEl.children.length>16)logEl.lastElementChild?.remove();}
 function resetDiagnostics(){diagnosticClasses=createClassDiagnostics();diagnosticSamples=[];diagnosticCounters={decisions:0,pathRequests:0,pathFailures:0,attacks:0,kills:0,pushes:0,heals:0,targetInvalidations:0};diagnosticSampleAt=1;previousDiagnosticPositions=new Map(units.map(u=>[u.id,{x:u.x,z:u.z}]));diagnosticStartAt=Date.now();}
 function captureDiagnosticSample(){
@@ -103,13 +121,13 @@ const dirs:Hex[]=[{q:1,r:0},{q:1,r:-1},{q:0,r:-1},{q:-1,r:0},{q:-1,r:1},{q:0,r:1
 function hexDistance(a:Hex,b:Hex){return (Math.abs(a.q-b.q)+Math.abs(a.q+a.r-b.q-b.r)+Math.abs(a.r-b.r))/2;}
 function inBounds(h:Hex){const p=axialToWorld(h);return Math.abs(p.x)<ARENA.x-1&&Math.abs(p.z)<ARENA.z-1;}
 function makeUnit(side:Side,kind:Kind,x:number,z:number,groupId:number,formationOffset:{x:number;z:number}):Unit{
- const def=defs[kind],g=new THREE.Group(),team=side==="blue"?0x4f99d0:0xc45c54;
- const body=new THREE.Mesh(new THREE.CylinderGeometry(def.radius*.76,def.radius,.78,9),new THREE.MeshStandardMaterial({color:team,roughness:.8}));body.position.y=.42;body.castShadow=true;g.add(body);
- const head=new THREE.Mesh(new THREE.SphereGeometry(def.radius*.34,8,6),new THREE.MeshStandardMaterial({color:0xd9bd91}));head.position.y=.93;g.add(head);
- const badge=new THREE.Mesh(new THREE.BoxGeometry(.13,.62,.13),new THREE.MeshStandardMaterial({color:def.color,emissive:def.color,emissiveIntensity:.12}));badge.position.y=.5;g.add(badge);
- if(kind==="cavalry"){const horse=new THREE.Mesh(new THREE.BoxGeometry(.78,.5,1.05),new THREE.MeshStandardMaterial({color:0x796247}));horse.position.y=.35;g.add(horse);}
- const bg=new THREE.Mesh(new THREE.PlaneGeometry(.82,.065),new THREE.MeshBasicMaterial({color:0x211d19,side:THREE.DoubleSide}));bg.rotation.x=-Math.PI/2;bg.position.set(0,1.2,0);g.add(bg);
- const bar=new THREE.Mesh(new THREE.PlaneGeometry(.82,.05),new THREE.MeshBasicMaterial({color:0x7dc77a,side:THREE.DoubleSide}));bar.rotation.x=-Math.PI/2;bar.position.set(0,1.21,0);g.add(bar);scene.add(g);
+ const def=defs[kind],visual=unitVisualDefinitions[kind],g=new Group(),team=side==="blue"?0x4f99d0:0xc45c54;
+ const body=new Mesh(new CylinderGeometry(def.radius*.76,def.radius,.78,9),new MeshStandardMaterial({color:team,roughness:.8}));body.position.y=.42;body.castShadow=true;g.add(body);
+ const head=new Mesh(new SphereGeometry(def.radius*.34,8,6),new MeshStandardMaterial({color:0xd9bd91}));head.position.y=.93;g.add(head);
+ const badge=new Mesh(new BoxGeometry(.13,.62,.13),new MeshStandardMaterial({color:visual.color,emissive:visual.color,emissiveIntensity:.12}));badge.position.y=.5;g.add(badge);
+ if(kind==="cavalry"){const horse=new Mesh(new BoxGeometry(.78,.5,1.05),new MeshStandardMaterial({color:0x796247}));horse.position.y=.35;g.add(horse);}
+ const bg=new Mesh(new PlaneGeometry(.82,.065),new MeshBasicMaterial({color:0x211d19,side:DoubleSide}));bg.rotation.x=-Math.PI/2;bg.position.set(0,1.2,0);g.add(bg);
+ const bar=new Mesh(new PlaneGeometry(.82,.05),new MeshBasicMaterial({color:0x7dc77a,side:DoubleSide}));bar.rotation.x=-Math.PI/2;bar.position.set(0,1.21,0);g.add(bar);scene.add(g);
  return {diagnostic:{decisionReason:"unknown",lastDecision:"unknown",lastDecisionTime:null,movementBlockReason:"none",movementBlockedDuration:0,movementRequested:false,holdingAttackRange:false,stepX:x,stepZ:z},id:nextId++,side,kind,x,z,vx:0,vz:0,knockVx:0,knockVz:0,groupId,formationOffset,hp:def.hp,max:def.hp,cooldown:.2+(nextId%5)*.09,targetId:null,route:[],routeIndex:0,routeTaskKey:"",directApproachKey:null,nextThinkAt:((nextId%20)/20),visibleHexes:new Set(),knocked:new Set(),alive:true,mesh:g,bar,attackFlash:0,lastKnownTarget:null,lastKnownAt:-Infinity};
 }
 function makeArmy(side:Side,count:number){
@@ -119,7 +137,7 @@ function makeArmy(side:Side,count:number){
  for(let col=0;col<5;col++){
   const groupId=nextGroupId++;
   const anchorX=origin+dir*(col*.82);
-  const group:BattleGroup={id:groupId,side,anchor:{x:anchorX,z:0},pos:{x:anchorX,y:0,z:0},size:{x:1,y:1,z:1},memberIds:[],engaged:false,contactRatio:0,combatUntil:0};
+  const group:GroupState={id:groupId,side,anchor:{x:anchorX,z:0},pos:{x:anchorX,y:0,z:0},size:{x:1,y:1,z:1},memberIds:[],engaged:false,contactRatio:0,combatUntil:0};
   battleGroups.push(group);
   for(let row=0;row<rows;row++){
    const i=row*5+col;if(i>=count)continue;
@@ -234,13 +252,13 @@ function decide(u:Unit){
  u.route=[];u.routeIndex=0;u.routeTaskKey="";u.directApproachKey=null;
 }
 
-function updateGroupBounds(group:BattleGroup,members:Unit[]){
+function updateGroupBounds(group:GroupState,members:Unit[]){
  let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;
  for(const u of members){minX=Math.min(minX,u.x);maxX=Math.max(maxX,u.x);minZ=Math.min(minZ,u.z);maxZ=Math.max(maxZ,u.z);}
  group.pos.x=(minX+maxX)/2;group.pos.y=.5;group.pos.z=(minZ+maxZ)/2;
  group.size.x=Math.max(1,maxX-minX);group.size.y=1;group.size.z=Math.max(1,maxZ-minZ);
 }
-function groupBoundsNear(a:BattleGroup,b:BattleGroup,padding:number){
+function groupBoundsNear(a:GroupState,b:GroupState,padding:number){
  return Math.abs(a.pos.x-b.pos.x)<=(a.size.x+b.size.x)/2+padding&&Math.abs(a.pos.z-b.pos.z)<=(a.size.z+b.size.z)/2+padding;
 }
 function updateBattleGroups(dt:number){
@@ -359,8 +377,8 @@ function followFormationSlot(u:Unit,slot:{x:number;z:number},speed:number,dt:num
  u.diagnostic.movementRequested=true;
  if(u.diagnostic.decisionReason==="idle"){u.diagnostic.decisionReason="repositioning";}
  const desiredSpeed=Math.min(speed,d*2.2),dx=(slot.x-u.x)/d,dz=(slot.z-u.z)/d,maxA=7*dt;
- u.vx+=THREE.MathUtils.clamp(dx*desiredSpeed-u.vx,-maxA,maxA);
- u.vz+=THREE.MathUtils.clamp(dz*desiredSpeed-u.vz,-maxA,maxA);
+ u.vx+=MathUtils.clamp(dx*desiredSpeed-u.vx,-maxA,maxA);
+ u.vz+=MathUtils.clamp(dz*desiredSpeed-u.vz,-maxA,maxA);
  const v=Math.hypot(u.vx,u.vz);if(v>speed){u.vx*=speed/v;u.vz*=speed/v;}
  u.x+=u.vx*dt;u.z+=u.vz*dt;
 }
@@ -387,8 +405,8 @@ const followRoute=(u:Unit,speed:number,dt:number):boolean=>{
    let v=0;
 
    u.diagnostic.movementRequested=true;
-   u.vx+=THREE.MathUtils.clamp(desiredX-u.vx,-maxA,maxA);
-   u.vz+=THREE.MathUtils.clamp(desiredZ-u.vz,-maxA,maxA);
+   u.vx+=MathUtils.clamp(desiredX-u.vx,-maxA,maxA);
+   u.vz+=MathUtils.clamp(desiredZ-u.vz,-maxA,maxA);
    v=Math.hypot(u.vx,u.vz);
    if(v>speed){u.vx*=speed/v;u.vz*=speed/v;}
    u.x+=u.vx*dt;
@@ -409,7 +427,7 @@ function separate(){
    for(const b of candidates){if(b.id<=a.id)continue;let dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz),min=defs[a.kind].radius+defs[b.kind].radius;if(d>=min)continue;if(d<.001){dx=.01;d=.01;}const overlap=Math.min((min-d)*.35,.07),nx=dx/d,nz=dz/d;a.x-=nx*overlap;a.z-=nz*overlap;b.x+=nx*overlap;b.z+=nz*overlap;}
   }
  }
- for(const u of alive){const r=defs[u.kind].radius;u.x=THREE.MathUtils.clamp(u.x,-ARENA.x+r,ARENA.x-r);u.z=THREE.MathUtils.clamp(u.z,-ARENA.z+r,ARENA.z-r);}
+ for(const u of alive){const r=defs[u.kind].radius;u.x=MathUtils.clamp(u.x,-ARENA.x+r,ARENA.x-r);u.z=MathUtils.clamp(u.z,-ARENA.z+r,ARENA.z-r);}
 }
 function tacticalTick(){
  // Build spatial and hex occupancy lookups once per tactical pass.
@@ -430,23 +448,23 @@ function clearDebug(){
  while(debugGroup.children.length){
   const o=debugGroup.children[0]!;
   debugGroup.remove(o);
-  const obj=o as THREE.Object3D & {geometry?:THREE.BufferGeometry};
+  const obj=o as Object3D & {geometry?:BufferGeometry};
   obj.geometry?.dispose();
  }
 }
 function drawDebug(){
  clearDebug();if(!(document.querySelector("#debug") as HTMLInputElement).checked)return;
  const selected=selectedId===null?null:findUnit(selectedId);const u=selected?.alive?selected:undefined;if(!u)return;
- const points:THREE.Vector3[]=[new THREE.Vector3(u.x,.12,u.z)];
- for(let i=u.routeIndex;i<u.route.length;i++){const p=cellCenter(u.route[i]!);points.push(new THREE.Vector3(p.x,.12,p.z));}
- if(points.length>1){const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),debugMaterials.route);debugGroup.add(line);}
+ const points:Vector3[]=[new Vector3(u.x,.12,u.z)];
+ for(let i=u.routeIndex;i<u.route.length;i++){const p=cellCenter(u.route[i]!);points.push(new Vector3(p.x,.12,p.z));}
+ if(points.length>1){const line=new Line(new BufferGeometry().setFromPoints(points),debugMaterials.route);debugGroup.add(line);}
  const group=battleGroups.find(v=>v.id===u.groupId);
- if(group){const box=new THREE.BoxGeometry(group.size.x,.8,group.size.z),edges=new THREE.EdgesGeometry(box);box.dispose();const bounds=new THREE.LineSegments(edges,debugMaterials.groupBounds);bounds.position.set(group.pos.x,.5,group.pos.z);debugGroup.add(bounds);}
- const slot=groupSlot(u),anchorMarker=new THREE.Mesh(new THREE.RingGeometry(.32,.4,24),new THREE.MeshBasicMaterial({color:0xe7bd68,side:THREE.DoubleSide}));
+ if(group){const box=new BoxGeometry(group.size.x,.8,group.size.z),edges=new EdgesGeometry(box);box.dispose();const bounds=new LineSegments(edges,debugMaterials.groupBounds);bounds.position.set(group.pos.x,.5,group.pos.z);debugGroup.add(bounds);}
+ const slot=groupSlot(u),anchorMarker=new Mesh(new RingGeometry(.32,.4,24),new MeshBasicMaterial({color:0xe7bd68,side:DoubleSide}));
  anchorMarker.rotation.x=-Math.PI/2;anchorMarker.position.set(slot.x,.08,slot.z);debugGroup.add(anchorMarker);
- const hexGeo=new THREE.BufferGeometry();const verts:number[]=[];
+ const hexGeo=new BufferGeometry();const verts:number[]=[];
  for(const k of u.visibleHexes){const [q,r]=k.split(",").map(Number),p=axialToWorld({q:q!,r:r!});for(let i=0;i<6;i++){const a=i*Math.PI/3,b=(i+1)*Math.PI/3;verts.push(p.x+HEX_SIZE*Math.cos(a),.035,p.z+HEX_SIZE*Math.sin(a),p.x+HEX_SIZE*Math.cos(b),.035,p.z+HEX_SIZE*Math.sin(b));}}
- hexGeo.setAttribute("position",new THREE.Float32BufferAttribute(verts,3));debugGroup.add(new THREE.LineSegments(hexGeo,debugMaterials.hex));
+ hexGeo.setAttribute("position",new Float32BufferAttribute(verts,3));debugGroup.add(new LineSegments(hexGeo,debugMaterials.hex));
 }
 function updateInspect(){
  const selected=selectedId===null?null:findUnit(selectedId);const u=selected?.alive?selected:undefined;const el=document.querySelector("#inspect")!;
@@ -464,13 +482,13 @@ function updateUI(){
 }
 function resize(){const w=mount.clientWidth,h=mount.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}
 window.addEventListener("resize",resize);resize();
-const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();
-renderer.domElement.addEventListener("pointerdown",(e:PointerEvent)=>{if((e.target as HTMLElement).dataset.dragging)return;mouse.x=(e.offsetX/mount.clientWidth)*2-1;mouse.y=-(e.offsetY/mount.clientHeight)*2+1;raycaster.setFromCamera(mouse,camera);const hits=raycaster.intersectObjects(units.filter(u=>u.alive).map(u=>u.mesh),true);if(hits.length){let obj:THREE.Object3D|null=hits[0]!.object;while(obj&&!units.some(u=>u.mesh===obj))obj=obj.parent;const u=units.find(v=>v.mesh===obj);if(u){selectedId=u.id;drawDebug();updateInspect();}}});
+const raycaster=new Raycaster(),mouse=new Vector2();
+renderer.domElement.addEventListener("pointerdown",(e:PointerEvent)=>{if((e.target as HTMLElement).dataset.dragging)return;mouse.x=(e.offsetX/mount.clientWidth)*2-1;mouse.y=-(e.offsetY/mount.clientHeight)*2+1;raycaster.setFromCamera(mouse,camera);const hits=raycaster.intersectObjects(units.filter(u=>u.alive).map(u=>u.mesh),true);if(hits.length){let obj:Object3D|null=hits[0]!.object;while(obj&&!units.some(u=>u.mesh===obj))obj=obj.parent;const u=units.find(v=>v.mesh===obj);if(u){selectedId=u.id;drawDebug();updateInspect();}}});
 let dragging=false,lastX=0,lastY=0;
 renderer.domElement.addEventListener("pointerdown",(e:PointerEvent)=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});
 renderer.domElement.addEventListener("pointerup",()=>dragging=false);
 renderer.domElement.addEventListener("pointermove",(e:PointerEvent)=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;camera.position.x-=dx*.035;camera.position.z+=dy*.035;camera.lookAt(camera.position.x,0,camera.position.z-37);});
-renderer.domElement.addEventListener("wheel",(e:WheelEvent)=>{camera.position.y=THREE.MathUtils.clamp(camera.position.y+e.deltaY*.025,23,65);camera.lookAt(camera.position.x,0,camera.position.z-37);},{passive:true});
+renderer.domElement.addEventListener("wheel",(e:WheelEvent)=>{camera.position.y=MathUtils.clamp(camera.position.y+e.deltaY*.025,23,65);camera.lookAt(camera.position.x,0,camera.position.z-37);},{passive:true});
 (document.querySelector("#pause") as HTMLButtonElement).addEventListener("click",()=>{paused=!paused;(document.querySelector("#pause") as HTMLButtonElement).textContent=paused?"Продолжить":"Пауза";document.querySelector("#status")!.textContent=paused?"ПАУЗА":"ИДЁТ СРАЖЕНИЕ";});
 (document.querySelector("#reset") as HTMLButtonElement).addEventListener("click",()=>reset(Number((document.querySelector("#army-size") as HTMLSelectElement).value)));
 (document.querySelector("#export-log") as HTMLButtonElement).addEventListener("click",downloadDiagnostics);
@@ -483,7 +501,7 @@ function frame(now:number){
  const dt=Math.min((now-last)/1000,.1);last=now;// Simulation time is accelerated by feeding more fixed 20 Hz steps into the accumulator.
  // Rendering remains tied to requestAnimationFrame and is never sped up.
  if(!paused&&!finished){accumulator+=dt*simulationSpeed;while(accumulator>=STEP){simulationStep(STEP);accumulator-=STEP;}}
- for(const u of units){u.mesh.position.set(u.x,0,u.z);u.mesh.visible=u.alive;const ratio=Math.max(0,u.hp/u.max);u.bar.scale.x=ratio;u.bar.position.x=-.41*(1-ratio);(u.bar.material as THREE.MeshBasicMaterial).color.set(ratio>.5?0x79c77a:ratio>.25?0xe2b65d:0xd95e55);}
+ for(const u of units){u.mesh.position.set(u.x,0,u.z);u.mesh.visible=u.alive;const ratio=Math.max(0,u.hp/u.max);u.bar.scale.x=ratio;u.bar.position.x=-.41*(1-ratio);(u.bar.material as MeshBasicMaterial).color.set(ratio>.5?0x79c77a:ratio>.25?0xe2b65d:0xd95e55);}
  renderer.render(scene,camera);uiClock+=dt;if(uiClock>.2){updateUI();if((document.querySelector("#debug") as HTMLInputElement).checked)drawDebug();uiClock=0;}requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
