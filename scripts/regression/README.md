@@ -204,3 +204,17 @@ SHA-256, fixtures, порядок и все battle snapshots/clocks/JSON asserti
 Тестовый загрузчик адаптирует import.meta.hot для VM и читает перенесённый visual
 catalogue отдельно, не добавляя graphical imports обратно в App. Инертные браузерные
 ресурсы расширены ResizeObserver/AbortController/dispose API; боевые функции не заменяются.
+
+## React / BattleSession (этап 8)
+
+Текущий VM теперь загружает единственный production composition root
+integration/createBattleSession, а не удалённый DOM entry main.ts. В памяти открывает
+его lexical reset/context/diagnostics и callback настоящего createSimulationRunner;
+заменён только scheduler. Вызов кадра исполняет production accumulator, observer,
+snapshot publication и renderer composition. performance.now в VM возвращает последнюю
+поданную wall timestamp, поэтому reset обновляет last без искусственного скачка к нулю.
+
+Ни один шаг/маршрут/цель/counter/event assertion не удалён. Сравнение clock включает
+прежний uiClock; завершение публикуется после legacy batch. Исходник baseline,
+source SHA-256 и пять сохранённых fixtures остаются неизменными. UI attack messages
+имеют отдельный throttle и не меняют прежний heal logThrottle или diagnostics.

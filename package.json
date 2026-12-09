@@ -9,13 +9,20 @@
     "build": "tsc --noEmit && vite build",
     "regression": "node scripts/regression/runRegression.mjs",
     "test:rendering": "node scripts/rendering/checkRenderer.mjs",
-    "test:rendering:browser": "node scripts/rendering/checkBrowser.mjs",
-    "test:simulation": "node scripts/simulation/checkContextIndependence.mjs"
+    "test:rendering:browser": "node scripts/integration/checkBrowser.mjs",
+    "test:simulation": "node scripts/simulation/checkContextIndependence.mjs",
+    "test:integration": "node scripts/integration/checkIntegration.mjs",
+    "test:integration:browser": "node scripts/integration/checkBrowser.mjs",
+    "test:architecture": "node scripts/simulation/checkArchitecture.mjs"
   },
   "dependencies": {
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1",
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
     "typescript": "^5.8.3",
     "vite": "^6.3.5"

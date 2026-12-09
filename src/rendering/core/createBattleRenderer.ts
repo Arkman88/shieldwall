@@ -1,6 +1,7 @@
 import { createBattleScene } from '../scene/createBattleScene'
 import { createResourceManager } from '../resources/resourceManager'
 import { createUnitRenderer } from '../units/unitRenderer'
+import { createSelectionRenderer } from '../units/createSelectionRenderer'
 import { createGroupRenderer } from '../groups/groupRenderer'
 import { createDebugRenderer } from '../debug/debugRenderer'
 import { createCameraController } from '../controls/cameraController'
@@ -9,11 +10,14 @@ import { createRenderLoop } from './renderLoop'
 import { type BattleRenderer, type BattleRendererInput } from './rendererTypes'
 import { type SimulationRenderView } from './simulationRenderView'
 
+const MIN_FIELD_ASPECT = 1.5
+
 export const createBattleRenderer = ({ container, simulationView, onUnitSelect, getVisualDefinition }: BattleRendererInput): BattleRenderer => {
   const resources = createResourceManager()
   const sceneOwner = createBattleScene({ container, resources })
   const { scene, camera, renderer } = sceneOwner
   const units = createUnitRenderer({ scene, resources, getVisualDefinition })
+  const selectionRenderer = createSelectionRenderer({ scene, resources })
   const groups = createGroupRenderer({ scene, resources })
   const debugRenderer = createDebugRenderer({ scene, resources })
   let view = simulationView
@@ -30,10 +34,13 @@ export const createBattleRenderer = ({ container, simulationView, onUnitSelect, 
   let debugUpdateMs = 0
   let sampleUnitMs = 0
   const selection = (unitId: number | null): void => {
-    const unit = unitId === null ? undefined : view.unitById.get(unitId)
+    if (disposed === false) {
+      const unit = unitId === null ? undefined : view.unitById.get(unitId)
 
-    selectedId = unit?.alive ? unit.id : null
-    debugAt = -Infinity
+      selectedId = unit?.alive ? unit.id : null
+      selectionRenderer.update(view, selectedId)
+      debugAt = -Infinity
+    }
   }
   const reset = (): void => {
     if (disposed === false) {
@@ -69,6 +76,8 @@ export const createBattleRenderer = ({ container, simulationView, onUnitSelect, 
 
     if (disposed === false && clientWidth > 0 && clientHeight > 0) {
       camera.aspect = clientWidth / clientHeight
+      // Keep both armies in view when portrait layout narrows the canvas.
+      camera.zoom = Math.min(1, camera.aspect / MIN_FIELD_ASPECT)
       camera.updateProjectionMatrix()
       renderer.setSize(clientWidth, clientHeight)
     }
@@ -79,6 +88,7 @@ export const createBattleRenderer = ({ container, simulationView, onUnitSelect, 
 
     sync()
     units.update(view, deltaSeconds)
+    selectionRenderer.update(view, selectedId)
     sampleUnitMs += performance.now() - updateAt
     if (debug && now - debugAt >= 200) {
       const drawAt = performance.now()
@@ -144,6 +154,7 @@ export const createBattleRenderer = ({ container, simulationView, onUnitSelect, 
       window.removeEventListener('resize', resize)
       controls.dispose()
       units.clear()
+      selectionRenderer.dispose()
       groups.dispose()
       debugRenderer.dispose()
       resources.dispose()

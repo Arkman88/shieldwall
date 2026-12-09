@@ -88,8 +88,12 @@ const rendererObservation = observation
   .replace(/    const previous = units;[\s\S]*?    reset\(100\);/, `    const previous = units;\n    reset(100);`)
   .replace(/    if \(previousVisuals.some[\s\S]*?    return JSON.stringify\(regressionInitial\(\)\);/, `    if (units.some(unit => 'mesh' in unit || 'bar' in unit)) { throw new Error('state/visual ownership'); }\n    return JSON.stringify(regressionInitial());`)
 
-export const createBattleVm = ({ readSource, observeStep }) => {
+export const createBattleVm = ({ readSource, observeStep, entryPath = 'src/main.ts' }) => {
   const { globals, HeadlessRenderer, getReport } = createBrowserEnvironment()
+  let wallNow = 0
+  const sessionSource = entryPath === 'src/integration/createBattleSession.ts' ? readSource(entryPath) : undefined
+
+  globals.performance.now = () => wallNow
   const context = createContext({ ...globals, observeStep })
   const modules = new Map()
   const load = (path) => {
@@ -138,9 +142,25 @@ function regressionCollectVisible(...args) {
   return result;
 }
 `
-      const observedSource = (path === 'src/main.ts' && source.includes('function frame(')) || path === 'src/app/startApplication.ts'
+      let observedSource = (path === 'src/main.ts' && source.includes('function frame(')) || path === 'src/app/startApplication.ts'
         ? `${source.includes('createBattleRenderer') ? "import { unitVisualDefinitions } from '../rendering/units/unitVisualDefinitions';\n" : ''}globalThis.regressionSpatialQueries = []; globalThis.regressionPerceptions = [];\n${queryObservation}\n${tracedSource}\n${source.includes('const context = createSimulation(') ? contextObservation(source.includes('createBattleRenderer') ? rendererObservation : observation) : observation}`
         : `${queryObservation}\n${tracedSource}`
+      if (sessionSource !== undefined && path === 'src/integration/createSimulationRunner.ts') {
+        observedSource = observedSource.replace('  return {', '  globalThis.regressionFrame = frame;\n  return {')
+      }
+      if (sessionSource !== undefined && path === 'src/integration/createBattleSession.ts') {
+        const sessionObservation = contextObservation(rendererObservation, true)
+          .replace('reset(100)', 'reset({ armySize: 100 })')
+          .replace('module.exports = {', 'globalThis.regressionApi = {')
+        const instrumentation = `
+          const exportDiagnostics = () => downloadDiagnostics(diagnostics.serialize(runner.clock.paused));
+          const frame = now => globalThis.regressionFrame(now);
+          ${sessionObservation}
+        `
+
+        observedSource = `import { unitVisualDefinitions } from '../rendering/units/unitVisualDefinitions';\n${observedSource}`
+          .replace('  return {\n    subscribe: store.subscribe', `globalThis.regressionSpatialQueries = []; globalThis.regressionPerceptions = [];\n${instrumentation}\n  return {\n    subscribe: store.subscribe`)
+      }
       const { outputText, diagnostics } = transpileModule(observedSource, {
         compilerOptions: { module: ModuleKind.CommonJS, target: ScriptTarget.ES2022 },
         fileName: path,
@@ -169,8 +189,17 @@ function regressionCollectVisible(...args) {
       return module.exports
     }
   }
-  load('src/main.ts')
-  const api = modules.get('src/app/startApplication.ts')?.exports ?? modules.get('src/main.ts').exports
+  let api
 
-  return { ...api, getReport }
+  if (sessionSource !== undefined) {
+    const { createBattleSession } = load('src/integration/createBattleSession.ts')
+    const session = createBattleSession({ container: globals.document.querySelector('#battle') })
+
+    session.start()
+    api = context.regressionApi
+  } else {
+    load('src/main.ts')
+    api = modules.get('src/app/startApplication.ts')?.exports ?? modules.get('src/main.ts').exports
+  }
+  return { ...api, advanceFrame: now => { wallNow = now; api.advanceFrame(now) }, getReport }
 }

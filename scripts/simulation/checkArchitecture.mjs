@@ -1,12 +1,12 @@
 import { strictEqual, ok } from 'node:assert'
 import { readdirSync, readFileSync } from 'node:fs'
 import { posix } from 'node:path'
-import { createSourceFile, isImportDeclaration, isExportDeclaration, ScriptTarget } from 'typescript'
+import { createSourceFile, isImportDeclaration, isExportDeclaration, ScriptTarget, ScriptKind } from 'typescript'
 
 const listFiles = directory => readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
   const path = `${directory}/${entry.name}`
 
-  return entry.isDirectory() ? listFiles(path) : path.endsWith('.ts') ? [path] : []
+  return entry.isDirectory() ? listFiles(path) : /\.tsx?$/.test(path) ? [path] : []
 })
 const files = listFiles('src')
 const graph = new Map()
@@ -25,7 +25,7 @@ const visit = (path, chain = []) => {
 }
 
 for (const path of files) {
-  const source = createSourceFile(path, readFileSync(path, 'utf8'), ScriptTarget.ES2022, true)
+  const source = createSourceFile(path, readFileSync(path, 'utf8'), ScriptTarget.ES2022, true, path.endsWith('.tsx') ? ScriptKind.TSX : ScriptKind.TS)
   const dependencies = []
   const domain = path.split('/')[1]
 
@@ -34,7 +34,8 @@ for (const path of files) {
       const specifier = statement.moduleSpecifier.text
 
       if (specifier.startsWith('.') && specifier.endsWith('.css') === false) {
-        const target = `${posix.normalize(posix.join(posix.dirname(path), specifier))}.ts`
+        const base = posix.normalize(posix.join(posix.dirname(path), specifier))
+        const target = files.includes(`${base}.ts`) ? `${base}.ts` : `${base}.tsx`
         const targetDomain = target.split('/')[1]
 
         ok(files.includes(target), `Unresolved direct import: ${path} -> ${target}`)
@@ -56,9 +57,17 @@ for (const path of files) {
         if (domain === 'diagnostics') {
           ok(['diagnostics', 'simulation', 'core'].includes(targetDomain), `Diagnostics boundary: ${path} -> ${target}`)
         }
+        if (domain === 'ui') {
+          ok(['ui', 'integration'].includes(targetDomain), `React UI boundary: ${path} -> ${target}`)
+          if (targetDomain === 'integration') {
+            ok(target.endsWith('/battleSessionTypes.ts'), `UI consumes session contracts only: ${path} -> ${target}`)
+          }
+        }
         dependencies.push(target)
       } else if (domain === 'simulation' || domain === 'core') {
         throw new Error(`External dependency in ${domain}: ${path} -> ${specifier}`)
+      } else if (domain === 'rendering') {
+        strictEqual(specifier, 'three', `Renderer external dependency: ${specifier}`)
       }
     }
   }

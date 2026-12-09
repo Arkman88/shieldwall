@@ -741,3 +741,84 @@ Typecheck, build, test:simulation, test:rendering, browser и отдельные
 архитектуры/combat/behavior/formation/core sequence прошли. Пять регрессионных боёв:
 все 5325 шагов совпали с неизменным baseline точно, без допусков; Simulation Core,
 баланс и JSON 0.6.0 не изменены. Сохранилось прежнее предупреждение bundle >500 kB.
+
+## 17. Итоговая архитектура этапа 8 — React application
+
+React entry: `src/app/main.tsx` → `App.tsx`. Единственный composition root —
+`integration/createBattleSession.ts`; дублирующего app/createBattleSession нет.
+App создаёт сессию в effect после появления canvas container, запускает её и
+освобождает в cleanup. Во время React render Simulation/Renderer не создаются.
+Прежние main.ts, startApplication.ts и DOM updateUI/updateInspect удалены.
+
+```text
+app/main.tsx → StrictMode → App (effect owns BattleSession)
+  ui/components/BattleScreen → useBattleSnapshot → useSyncExternalStore
+  ui/components/{BattleControls,BattleHud,UnitInspector,GroupInspector,BattleLog}
+                            │ snapshots + commands
+integration/createBattleSession (единственный composition root)
+  ├─ SimulationContext ← game/defaultSimulationConfig ← data
+  ├─ createSimulationRunner → advanceSimulationRunner → simulationStep
+  ├─ createDiagnosticCollector → observer + JSON 0.6.0
+  ├─ createBattleStore ← createBattleSnapshot (detached UI projection)
+  └─ createBattleRenderer ← createSimulationRenderView (live readonly getters)
+```
+
+Контракт Session/Store/UI находится в `integration/battleSessionTypes.ts` и не
+импортирует Simulation, Three.js или React. Session предоставляет start, pause,
+resume, reset({armySize}), setSpeed(1|2|4), selectUnit, selectGroup, setDebug,
+exportDiagnostics, subscribe/getSnapshot и dispose. Session координирует команды,
+не содержит боевых правил. Simulation — единственный владелец HP/координат/целей.
+
+Runner владеет собственным RAF, wall-clock last и accumulator. Сохранены STEP,
+clamp .1, скорость как число fixed steps и хвост batch после завершения боя.
+Pause сохраняет accumulator, resume/reset обновляют wall-clock; reset очищает
+accumulator. Dispose идемпотентен, в том числе при вызове из callback кадра.
+Renderer имеет отдельный RAF, React не вызывает игровые шаги.
+
+Store владеет только публикацией и подписками. getSnapshot возвращает прежний
+объект до publish. UI projection содержит агрегаты обеих армий/HP/времени,
+pause/speed/winner/debug, сведения только о выбранных unit/group, список ID групп,
+интервальные diagnostic counters и последние 16 сообщений. Mutable UnitState,
+SimulationContext, Three objects, Map/Set и маршруты в React не передаются.
+Вложенные координаты/состав группы/counters отделены от изменяемого Core.
+Обычный HUD публикуется примерно 5 Гц по wall time, при паузе/завершённом бое
+периодические публикации отсутствуют. Команды/selection/reset публикуются сразу;
+завершение публикуется после окончания legacy batch. Toolbar мемоизирован по
+стабильной session и скалярным управляющим props.
+
+Picking передаёт ID в Session, Session меняет selection, публикует UI и вызывает
+Renderer.setSelectedUnit. Выбор бойца также открывает сведения о его группе;
+группу можно выбрать в select, а бойца — из её состава. Renderer не поддерживал
+raycast групп; новая параллельная picking-система не вводилась. Постоянный золотой
+маркер unit selection работает без debug. Маркер владеет одним geometry/material
+scope; reset скрывает его, dispose освобождает. Resize суженного canvas расширяет
+вертикальный frustum, сохраняя горизонтальный обзор обеих армий. Reset не двигает
+камеру. Прежний drag/zoom и графический стиль сохранены.
+
+Live SimulationRenderView отражает каждую мутацию завершившегося step немедленно,
+без копирования контекста и без push через React. Renderer читает его на своём
+кадре; reset явно синхронизирует визуалы до публикации нового UI snapshot.
+Debug остаётся графическим переключателем и не отключает diagnostic collector.
+Observer маршрутизируется без повторного начисления counters. Heal сообщения
+сохраняют legacy throttle .3 simulation seconds; для требуемых attack сообщений
+есть отдельный throttle .3, не меняющий heal protocol или результаты регрессии.
+Победа записывается в журнал один раз, включая многократные finish callbacks хвоста batch.
+
+StrictMode включён в entry. Каждому effect setup соответствует отдельная сессия;
+cleanup прекращает Runner, Store publication/subscriptions, Renderer RAF,
+ResizeObserver, camera listeners и все GPU scopes/context/canvas. При HMR
+root.unmount запускает тот же cleanup, pagehide завершает сессию идемпотентно.
+Ни одной сессии или армии на уровне import-time globals нет.
+
+TypeScript использует react-jsx; Vite 6 обрабатывает TSX штатным esbuild, отдельный
+React plugin не нужен. React 19.2.1/react-dom и типы добавлены без обновления прежних
+зависимостей. Fast Refresh не подключён; Vite применяет обычную перезагрузку.
+
+Архитектурная проверка охватывает .ts/.tsx и type-only imports: 103 модуля,
+нет циклов; Simulation/Core не имеют внешних зависимостей, Rendering не импортирует
+React, UI импортирует только session contracts. Изоляция Core проверяется отдельной
+компиляцией с ES2022 без DOM и Three types.
+
+[Полный отчёт этапа 8](stage8/REPORT.md) содержит браузерные результаты,
+измерения React/FPS/GPU, пять точных регрессионных боёв, список файлов и ограничения.
+История этапов 1–7 выше сохранена.

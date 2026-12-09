@@ -21,6 +21,7 @@ const baseline = createBattleVm({
 })
 const current = createBattleVm({
   readSource: readCurrent,
+  entryPath: 'src/integration/createBattleSession.ts',
   observeStep: snapshot => {
     const expected = expectedSteps.shift()
 

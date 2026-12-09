@@ -1418,3 +1418,29 @@ FPS получен на одном M4/Chrome, в коротких ~2-секун�
 group/animation/camera/picking/debug, GPU ownership/lifecycle, независимые loops,
 reset/start/stop/dispose, реальный WebGL с 200 units, измеренные FPS/calls,
 точная регрессия, обновлённые документы. **ЭТАП 7 ЗАВЕРШЁН.**
+
+## Этап 8 — React application и final integration
+
+10 декабря 2026 г. Прежний DOM bootstrap заменён React App с effect-owned
+BattleSession. Единственный composition root находится в integration. Перенесены
+controls, HUD, unit inspector и battle log; добавлен требуемый group inspector
+на существующих данных групп. Runner, Renderer и React имеют независимые циклы;
+Store отдаёт стабильные detached snapshots через useSyncExternalStore примерно 5 Гц.
+Simulation Core, баланс, baseline и исторические fixtures не изменены.
+
+Публичные контракты, lifecycle/StrictMode, UI/Renderer selection, адаптивная камера,
+результаты технических и браузерных проверок, FPS/React/GPU measurements, точные
+результаты пяти боёв, список файлов и ограничения собраны в
+[итоговом отчёте этапа 8](stage8/REPORT.md).
+
+Сохранены [браузерный JSON](stage8/browser-report.json),
+[200 бойцов](stage8/200-units.png), [debug](stage8/200-units-debug.png),
+[бой](stage8/combat.png), [390 px](stage8/viewport-390.png),
+[900 px](stage8/viewport-900.png). Запуск проверок описан в
+[scripts/integration/README.md](../../scripts/integration/README.md).
+
+История этапов 1–7 не пересматривается; новые игровые механики не начинались.
+
+Итог: обязательные технические проверки PASS; 23 реальных браузерных сценария PASS;
+10 reset и StrictMode/unmount/remount с GPU cleanup PASS; 5325 пошаговых сравнений
+пяти боёв совпали с baseline точно. **ЭТАП 8 ЗАВЕРШЁН.**

@@ -1,17 +1,17 @@
 import { createSourceFile, forEachChild, isIdentifier, isPropertyAccessExpression, isPropertyAssignment, isShorthandPropertyAssignment, ScriptTarget } from 'typescript'
 
 // Adapt instrumentation only; preserve snapshot keys and legacy baseline source.
-export const contextObservation = (source) => {
+export const contextObservation = (source, session = false) => {
   const references = new Map(['units', 'unitById', 'battleGroups', 'nextId', 'nextGroupId', 'elapsed', 'finished', 'winner', 'tacticalSpatialIndex', 'occupancyCosts'].map(name => [name, `context.${name}`]))
   const appReferences = {
     diagnosticCounters: 'diagnostics.counters',
     diagnosticClasses: 'diagnostics.classes',
     diagnosticSampleAt: 'diagnostics.sampleAt',
     previousDiagnosticPositions: 'diagnostics.previousPositions',
-    simulationSpeed: 'runner.simulationSpeed',
-    paused: 'runner.paused',
-    accumulator: 'runner.accumulator',
-    last: 'runner.last',
+    simulationSpeed: session ? 'runner.clock.simulationSpeed' : 'runner.simulationSpeed',
+    paused: session ? 'runner.clock.paused' : 'runner.paused',
+    accumulator: session ? 'runner.clock.accumulator' : 'runner.accumulator',
+    last: session ? 'runner.clock.last' : 'runner.last',
     downloadDiagnostics: 'exportDiagnostics'
   }
   const ast = createSourceFile('observation.ts', source, ScriptTarget.ES2022, true)
