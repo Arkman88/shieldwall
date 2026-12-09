@@ -1,17 +1,17 @@
 import { BoxGeometry, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SphereGeometry, type Scene } from 'three'
 import { type UnitDefinition } from '../simulation/definitions/unitDefinition'
-import { type UnitState } from '../simulation/entities/units/unitState'
+import { type ObservedUnit } from '../simulation/observation/simulationView'
 import { type UnitVisualDefinition } from './unitVisualDefinition'
 import { type UnitVisualState } from './unitVisualState'
 
 type CreateUnitVisualInput = {
-  unit: UnitState
+  unit: ObservedUnit
   definition: UnitDefinition
   visualDefinition: UnitVisualDefinition
   scene: Scene
 }
 
-export const createUnitVisual = ({ unit: { side, kind }, definition: { radius }, visualDefinition: { color }, scene }: CreateUnitVisualInput): UnitVisualState => {
+export const createUnitVisual = ({ unit: { side }, definition: { radius }, visualDefinition: { color, mounted }, scene }: CreateUnitVisualInput): UnitVisualState => {
   const mesh = new Group()
   const team = side === 'blue' ? 0x4f99d0 : 0xc45c54
   const body = new Mesh(new CylinderGeometry(radius * .76, radius, .78, 9), new MeshStandardMaterial({ color: team, roughness: .8 }))
@@ -27,7 +27,7 @@ export const createUnitVisual = ({ unit: { side, kind }, definition: { radius },
   mesh.add(head)
   badge.position.y = .5
   mesh.add(badge)
-  if (kind === 'cavalry') {
+  if (mounted) {
     const horse = new Mesh(new BoxGeometry(.78, .5, 1.05), new MeshStandardMaterial({ color: 0x796247 }))
 
     horse.position.y = .35

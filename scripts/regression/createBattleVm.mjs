@@ -31,9 +31,10 @@ const regressionSerialize = (state) => JSON.stringify(state, (key,value) => {
   return value;
 });
 globalThis.regressionEvents = [];
+globalThis.regressionObserveStep = () => globalThis.observeStep(regressionSerialize(regressionState()));
 const regressionState = () => ({
-  ...regressionInitial(),elapsed,finished,winner,nextId,nextGroupId,diagnosticCounters,diagnosticClasses,
-  diagnosticSampleAt,previousDiagnosticPositions:[...previousDiagnosticPositions],logThrottle,
+  ...regressionInitial(),elapsed,finished,winner,nextId,nextGroupId,diagnosticCounters:diagnosticCounters,diagnosticClasses:diagnosticClasses,
+  diagnosticSampleAt:diagnosticSampleAt,previousDiagnosticPositions:[...previousDiagnosticPositions],logThrottle,
   occupancyCosts:[...occupancyCosts],
   unitById:[...unitById].map(([id,unit])=>[id,unit.id]),
   tacticalSpatialIndex:[...tacticalSpatialIndex].map(([key,bucket])=>[key,bucket.map(({id})=>id)]),
@@ -73,7 +74,7 @@ module.exports = {
   isFinished: () => finished,
   exportReport: () => downloadDiagnostics(),
   tailEvents: () => JSON.stringify(diagnosticCounters),
-  clock: () => regressionSerialize({elapsed,accumulator,last,uiClock,paused,finished,winner}),
+  clock: () => regressionSerialize({elapsed,accumulator:accumulator,last:last,uiClock,paused:paused,finished,winner}),
   definitions: () => JSON.stringify(Object.fromEntries(Object.entries(defs).map(([kind,definition]) => [kind,{
     ...definition,
     color: typeof unitVisualDefinitions === 'undefined' ? definition.color : unitVisualDefinitions[kind].color
@@ -101,7 +102,7 @@ export const createBattleVm = ({ readSource, observeStep }) => {
       const queryObservation = `
 function regressionSimulationStep(...args) {
   const result = simulationStep(...args);
-  globalThis.observeStep(regressionSerialize(regressionState()));
+  globalThis.regressionObserveStep();
   globalThis.regressionEvents = [];
   globalThis.regressionSpatialQueries = [];
   globalThis.regressionPerceptions = [];
@@ -131,7 +132,7 @@ function regressionCollectVisible(...args) {
   return result;
 }
 `
-      const observedSource = path === 'src/main.ts'
+      const observedSource = (path === 'src/main.ts' && source.includes('function frame(')) || path === 'src/app/startApplication.ts'
         ? `globalThis.regressionSpatialQueries = []; globalThis.regressionPerceptions = [];\n${queryObservation}\n${tracedSource}\n${source.includes('const context = createSimulation(') ? contextObservation(observation) : observation}`
         : `${queryObservation}\n${tracedSource}`
       const { outputText, diagnostics } = transpileModule(observedSource, {
@@ -162,7 +163,8 @@ function regressionCollectVisible(...args) {
       return module.exports
     }
   }
-  const api = load('src/main.ts')
+  load('src/main.ts')
+  const api = modules.get('src/app/startApplication.ts')?.exports ?? modules.get('src/main.ts').exports
 
   return { ...api, getReport }
 }

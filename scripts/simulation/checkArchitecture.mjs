@@ -1,0 +1,64 @@
+import { strictEqual, ok } from 'node:assert'
+import { readdirSync, readFileSync } from 'node:fs'
+import { posix } from 'node:path'
+import { createSourceFile, isImportDeclaration, isExportDeclaration, ScriptTarget } from 'typescript'
+
+const listFiles = directory => readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
+  const path = `${directory}/${entry.name}`
+
+  return entry.isDirectory() ? listFiles(path) : path.endsWith('.ts') ? [path] : []
+})
+const files = listFiles('src')
+const graph = new Map()
+const active = new Set()
+const visited = new Set()
+const visit = (path, chain = []) => {
+  ok(active.has(path) === false, `Import cycle: ${[...chain, path].join(' -> ')}`)
+  if (visited.has(path) === false) {
+    active.add(path)
+    for (const dependency of graph.get(path) ?? []) {
+      visit(dependency, [...chain, path])
+    }
+    active.delete(path)
+    visited.add(path)
+  }
+}
+
+for (const path of files) {
+  const source = createSourceFile(path, readFileSync(path, 'utf8'), ScriptTarget.ES2022, true)
+  const dependencies = []
+  const domain = path.split('/')[1]
+
+  for (const statement of source.statements) {
+    if ((isImportDeclaration(statement) || isExportDeclaration(statement)) && statement.moduleSpecifier !== undefined) {
+      const specifier = statement.moduleSpecifier.text
+
+      if (specifier.startsWith('.') && specifier.endsWith('.css') === false) {
+        const target = `${posix.normalize(posix.join(posix.dirname(path), specifier))}.ts`
+        const targetDomain = target.split('/')[1]
+
+        ok(files.includes(target), `Unresolved direct import: ${path} -> ${target}`)
+        if (domain === 'simulation') {
+          ok(['simulation', 'core'].includes(targetDomain), `Simulation boundary: ${path} -> ${target}`)
+        }
+        if (domain === 'core') {
+          strictEqual(targetDomain, 'core', `Core boundary: ${path} -> ${target}`)
+        }
+        if (domain === 'game' || domain === 'data') {
+          ok(['game', 'data', 'simulation', 'core'].includes(targetDomain), `Game/data boundary: ${path} -> ${target}`)
+        }
+        if (domain === 'diagnostics') {
+          ok(['diagnostics', 'simulation', 'core'].includes(targetDomain), `Diagnostics boundary: ${path} -> ${target}`)
+        }
+        dependencies.push(target)
+      } else if (domain === 'simulation' || domain === 'core') {
+        throw new Error(`External dependency in ${domain}: ${path} -> ${specifier}`)
+      }
+    }
+  }
+  graph.set(path, dependencies)
+}
+for (const path of files) {
+  visit(path)
+}
+console.log(`PASS: ${files.length} TypeScript modules; direct imports resolve; no runtime or type-only import cycles; Core/Simulation/Game/Data/Diagnostics dependency boundaries`)

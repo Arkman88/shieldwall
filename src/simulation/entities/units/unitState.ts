@@ -1,4 +1,5 @@
-import { type UnitDiagnosticState } from '../../../diagnostics/unitDiagnosticState'
+import { type PositionXZ } from '../../../core/types/positionXZ'
+import { type UnitDiagnosticState } from '../../observation/unitDiagnosticState'
 import { type Hex } from '../../world/hex/hex'
 import { type Kind, type Side } from './unitTypes'
 
@@ -14,7 +15,7 @@ export type UnitState = {
   knockVx: number
   knockVz: number
   groupId: number
-  formationOffset: { x: number; z: number }
+  formationOffset: PositionXZ
   hp: number
   max: number
   cooldown: number
@@ -29,5 +30,5 @@ export type UnitState = {
   alive: boolean
   lastKnownAt: number
   attackFlash: number
-  lastKnownTarget: { x: number; z: number; side: Side } | null
+  lastKnownTarget: PositionXZ & { side: Side } | null
 }

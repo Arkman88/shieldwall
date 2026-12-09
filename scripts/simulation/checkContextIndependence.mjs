@@ -7,7 +7,7 @@ import { createProgram, flattenDiagnosticMessageText, ModuleKind, ModuleResoluti
 
 const root = new URL('../../', import.meta.url)
 const readSource = path => readFileSync(new URL(path, root), 'utf8')
-const program = createProgram(['src/simulation/core/simulationStep.ts', 'src/simulation/createSimulation.ts', 'src/simulation/systems/behavior/resolveMovementTarget.ts', 'src/simulation/world/hex/hex.ts', 'src/simulation/world/spatial/querySpatial.ts', 'src/simulation/systems/perception/collectVisible.ts', 'src/simulation/systems/movement/navigation/planMovementRoute.ts', 'src/simulation/systems/movement/navigation/rebuildOccupancyCosts.ts', 'src/simulation/systems/movement/navigation/approachPoint.ts'], {
+const program = createProgram(['src/simulation/core/simulationStep.ts', 'src/simulation/core/createSimulation.ts', 'src/simulation/behavior/resolveMovementTarget.ts', 'src/simulation/world/hex/hex.ts', 'src/simulation/world/spatial/querySpatial.ts', 'src/simulation/perception/collectVisible.ts', 'src/simulation/movement/navigation/planMovementRoute.ts', 'src/simulation/movement/navigation/rebuildOccupancyCosts.ts', 'src/simulation/movement/navigation/approachPoint.ts'], {
   noEmit: true, strict: true, noUncheckedIndexedAccess: true,
   target: ScriptTarget.ES2022, module: ModuleKind.ESNext,
   moduleResolution: ModuleResolutionKind.Bundler, lib: ['lib.es2022.d.ts'], types: []
@@ -59,12 +59,12 @@ const references = (value, found = new Set()) => {
 }
 
 const { simulationStep } = load('src/simulation/core/simulationStep.ts')
-const { createSimulation } = load('src/simulation/createSimulation.ts')
-const { resetSimulation } = load('src/simulation/resetSimulation.ts')
-const { defaultSimulationConfig } = load('src/simulation/setup/defaultSimulationConfig.ts')
+const { createSimulation } = load('src/simulation/core/createSimulation.ts')
+const { resetSimulation } = load('src/simulation/core/resetSimulation.ts')
+const { defaultSimulationConfig } = load('src/game/balance/defaultSimulationConfig.ts')
 const { buildSpatialIndex } = load('src/simulation/world/spatial/buildSpatialIndex.ts')
 const { querySpatial } = load('src/simulation/world/spatial/querySpatial.ts')
-const { collectVisible } = load('src/simulation/systems/perception/collectVisible.ts')
+const { collectVisible } = load('src/simulation/perception/collectVisible.ts')
 const config = { ...defaultSimulationConfig, armySize: 20 }
 const first = createSimulation(config)
 const second = createSimulation(config)
@@ -185,3 +185,64 @@ first.config.unitDefinitions.infantry.hp++
 strictEqual(snapshot(second), secondInitial)
 strictEqual(snapshot(config), inputSnapshot)
 console.log('PASS: two independent contexts; 300 production core simulation steps; reset + 5 repeated resets; exact state/cache checks; independent nested objects/arrays/Maps/Sets/config/definitions; no Three.js, DOM or WebGL imports')
+
+// Exercise the real collector against an unobserved twin; serialization must not mutate Core.
+const { createDiagnosticCollector } = load('src/diagnostics/createDiagnosticCollector.ts')
+const observed = createSimulation(config)
+const silent = createSimulation(config)
+const collector = createDiagnosticCollector({ context: observed, getSpeed: () => 2 })
+
+collector.reset()
+for (let i = 0; i < 300; i++) {
+  simulationStep(observed, observed.config.fixedStep, collector.observer)
+  simulationStep(silent, silent.config.fixedStep)
+  strictEqual(snapshot(observed), snapshot(silent), `collector changed state at step ${i + 1}`)
+}
+const beforeExport = snapshot(observed)
+const report = collector.serialize(true)
+const otherCollector = createDiagnosticCollector({ context: second, getSpeed: () => 1 })
+const countersBeforeOtherReset = snapshot(collector.counters)
+
+otherCollector.reset()
+strictEqual(snapshot(collector.counters), countersBeforeOtherReset, 'collectors share interval counters')
+strictEqual(snapshot(observed), beforeExport, 'export mutated simulation')
+strictEqual(report.format, 'shieldwall-battle-diagnostics')
+strictEqual(report.version, '0.6.0')
+strictEqual(report.simulation.paused, true)
+strictEqual(report.simulation.speedAtExport, 2)
+ok(report.samples.length > 0)
+strictEqual(report.samples[0].speed, 2)
+ok(Number.isFinite(Date.parse(report.generatedAt)))
+ok(Number.isFinite(Date.parse(report.startedAt)))
+const eventKeys = ['decisions', 'pathRequests', 'pathFailures', 'attacks', 'kills', 'pushes', 'heals', 'targetInvalidations']
+
+deepStrictEqual(Object.keys(report.samples[0].events), eventKeys)
+deepStrictEqual(Object.keys(collector.counters), eventKeys)
+strictEqual(report.finalState.units.length, observed.units.length)
+resetSimulation(observed, config)
+collector.reset()
+strictEqual(collector.serialize(false).samples.length, 0)
+strictEqual(collector.sampleAt, 1)
+ok(Object.values(collector.counters).every(value => value === 0))
+console.log('PASS: collector on/off exact equality for 300 steps; independent collectors; read-only serialization; JSON 0.6.0 metadata/interval schema/final state; collector reset')
+
+// Rename every game class while retaining definitions/policies: the engine must not branch on names.
+const renamedKinds = new Map(Object.keys(config.unitDefinitions).map((kind, index) => [kind, `external-class-${index}`]))
+const renameCatalog = catalog => Object.fromEntries(Object.entries(catalog).map(([kind, definition]) => [renamedKinds.get(kind), definition]))
+const renamed = createSimulation({
+  ...config,
+  unitDefinitions: renameCatalog(config.unitDefinitions),
+  behaviorDefinitions: renameCatalog(config.behaviorDefinitions),
+  armySetup: { ...config.armySetup, kinds: config.armySetup.kinds.map(kind => renamedKinds.get(kind)) }
+})
+const original = createSimulation(config)
+
+for (let i = 0; i < 300; i++) {
+  simulationStep(renamed, config.fixedStep)
+  simulationStep(original, config.fixedStep)
+}
+for (let i = 0; i < original.units.length; i++) {
+  strictEqual(snapshot({ ...renamed.units[i], kind: original.units[i].kind }), snapshot(original.units[i]), `class-independent unit ${i}`)
+}
+strictEqual(snapshot(renamed.battleGroups), snapshot(original.battleGroups))
+console.log('PASS: renamed external class catalog + injected behavior/setup; 300 steps exactly match Shieldwall units/groups without hardcoded class names')

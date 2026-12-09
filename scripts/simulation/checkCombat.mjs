@@ -7,7 +7,7 @@ import { createProgram, createSourceFile, forEachChild, isIfStatement, ModuleKin
 
 const root = new URL('../../', import.meta.url)
 const names = ['tryAttack', 'applyDamage', 'tryHeal', 'applyKnockback', 'markDead']
-const program = createProgram(names.map(name => `src/simulation/systems/combat/${name}.ts`), {
+const program = createProgram(names.map(name => `src/simulation/combat/${name}.ts`), {
   noEmit: true, strict: true, noUncheckedIndexedAccess: true, target: ScriptTarget.ES2022,
   module: ModuleKind.ESNext, moduleResolution: ModuleResolutionKind.Bundler, lib: ['lib.es2022.d.ts'], types: []
 })
@@ -35,13 +35,13 @@ const load = path => {
     return module.exports
   }
 }
-const { tryAttack } = load('src/simulation/systems/combat/tryAttack.ts')
-const { applyDamage } = load('src/simulation/systems/combat/applyDamage.ts')
-const { applyKnockback } = load('src/simulation/systems/combat/applyKnockback.ts')
-const { tryHeal } = load('src/simulation/systems/combat/tryHeal.ts')
-const { markDead } = load('src/simulation/systems/combat/markDead.ts')
-const { createSimulation } = load('src/simulation/createSimulation.ts')
-const { defaultSimulationConfig } = load('src/simulation/setup/defaultSimulationConfig.ts')
+const { tryAttack } = load('src/simulation/combat/tryAttack.ts')
+const { applyDamage } = load('src/simulation/combat/applyDamage.ts')
+const { applyKnockback } = load('src/simulation/combat/applyKnockback.ts')
+const { tryHeal } = load('src/simulation/combat/tryHeal.ts')
+const { markDead } = load('src/simulation/combat/markDead.ts')
+const { createSimulation } = load('src/simulation/core/createSimulation.ts')
+const { defaultSimulationConfig } = load('src/game/balance/defaultSimulationConfig.ts')
 const { createUnitState } = load('src/simulation/entities/units/createUnitState.ts')
 const context = createSimulation({ ...defaultSimulationConfig, armySize: 0 })
 const defs = context.config.unitDefinitions

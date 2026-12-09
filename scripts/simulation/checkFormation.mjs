@@ -7,7 +7,7 @@ import { createProgram, createSourceFile, flattenDiagnosticMessageText, isFuncti
 
 const root = new URL('../../', import.meta.url)
 const readSource = path => readFileSync(new URL(path, root), 'utf8')
-const roots = ['updateBattleGroups', 'groupSlot', 'createFormationOffset', 'withinFormationLeash'].map(name => `src/simulation/systems/formation/${name}.ts`)
+const roots = ['updateBattleGroups', 'groupSlot', 'createFormationOffset', 'withinFormationLeash'].map(name => `src/simulation/formation/${name}.ts`)
 const program = createProgram(roots, {
   noEmit: true, strict: true, noUncheckedIndexedAccess: true, target: ScriptTarget.ES2022,
   module: ModuleKind.ESNext, moduleResolution: ModuleResolutionKind.Bundler, lib: ['lib.es2022.d.ts'], types: []
@@ -35,14 +35,14 @@ const load = path => {
     return module.exports
   }
 }
-const { createSimulation } = load('src/simulation/createSimulation.ts')
-const { defaultSimulationConfig } = load('src/simulation/setup/defaultSimulationConfig.ts')
-const { updateGroupBounds } = load('src/simulation/systems/formation/updateGroupBounds.ts')
-const { groupBoundsNear } = load('src/simulation/systems/formation/groupBoundsNear.ts')
-const { groupSlot } = load('src/simulation/systems/formation/groupSlot.ts')
-const { createFormationOffset } = load('src/simulation/systems/formation/createFormationOffset.ts')
-const { withinFormationLeash } = load('src/simulation/systems/formation/withinFormationLeash.ts')
-const { updateBattleGroups } = load('src/simulation/systems/formation/updateBattleGroups.ts')
+const { createSimulation } = load('src/simulation/core/createSimulation.ts')
+const { defaultSimulationConfig } = load('src/game/balance/defaultSimulationConfig.ts')
+const { updateGroupBounds } = load('src/simulation/formation/updateGroupBounds.ts')
+const { groupBoundsNear } = load('src/simulation/formation/groupBoundsNear.ts')
+const { groupSlot } = load('src/simulation/formation/groupSlot.ts')
+const { createFormationOffset } = load('src/simulation/formation/createFormationOffset.ts')
+const { withinFormationLeash } = load('src/simulation/formation/withinFormationLeash.ts')
+const { updateBattleGroups } = load('src/simulation/formation/updateBattleGroups.ts')
 const makeContext = () => {
   const context = createSimulation({ ...defaultSimulationConfig, armySize: 2 })
   const [blue, red] = [context.battleGroups[0], context.battleGroups[5]]
@@ -115,7 +115,7 @@ other.pos.x += .001
 strictEqual(groupBoundsNear(group, other, 2), false)
 for (const rows of [1, 2, 4, 7]) {
   for (let row = 0; row < rows; row++) {
-    deepStrictEqual({ ...createFormationOffset(row, rows) }, { x: 0, z: (row - (rows - 1) / 2) * 1.28 })
+    deepStrictEqual({ ...createFormationOffset(row, rows, defaultSimulationConfig.armySetup.rowSpacing) }, { x: 0, z: (row - (rows - 1) / 2) * 1.28 })
   }
 }
 group.anchor = { x: 7, z: -2 }
@@ -124,8 +124,8 @@ deepStrictEqual({ ...groupSlot(context, first) }, { x: 7.5, z: 1 })
 first.groupId = -1
 deepStrictEqual({ ...groupSlot(context, first) }, { x: first.x, z: first.z })
 for (const [kind, leash] of [['archer', 13], ['infantry', 9.5], ['healer', 9.5]]) {
-  strictEqual(withinFormationLeash({ ...first, kind, x: 0, z: 0 }, { x: leash, z: 0 }), false)
-  strictEqual(withinFormationLeash({ ...first, kind, x: 0, z: 0 }, { x: leash - .001, z: 0 }), true)
+  strictEqual(withinFormationLeash({ ...first, kind, x: 0, z: 0 }, { x: leash, z: 0 }, leash), false)
+  strictEqual(withinFormationLeash({ ...first, kind, x: 0, z: 0 }, { x: leash - .001, z: 0 }, leash), true)
 }
 console.log('PASS: AABB geometry/minimum size/identity, inclusive bounds padding, offsets, anchor slots/fallback, strict leash thresholds')
 

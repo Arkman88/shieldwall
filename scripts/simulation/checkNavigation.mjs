@@ -21,12 +21,12 @@ export const checkNavigation = ({ load, snapshot }) => {
   const { outputText } = transpileModule(`const HEX_SIZE = config.hexSize; const ARENA = config.arena; ${selected}\nfindPath;`, {
     compilerOptions: { module: ModuleKind.CommonJS, target: ScriptTarget.ES2022 }
   })
-  const { createSimulation } = load('src/simulation/createSimulation.ts')
-  const { defaultSimulationConfig } = load('src/simulation/setup/defaultSimulationConfig.ts')
-  const { findPath } = load('src/simulation/systems/movement/navigation/findPath.ts')
-  const { planMovementRoute } = load('src/simulation/systems/movement/navigation/planMovementRoute.ts')
-  const { rebuildOccupancyCosts } = load('src/simulation/systems/movement/navigation/rebuildOccupancyCosts.ts')
-  const { occupiedPenalty } = load('src/simulation/systems/movement/navigation/occupiedPenalty.ts')
+  const { createSimulation } = load('src/simulation/core/createSimulation.ts')
+  const { defaultSimulationConfig } = load('src/game/balance/defaultSimulationConfig.ts')
+  const { findPath } = load('src/simulation/movement/navigation/findPath.ts')
+  const { planMovementRoute } = load('src/simulation/movement/navigation/planMovementRoute.ts')
+  const { rebuildOccupancyCosts } = load('src/simulation/movement/navigation/rebuildOccupancyCosts.ts')
+  const { occupiedPenalty } = load('src/simulation/movement/navigation/occupiedPenalty.ts')
   const { axialToWorld, key } = load('src/simulation/world/hex/hex.ts')
   const context = createSimulation({ ...defaultSimulationConfig, armySize: 1 })
   const unit = context.units[0]

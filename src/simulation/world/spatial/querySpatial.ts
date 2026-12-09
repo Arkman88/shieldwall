@@ -1,5 +1,5 @@
 import { type UnitState } from '../../entities/units/unitState'
-import { type SimulationContext, type SpatialIndex } from '../../simulationContext'
+import { type SimulationContext, type SpatialIndex } from '../../core/simulationContext'
 
 export const querySpatial = (
   { config: { spatialCellSize } }: SimulationContext,

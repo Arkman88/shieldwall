@@ -175,3 +175,21 @@ spatial/occupancy/groups/unit turns, damage/push/death до следующего
 шага и сравнивает те же полные runtime snapshots с baseline. Этот стенд по-прежнему
 использует Three.js для проверки прежней графической интеграции без WebGL;
 независимость Core подтверждают отдельные production-headless проверки выше.
+
+
+## Архитектура после этапа 6
+
+Текущий entry src/main.ts подключает src/app/startApplication.ts. Harness присоединяет
+наблюдения к фактическому composition root; baseline main.ts из Git остаётся прежним.
+Внешний runner находится в integration/simulationRunner, collector/JSON — в diagnostics.
+AST instrumentation читает context/diagnostics/runner по прежним snapshot keys.
+Обёртка настоящего simulationStep сообщает снимок через VM callback: Core не
+импортирует тестовые observers или приложение. Поля tracker/attackFlash продолжают
+сравниваться полностью; baseline fixtures и точность сравнения не менялись.
+
+Актуальный test:simulation исполняет production Core, а не AST-копии main (описание
+этапа 4 выше историческое). Дополнительно он проверяет настоящие collector on/off,
+неизменность боя при сериализации, независимые collectors/reset, JSON 0.6.0 и
+внешний переименованный каталог классов. Отдельная команда
+`node scripts/simulation/checkArchitecture.mjs` проверяет прямые импорты, доменные
+границы и отсутствие runtime/type-only циклов всех src-модулей.

@@ -1,2 +1,3 @@
 export type Side = 'blue' | 'red'
-export type Kind = 'infantry' | 'spearman' | 'cavalry' | 'archer' | 'healer'
+// Definition keys are supplied by the game catalog; sides are the engine's two opposing teams.
+export type Kind = string

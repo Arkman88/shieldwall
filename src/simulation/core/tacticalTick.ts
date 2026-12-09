@@ -1,8 +1,8 @@
-import { type SimulationContext } from '../simulationContext'
-import { decide } from '../systems/behavior/decide'
-import { rebuildOccupancyCosts } from '../systems/movement/navigation/rebuildOccupancyCosts'
+import { type SimulationContext } from './simulationContext'
+import { decide } from '../behavior/decide'
+import { rebuildOccupancyCosts } from '../movement/navigation/rebuildOccupancyCosts'
 import { buildSpatialIndex } from '../world/spatial/buildSpatialIndex'
-import { type SimulationObserver } from './simulationObserver'
+import { type SimulationObserver } from '../observation/simulationObserver'
 
 export const tacticalTick = (context: SimulationContext, observer?: SimulationObserver): void => {
   context.tacticalSpatialIndex = buildSpatialIndex(context.units, context.config.spatialCellSize)

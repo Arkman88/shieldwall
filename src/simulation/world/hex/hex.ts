@@ -1,15 +1,15 @@
-import { type SimulationConfig } from '../../simulationContext'
+import { type WorldConfiguration } from '../worldConfiguration'
 
 export type Hex = { q: number; r: number }
 
 export const key = ({ q, r }: Hex): string => `${q},${r}`
 
-export const axialToWorld = ({ q, r }: Hex, { hexSize }: SimulationConfig): { x: number; z: number } => ({
+export const axialToWorld = ({ q, r }: Hex, { hexSize }: WorldConfiguration): { x: number; z: number } => ({
   x: hexSize * Math.sqrt(3) * (q + r / 2),
   z: hexSize * 1.5 * r
 })
 
-export const worldToAxial = (x: number, z: number, { hexSize }: SimulationConfig): Hex => {
+export const worldToAxial = (x: number, z: number, { hexSize }: WorldConfiguration): Hex => {
   const q = (Math.sqrt(3) / 3 * x - z / 3) / hexSize
   const r = (2 / 3 * z) / hexSize
   const cx = q, cz = r, cy = -cx - cz
@@ -30,7 +30,7 @@ export const hexDistance = ({ q, r }: Hex, b: Hex): number => {
   return (Math.abs(q - b.q) + Math.abs(q + r - b.q - b.r) + Math.abs(r - b.r)) / 2
 }
 
-export const inBounds = (h: Hex, config: SimulationConfig): boolean => {
+export const inBounds = (h: Hex, config: WorldConfiguration): boolean => {
   const p = axialToWorld(h, config)
   const { arena } = config
 

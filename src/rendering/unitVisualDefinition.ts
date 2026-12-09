@@ -1,1 +1,1 @@
-export type UnitVisualDefinition = { color: number }
+export type UnitVisualDefinition = { color: number; mounted?: boolean }

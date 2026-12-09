@@ -51,9 +51,9 @@ const load = path => {
   }
 }
 const { simulationStep } = load('src/simulation/core/simulationStep.ts')
-const { createSimulation } = load('src/simulation/createSimulation.ts')
+const { createSimulation } = load('src/simulation/core/createSimulation.ts')
 const { createUnitState } = load('src/simulation/entities/units/createUnitState.ts')
-const { defaultSimulationConfig } = load('src/simulation/setup/defaultSimulationConfig.ts')
+const { defaultSimulationConfig } = load('src/game/balance/defaultSimulationConfig.ts')
 const makeContext = () => {
   const context = createSimulation({ ...defaultSimulationConfig, armySize: 0 })
   const make = (id, side, x) => createUnitState({ id, side, kind: 'infantry', x, z: 0, groupId: side === 'blue' ? 1 : 6, formationOffset: { x: 0, z: 0 }, definition: context.config.unitDefinitions.infantry })

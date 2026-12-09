@@ -6,7 +6,7 @@ import { createContext, Script } from 'node:vm'
 import { createProgram, createSourceFile, isFunctionDeclaration, isVariableStatement, ModuleKind, ModuleResolutionKind, ScriptTarget, transpileModule } from 'typescript'
 
 const root = new URL('../../', import.meta.url)
-const program = createProgram(['src/simulation/systems/behavior/decide.ts', 'src/simulation/systems/behavior/resolveMovementTarget.ts'], {
+const program = createProgram(['src/simulation/behavior/decide.ts', 'src/simulation/behavior/resolveMovementTarget.ts'], {
   noEmit: true, strict: true, noUncheckedIndexedAccess: true, target: ScriptTarget.ES2022,
   module: ModuleKind.ESNext, moduleResolution: ModuleResolutionKind.Bundler, lib: ['lib.es2022.d.ts'], types: []
 })
@@ -34,14 +34,14 @@ const load = path => {
     return module.exports
   }
 }
-const { decide } = load('src/simulation/systems/behavior/decide.ts')
-const { resolveMovementTarget } = load('src/simulation/systems/behavior/resolveMovementTarget.ts')
-const { targetApproachPoint } = load('src/simulation/systems/behavior/targetApproachPoint.ts')
+const { decide } = load('src/simulation/behavior/decide.ts')
+const { resolveMovementTarget } = load('src/simulation/behavior/resolveMovementTarget.ts')
+const { targetApproachPoint } = load('src/simulation/behavior/targetApproachPoint.ts')
 const { buildSpatialIndex } = load('src/simulation/world/spatial/buildSpatialIndex.ts')
 const { worldToAxial, key } = load('src/simulation/world/hex/hex.ts')
-const { createSimulation } = load('src/simulation/createSimulation.ts')
+const { createSimulation } = load('src/simulation/core/createSimulation.ts')
 const { createUnitState } = load('src/simulation/entities/units/createUnitState.ts')
-const { defaultSimulationConfig } = load('src/simulation/setup/defaultSimulationConfig.ts')
+const { defaultSimulationConfig } = load('src/game/balance/defaultSimulationConfig.ts')
 const { commit } = JSON.parse(readFileSync(new URL('../regression/baseline.json', import.meta.url), 'utf8'))
 const original = execFileSync('git', ['show', `${commit}:src/main.ts`], { encoding: 'utf8', maxBuffer: 30_000_000 })
 const ast = createSourceFile('baseline.ts', original, ScriptTarget.ES2022, true)

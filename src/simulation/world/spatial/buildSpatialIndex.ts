@@ -1,5 +1,5 @@
 import { type UnitState } from '../../entities/units/unitState'
-import { type SpatialIndex } from '../../simulationContext'
+import { type SpatialIndex } from '../../core/simulationContext'
 import { spatialKey } from './spatialKey'
 
 export const buildSpatialIndex = (source: UnitState[], cellSize: number): SpatialIndex => {

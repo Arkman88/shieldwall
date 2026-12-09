@@ -1,5 +1,9 @@
 # Shieldwall — архитектурный аудит и план модульной перестройки
 
+> Актуализация 10 декабря 2026 г.: этапы 0–6 выполнены. Исходный аудит ниже
+> сохранён как история планирования; фактическая архитектура этапа 6 описана
+> в разделе 15 и в [MIGRATION_PROGRESS](MIGRATION_PROGRESS.md#этап-6--полная-организация-архитектуры).
+
 Дата: 9 декабря 2026 г. Статус: план, реализация миграции не выполнялась.
 
 ## 1. Границы аудита и основания решений
@@ -561,3 +565,48 @@ React mount создаёт session/renderer один раз для canvas contai
 - Runner отделён от Three render loop; React получает редкие стабильные snapshots и команды; нет обновления приложения на каждом кадре.
 - Все эталонные сравнения пройдены; известные отклонения оформлены отдельно, а не скрыты ослаблением критериев.
 - Типы/сборка проходят; UI/GPU-проверки имеют отдельные результаты и не подменяются Node VM-аудитом.
+
+
+## 15. Фактическая архитектура после этапа 6
+
+Этап 6 завершён 10 декабря 2026 г.; [полный отчёт](MIGRATION_PROGRESS.md#этап-6--полная-организация-архитектуры)
+содержит дерево src, владельцев, точную карту переносов и результаты проверок.
+История исходного аудита и предыдущих этапов не пересматривается.
+
+Уточнения первоначального проекта структуры по фактическим обязанностям:
+
+- Entry остаётся main.ts; React/JSX не добавлены. Он подключает app/startApplication.
+- Общие независимые примитивы находятся в core/math и core/types.
+- Simulation lifecycle/context находятся в simulation/core; системы непосредственно
+  в behavior/perception/movement/combat/formation/world, без промежуточного systems.
+- UnitDefinition остаётся контрактом Simulation, конкретный каталог принадлежит
+  data/unitDefinitions. Game/balance собирает конфигурацию из data и конкретных
+  game/units/behaviorDefinitions. UNITS.md не является runtime-каталогом.
+- Kind в Simulation — открытый строковый ключ; конкретный Kind Shieldwall выводится
+  из ключей реального data-каталога в game/units. Side blue/red остаётся существующим
+  протоколом двух противников, а не системой фракций.
+- Начальный порядок армии/колонки/origins/spacing передаются через ArmySetup из data.
+  Не добавлены пустые factions/abilities/talents/campaigns и новые runtime-механики.
+- Concrete support/targeting/leash принадлежат игровым BehaviorDefinition наборам;
+  системы не проверяют имена классов. Порядок правил/ветвей/арифметика сохранены.
+- Observer contracts и read-only SimulationView принадлежат simulation/observation;
+  collector/interval counters/samples/JSON schema — diagnostics. Browser export и
+  pause/speed/wall-clock accumulator — integration.
+- Существующий HUD/inspector находятся в ui, debug adapter — rendering. Сборка
+  старой сцены/picking/RAF/visual synchronization остаётся в app до этапов 7/8;
+  полноценный renderer и React в этап 6 не входят.
+
+Перенос tracker в observer-owned Map оценён, но UnitState.diagnostic и attackFlash
+сохранены для полного совпадения истории наблюдений также без observer. Нет скрытого
+глобального tracker или обязательного collector. Удаление этих полей потребует
+отдельного протокола всех tracking writes/history, не ослабляющего on/off и baseline
+проверки. Это разрешённое ограничение этапа 6, подробно обоснованное в отчёте.
+
+Направление зависимостей: app → game/data composition, integration, diagnostics,
+rendering, ui; integration → simulation; game → data + simulation contracts;
+data → simulation contracts; diagnostics/rendering/ui → read-only simulation
+contracts + core; simulation → core. Обратных зависимостей Simulation на эти домены
+нет; 78 TS-модулей проверены на циклы, включая type-only импорты.
+
+Все обязательные команды прошли; пять боёв дали 5325 точных пошаговых совпадений
+с неизменным baseline, без допусков. Следующий этап автоматически не начинается.

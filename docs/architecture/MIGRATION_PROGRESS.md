@@ -779,3 +779,497 @@ collector остаётся снаружи. Внешний runner и renderer п�
 отдельных integration/renderer lifecycle-модулей этот этап не создаёт.
 UI/браузер/GPU/FPS не проверялись. Fixture/baseline/config/package/lockfile не менялись.
 Этап 5.7 завершён; следующий этап не начат.
+
+
+## Этап 6 — полная организация архитектуры
+
+Дата завершения: 10 декабря 2026 г. **ЭТАП 6 ЗАВЕРШЁН.**
+
+### Сверка исходного состояния и принятая карта работ
+
+Перед переносом изучены ARCHITECTURE_PLAN, история MIGRATION_PROGRESS, весь текущий
+набор моделей/систем, импорты и регрессионные стенды. Рабочее дерево в начале задачи
+не содержало изменений. Фактическое состояние соответствует отчёту 5.7:
+production simulationStep/tacticalTick/updateUnitStep и системы уже выделены;
+UnitState/GroupState/UnitDefinition используются в единственном экземпляре модели;
+collector, renderer wiring, DOM и frame оставались в main. Tracker и attackFlash
+действительно ещё находились в UnitState. Завершённые этапы не переоткрывались.
+
+В исходном ARCHITECTURE_PLAN описание монолитного main и отсутствия Git/harness —
+исторический аудит до миграции, а не фактическое состояние после 5.7. В исходном
+README регрессионного стенда раздел этапа 4 также описывает прежнее AST-извлечение;
+после 5.7 test:simulation уже вызывает production Core. Эти исторические сведения
+не использовались как основание повторно выделять завершённые системы.
+
+Карта переноса: сначала общие math/types и core lifecycle; затем плоские домены
+simulation вместо промежуточного systems; далее каталог/наборы поведения Shieldwall
+и данные setup; затем collector/serializer, browser export и внешний runner;
+наконец существующие DOM projections/debug adapter и composition root.
+Новых игровых механик, зависимостей и параллельных моделей не введено.
+
+### Фактическая структура src
+
+```text
+src/
+├── app/
+│   ├── startApplication.ts
+│   └── style.css
+├── core/
+│   ├── math/
+│   │   ├── clamp.ts
+│   │   └── distanceXZ.ts
+│   └── types/
+│       ├── positionXZ.ts
+│       └── readOnly.ts
+├── data/
+│   ├── armySetup.ts
+│   ├── battleConfiguration.ts
+│   └── unitDefinitions.ts
+├── diagnostics/
+│   ├── createClassDiagnostics.ts
+│   ├── createDiagnosticCollector.ts
+│   ├── diagnosticTypes.ts
+│   └── serializeDiagnostics.ts
+├── game/
+│   ├── balance/
+│   │   └── defaultSimulationConfig.ts
+│   └── units/
+│       ├── behaviorDefinitions.ts
+│       └── unitKind.ts
+├── integration/
+│   ├── downloadDiagnostics.ts
+│   └── simulationRunner.ts
+├── rendering/
+│   ├── createDebugView.ts
+│   ├── createUnitVisual.ts
+│   ├── disposeUnitVisual.ts
+│   ├── unitVisualDefinition.ts
+│   ├── unitVisualDefinitions.ts
+│   └── unitVisualState.ts
+├── simulation/
+│   ├── behavior/
+│   │   ├── behaviorDefinition.ts
+│   │   ├── canFollowLastKnown.ts
+│   │   ├── decide.ts
+│   │   ├── resolveMovementTarget.ts
+│   │   ├── targetApproachPoint.ts
+│   │   ├── targetMemory.ts
+│   │   └── targetSelection.ts
+│   ├── combat/
+│   │   ├── applyDamage.ts
+│   │   ├── applyKnockback.ts
+│   │   ├── markDead.ts
+│   │   ├── tryAttack.ts
+│   │   └── tryHeal.ts
+│   ├── core/
+│   │   ├── createSimulation.ts
+│   │   ├── resetSimulation.ts
+│   │   ├── simulationContext.ts
+│   │   ├── simulationStep.ts
+│   │   ├── tacticalTick.ts
+│   │   └── updateUnitStep.ts
+│   ├── definitions/
+│   │   └── unitDefinition.ts
+│   ├── entities/
+│   │   ├── groups/
+│   │   │   └── groupState.ts
+│   │   └── units/
+│   │       ├── createUnitState.ts
+│   │       ├── unitState.ts
+│   │       └── unitTypes.ts
+│   ├── formation/
+│   │   ├── createFormationOffset.ts
+│   │   ├── formationSlot.ts
+│   │   ├── groupBoundsNear.ts
+│   │   ├── groupSlot.ts
+│   │   ├── updateBattleGroups.ts
+│   │   ├── updateGroupBounds.ts
+│   │   └── withinFormationLeash.ts
+│   ├── movement/
+│   │   ├── navigation/
+│   │   │   ├── approachPoint.ts
+│   │   │   ├── findPath.ts
+│   │   │   ├── occupiedPenalty.ts
+│   │   │   ├── planMovementRoute.ts
+│   │   │   ├── rebuildOccupancyCosts.ts
+│   │   │   └── routePlanningResult.ts
+│   │   ├── followFormationSlot.ts
+│   │   ├── followRoute.ts
+│   │   └── separate.ts
+│   ├── observation/
+│   │   ├── behaviorObserver.ts
+│   │   ├── combatObserver.ts
+│   │   ├── simulationObserver.ts
+│   │   ├── simulationView.ts
+│   │   └── unitDiagnosticState.ts
+│   ├── perception/
+│   │   └── collectVisible.ts
+│   ├── setup/
+│   │   ├── armySetup.ts
+│   │   └── createArmyState.ts
+│   └── world/
+│       ├── hex/
+│       │   └── hex.ts
+│       ├── spatial/
+│       │   ├── buildSpatialIndex.ts
+│       │   ├── querySpatial.ts
+│       │   └── spatialKey.ts
+│       └── worldConfiguration.ts
+├── ui/
+│   ├── updateInspect.ts
+│   └── updateUI.ts
+└── main.ts
+```
+
+Каталоги factions/abilities/talents/formations/campaigns в game не создавались:
+соответствующих самостоятельных runtime-систем пока нет. Side — две технические
+стороны blue/red, не новая модель фракций. Нет пустых модулей, barrel-реэкспортов
+или второго дерева старой реализации.
+
+### Владельцы моделей, данных и состояния
+
+| Сущность | Единственный владелец / контракт |
+|---|---|
+| Clamp, евклидово расстояние x/z | core/math; точные прежние выражения |
+| PositionXZ, рекурсивный ReadOnly | core/types; общие координаты и граница чтения |
+| SimulationContext/SimulationConfig, create/reset/step | simulation/core; экземпляр боя и порядок исполнения |
+| UnitState/createUnitState, GroupState | simulation/entities; без mesh/bar/цветов/DOM |
+| UnitDefinition | simulation/definitions; прежняя модель Def с теми же боевыми полями |
+| Конкретные hp/dmg/speed/range/rate/radius/vision/heal/push | data/unitDefinitions; только пять действующих runtime-классов |
+| Конкретный Shieldwall Kind | game/units/unitKind: keyof реального каталога; не отдельная модель юнита |
+| Simulation Kind | Открытый строковый ключ определения; движок не импортирует каталог Shieldwall |
+| Side | simulation/entities/units/unitTypes; существующий двухсторонний протокол blue/red |
+| BehaviorDefinition/BehaviorRule | simulation/behavior; контракт упорядоченной композиции |
+| Наборы rules/targeting/support/formationLeash по классам | game/units/behaviorDefinitions; передаются в конфигурации |
+| Сборка defaultSimulationConfig | game/balance; связывает data с контрактами Simulation |
+| Размеры мира, fixedStep, размеры spatial cells | data/battleConfiguration; значения не изменены |
+| Исходный порядок состава, 5 колонок, origins ±23, spacing .82/1.28 | data/armySetup; simulation/setup исполняет переданную конфигурацию |
+| Hex/arena geometry contract | simulation/world/worldConfiguration; Hex больше не зависит от полного context |
+| Карты spatial/occupancy, units/groups/lookup, IDs и время боя | Каждый SimulationContext; прежний порядок и lifecycle |
+| SimulationObserver/BehaviorObserver/CombatObserver | simulation/observation; синхронные уведомления без collector |
+| SimulationView/ObservedUnit | simulation/observation; рекурсивные read-only типы тех же объектов, без копий состояния |
+| UnitDiagnosticState | simulation/observation; совместимая история наблюдения в UnitState, ограничение ниже |
+| Counters/classes/samples, previousPositions, sampleAt, startedAt | diagnostics/createDiagnosticCollector; отдельное состояние каждого collector |
+| JSON 0.6.0 / report | diagnostics/serializeDiagnostics и diagnosticTypes |
+| Blob/URL/скачивание | integration/downloadDiagnostics; форматирование JSON не попадает в Core |
+| Pause/speed/last/accumulator и fixed-step batch | integration/simulationRunner; now приходит от приложения |
+| UI clock, selection, application reset, RAF, эффекты onDeath/onHealed/finished | app/startApplication; composition root существующего приложения |
+| HTML HUD/inspector | ui/updateUI и ui/updateInspect; существующая разметка сохранена |
+| UnitVisualDefinition/catalog/state/create/dispose | rendering; независимые визуальные определения и GPU-ресурсы |
+| Debug geometry/materials/group | rendering/createDebugView; старый адаптер с владением создаваемыми ресурсами |
+| Стили | app/style.css; подключаются приложением |
+
+Конфигурация требует согласованного каталога: каждому создаваемому kind должны
+соответствовать UnitDefinition и BehaviorDefinition. Это прежний инвариант создания
+бойцов; index assertions выражают его без добавления условий в hot path. Состав
+Shieldwall дополнительно типизирован ключами фактического data-каталога.
+Reset копирует определения, каждый behavior/rules array, armySetup/kinds и arena:
+два контекста не делят изменяемые конфигурации. Общие rule templates внутри game
+не становятся общим изменяемым runtime-состоянием.
+
+### Карта зависимостей
+
+```text
+main → app
+app → game → data → simulation contracts
+app → integration → simulation
+app → diagnostics → simulation/observation + core
+app → rendering → simulation read-only view/contracts
+app → ui → simulation read-only view
+simulation/core → behavior/perception/movement/combat/formation/setup/world/entities
+simulation → core/math + core/types
+core → только core
+```
+
+Файловых циклов нет, включая type-only импорты. Simulation не импортирует game,
+data, diagnostics collector, integration, rendering, ui, CSS, Three.js, React или DOM.
+Game и data не импортируют rendering/UI. Visual definitions не импортируются
+боевыми определениями. Collector и serializer принимают read-only view; изменение
+боевого состояния из диагностики запрещено также типами вложенных Map/Set/массивов.
+Observer не возвращает команды и остаётся необязательным.
+
+Порядок шага не менялся: elapsed → tactical spatial/occupancy/decisions → groups →
+последовательные unit turns с немедленными damage/push/death/invalidation →
+Separation → blocked tracking → group bounds → winner → onStepCompleted.
+Collector sample выполняется до уменьшения logThrottle. Счётчики сохраняют прежние
+callback-точки. В runner сохранены clamp .1, множитель speed и выполнение остатка
+fixed-step batch после finished. Reset не меняет speed/last/logThrottle и сохраняет
+occupancy до первого tacticalTick, как baseline.
+
+### Полная карта переносов файлов
+
+Пути ниже относительно корня репозитория. Перенос сопровождается исправлением
+прямых импортов; старые forwarding modules не оставлены.
+
+| Исходный путь | Итоговый путь |
+|---|---|
+| `src/createClassDiagnostics.ts` | `src/diagnostics/createClassDiagnostics.ts` |
+| `src/diagnostics/unitDiagnosticState.ts` | `src/simulation/observation/unitDiagnosticState.ts` |
+| `src/main.ts` | `src/app/startApplication.ts` |
+| `src/simulation/core/simulationObserver.ts` | `src/simulation/observation/simulationObserver.ts` |
+| `src/simulation/createSimulation.ts` | `src/simulation/core/createSimulation.ts` |
+| `src/simulation/definitions/unitDefinitions.ts` | `src/data/unitDefinitions.ts` |
+| `src/simulation/resetSimulation.ts` | `src/simulation/core/resetSimulation.ts` |
+| `src/simulation/setup/battleConfiguration.ts` | `src/data/battleConfiguration.ts` |
+| `src/simulation/setup/defaultSimulationConfig.ts` | `src/game/balance/defaultSimulationConfig.ts` |
+| `src/simulation/simulationContext.ts` | `src/simulation/core/simulationContext.ts` |
+| `src/simulation/systems/behavior/behaviorDefinition.ts` | `src/simulation/behavior/behaviorDefinition.ts` |
+| `src/simulation/systems/behavior/behaviorDefinitions.ts` | `src/game/units/behaviorDefinitions.ts` |
+| `src/simulation/systems/behavior/behaviorObserver.ts` | `src/simulation/observation/behaviorObserver.ts` |
+| `src/simulation/systems/behavior/canFollowLastKnown.ts` | `src/simulation/behavior/canFollowLastKnown.ts` |
+| `src/simulation/systems/behavior/decide.ts` | `src/simulation/behavior/decide.ts` |
+| `src/simulation/systems/behavior/resolveMovementTarget.ts` | `src/simulation/behavior/resolveMovementTarget.ts` |
+| `src/simulation/systems/behavior/targetApproachPoint.ts` | `src/simulation/behavior/targetApproachPoint.ts` |
+| `src/simulation/systems/behavior/targetMemory.ts` | `src/simulation/behavior/targetMemory.ts` |
+| `src/simulation/systems/behavior/targetSelection.ts` | `src/simulation/behavior/targetSelection.ts` |
+| `src/simulation/systems/combat/applyDamage.ts` | `src/simulation/combat/applyDamage.ts` |
+| `src/simulation/systems/combat/applyKnockback.ts` | `src/simulation/combat/applyKnockback.ts` |
+| `src/simulation/systems/combat/combatObserver.ts` | `src/simulation/observation/combatObserver.ts` |
+| `src/simulation/systems/combat/markDead.ts` | `src/simulation/combat/markDead.ts` |
+| `src/simulation/systems/combat/tryAttack.ts` | `src/simulation/combat/tryAttack.ts` |
+| `src/simulation/systems/combat/tryHeal.ts` | `src/simulation/combat/tryHeal.ts` |
+| `src/simulation/systems/formation/createFormationOffset.ts` | `src/simulation/formation/createFormationOffset.ts` |
+| `src/simulation/systems/formation/formationSlot.ts` | `src/simulation/formation/formationSlot.ts` |
+| `src/simulation/systems/formation/groupBoundsNear.ts` | `src/simulation/formation/groupBoundsNear.ts` |
+| `src/simulation/systems/formation/groupSlot.ts` | `src/simulation/formation/groupSlot.ts` |
+| `src/simulation/systems/formation/updateBattleGroups.ts` | `src/simulation/formation/updateBattleGroups.ts` |
+| `src/simulation/systems/formation/updateGroupBounds.ts` | `src/simulation/formation/updateGroupBounds.ts` |
+| `src/simulation/systems/formation/withinFormationLeash.ts` | `src/simulation/formation/withinFormationLeash.ts` |
+| `src/simulation/systems/movement/clamp.ts` | `src/core/math/clamp.ts` |
+| `src/simulation/systems/movement/followFormationSlot.ts` | `src/simulation/movement/followFormationSlot.ts` |
+| `src/simulation/systems/movement/followRoute.ts` | `src/simulation/movement/followRoute.ts` |
+| `src/simulation/systems/movement/navigation/approachPoint.ts` | `src/simulation/movement/navigation/approachPoint.ts` |
+| `src/simulation/systems/movement/navigation/findPath.ts` | `src/simulation/movement/navigation/findPath.ts` |
+| `src/simulation/systems/movement/navigation/occupiedPenalty.ts` | `src/simulation/movement/navigation/occupiedPenalty.ts` |
+| `src/simulation/systems/movement/navigation/planMovementRoute.ts` | `src/simulation/movement/navigation/planMovementRoute.ts` |
+| `src/simulation/systems/movement/navigation/rebuildOccupancyCosts.ts` | `src/simulation/movement/navigation/rebuildOccupancyCosts.ts` |
+| `src/simulation/systems/movement/separate.ts` | `src/simulation/movement/separate.ts` |
+| `src/simulation/systems/perception/collectVisible.ts` | `src/simulation/perception/collectVisible.ts` |
+| `src/style.css` | `src/app/style.css` |
+
+Дополнительное разделение бывшего main:
+
+- Collector/reset/sample/counters → diagnostics/createDiagnosticCollector.ts.
+- Типы диагностического JSON → diagnostics/diagnosticTypes.ts.
+- Построение report → diagnostics/serializeDiagnostics.ts.
+- Browser download → integration/downloadDiagnostics.ts.
+- Накопление времени и fixed-step loop → integration/simulationRunner.ts.
+- DOM HUD/inspector → ui/updateUI.ts и ui/updateInspect.ts.
+- Debug rendering → rendering/createDebugView.ts.
+- Корень main.ts теперь только импортирует app/startApplication.
+
+RoutePlanningResult вынесен из исполняемого planner в собственный type contract;
+BehaviorObserver больше не зависит от модуля планировщика. WorldConfiguration
+разрывает обратную type-зависимость hex → SimulationContext → UnitState → hex.
+
+### Устранённые проблемы и удалённые временные решения
+
+- Удалён промежуточный simulation/systems и все старые пути импортов.
+- Concrete defs, default config и исходный состав больше не принадлежат Core.
+- Удалён import игрового behaviorDefinitions из Simulation: композиция поступает
+  через context.config, без скрытого глобального каталога.
+- Удалены проверки имён archer/healer в системах: targeting/support/leash задаёт
+  game; tryHeal проверяет наличие лечебной характеристики. Для действующих
+  определений это тот же путь исполнения, подтверждённый baseline.
+- Удалена зависимость UnitState от diagnostics-домена: тип tracking принадлежит
+  observation-контрактам Simulation, collector находится снаружи.
+- Удалены collector/schema/browser export/runner/HUD/debug из корневого main.
+- Конкретные классы исключены из создания class counters: collector создаёт их
+  в порядке ключей переданного каталога, сохраняя прежний JSON для Shieldwall.
+- Признак mounted вынесен в UnitVisualDefinition: Kind не определяет horse geometry
+  внутри createUnitVisual. Тот же боевой unit допускает разные переданные visual
+  definitions без изменения характеристик или создания нового UnitState.
+- Диагностические и визуальные потребители используют read-only типы, а не копию
+  UnitState/GroupState. GPU-ссылки остаются только в visual Map по ID.
+- Старые входные пути не поддерживаются временными re-export адаптерами;
+  тесты и instrumentation обновлены на реальные модули.
+- При очистке debug geometry освобождается также принадлежащий marker material;
+  shared line materials не освобождаются при очистке отдельного рисунка.
+
+### Обоснованные ограничения и оставшиеся временные поля
+
+**UnitState.diagnostic и attackFlash сохранены осознанно.** Проведена оценка
+observer-owned Map по ID: collector уже владеет interval history, но per-unit tracker
+обновляется в нескольких точках Behavior/Movement/Core, а holdingAttackRange читает
+предыдущий переход для attackStops. attackFlash (.16 и пошаговое уменьшение)
+определяет attacking/holding_attack_range и последующую историю. Удаление полей
+в пользу Map, существующей только при подключённом observer, перестало бы сохранять
+полное состояние наблюдений при observer off. Делать observer обязательным,
+прятать fallback tracker в глобальную карту или исключать эти поля из точного
+сравнения на этом этапе не стали. Для полного удаления нужен отдельно согласованный
+протокол переноса всех writes/history с эквивалентной семантикой on/off.
+
+Это явное ограничение модели, а не зависимость Core от collector: tracking не
+выбирает цели, не меняет HP/урон/координаты и не управляет боевыми ветвями.
+Все его поля и attackFlash продолжают входить в точный пошаговый baseline snapshot;
+проверки не ослаблены. Перенос в observer Map сейчас не выдаётся за выполненный.
+
+Две стороны blue/red, пять начальных технических групп по умолчанию, общие
+параметры существующих механизмов и исходная политика победителя сохраняются;
+не создавались система фракций или абстрактный framework многопользовательских команд.
+Числа самих алгоритмов A*/движения/formation/combat не выносились массово ради
+косметики; конкретный runtime balance и battle setup имеют единственного владельца.
+
+Scene/camera/environment, picking, listeners и покадровая синхронизация visual Map
+пока остаются явно в app/startApplication. Это существующая сборка приложения,
+не второй renderer; полноценный renderer lifecycle и новый UI относятся к этапам
+7/8. Новый Three.js Renderer, React, R3F, анимации, ECS, Workers и игровые системы
+фракций/талантов/кампаний не создавались. Синхронное распространение исключения
+из observer сохраняет прежний контракт; новая политика восстановления не вводилась.
+
+### Проверки и результаты
+
+| Команда / проверка | Результат |
+|---|---|
+| npm run typecheck | PASS |
+| npm run build | PASS; прежнее предупреждение Vite chunk >500 kB |
+| npm run test:simulation | PASS |
+| node scripts/simulation/checkArchitecture.mjs | PASS: 78 TS-модулей, разрешение прямых импортов, границы доменов, нет runtime/type-only циклов |
+| node scripts/simulation/checkFormation.mjs | PASS: geometry/slots/leash/contact/memory и локальные baseline comparisons |
+| node scripts/simulation/checkCombat.mjs | PASS: точные damage/heal/push/death mutations и порядок событий |
+| node scripts/simulation/checkBehavior.mjs | PASS: 19 локальных baseline-сценариев, маршруты/цели/counters |
+| node scripts/simulation/checkCoreSequence.mjs | PASS: порядок systems/unit turns, immediate death/invalidation, observer optional, dt и finished batch |
+| ES2022 lib/types=[] + headless external-import prohibition | PASS: транзитивная независимость Core от DOM/Three/React |
+| Запрет Date в Core sequence VM | PASS: Core не читает wall clock |
+| Два SimulationContext, 300 production steps, reset и 5 повторных resets | PASS: нет разделяемых mutable objects/config/Map/Set; occupancy lifecycle сохранён |
+| Настоящий collector on/off, 300 steps | PASS: полное состояние совпадает после каждого шага, включая tracker/flash |
+| Независимые collectors, reset и сериализация | PASS: export не меняет бой; схема/metadata 0.6.0, интервальные counters и final state сохранены |
+| Замена всех пяти class names внешними ключами, 300 steps | PASS: после нормализации только имён units/groups совпадают точно; в Core нет ветвей по именам классов |
+| node --check изменённых .mjs | PASS |
+| git diff --check и git diff HEAD --check | PASS |
+| npm run regression | PASS: 5 последовательных боёв, 5325 точных шагов |
+
+Baseline остаётся `18e6252fce01cd1f286606a1f1eaa2e49de9342d`, его source SHA-256
+`0754b5f99b2f2c266d83fc51c43a0d941fc160f52058f5f07d33502ad297ead7`.
+Baseline/fixture JSON, package.json, package-lock и зависимости не менялись.
+Harness меняет только in-memory instrumentation: разрешает новый entry module,
+читает counters/runner из их владельцев и наблюдает настоящий step внутри runner.
+Snapshot keys/поля/точность и остановка на первом расхождении сохранены.
+
+| Бой | Шагов | Frames | Точное время, с | Победитель / blue:red | Атак | Убийств | Лечений | Толчков |
+|---|---:|---:|---:|---|---:|---:|---:|---:|
+| 1 | 1065 | 799 | 53.24999999999911 | blue / 15:0 | 2025 | 185 | 119 | 327 |
+| 2 | 1065 | 799 | 53.24999999999911 | blue / 15:0 | 2025 | 185 | 119 | 327 |
+| 3 | 1065 | 799 | 53.24999999999911 | blue / 15:0 | 2025 | 185 | 119 | 327 |
+| 4 | 1065 | 799 | 53.24999999999911 | blue / 15:0 | 2025 | 185 | 119 | 327 |
+| 5 | 1065 | 799 | 53.24999999999911 | blue / 15:0 | 2025 | 185 | 119 | 327 |
+
+Для каждого боя точно совпали reset/runtime caches и initialState, каждый полный
+пошаговый UnitState (включая routes/routeIndex/task/direct keys/HP/цели/таймеры/
+tracker), все GroupState/память, порядок spatial queries/perception/decide/path,
+события, counters, frame clocks/accumulator, 53 samples и finalState.
+Общие counters каждого боя: decisions 6326, pathRequests 4300, pathFailures 0,
+attacks 2025, kills 185, pushes 327, heals 119, targetInvalidations 1114.
+Хвост последнего интервала: decisions 9, pathRequests 6, attacks 2, kills 1;
+остальные tail counters равны 0. Итоговые события не потеряны при переносе collector.
+Ни допусков, ни фильтрации известных особенностей baseline не добавлено.
+
+Исторические samples округлены, поэтому полные маршруты сверяются с исполняемым
+baseline-исходником, а сохранённые JSON — по реально содержащимся полям. Wall-clock
+metadata generatedAt/startedAt проверяется как корректная metadata, но не сравнивается
+по равенству между запусками. UI/браузер/WebGL/GPU/FPS не проверялись и успешной
+сборкой не подтверждаются.
+
+### Изменённые и новые файлы
+
+Полный список существующих итоговых файлов, затронутых этапом (удалённые исходные
+пути перечислены в карте переносов выше):
+
+```text
+docs/architecture/ARCHITECTURE_PLAN.md
+docs/architecture/MIGRATION_PROGRESS.md
+scripts/regression/README.md
+scripts/regression/contextObservation.mjs
+scripts/regression/createBattleVm.mjs
+scripts/simulation/checkArchitecture.mjs
+scripts/simulation/checkBehavior.mjs
+scripts/simulation/checkCombat.mjs
+scripts/simulation/checkContextIndependence.mjs
+scripts/simulation/checkCoreSequence.mjs
+scripts/simulation/checkFormation.mjs
+scripts/simulation/checkNavigation.mjs
+src/app/startApplication.ts
+src/app/style.css
+src/core/math/clamp.ts
+src/core/math/distanceXZ.ts
+src/core/types/positionXZ.ts
+src/core/types/readOnly.ts
+src/data/armySetup.ts
+src/data/battleConfiguration.ts
+src/data/unitDefinitions.ts
+src/diagnostics/createClassDiagnostics.ts
+src/diagnostics/createDiagnosticCollector.ts
+src/diagnostics/diagnosticTypes.ts
+src/diagnostics/serializeDiagnostics.ts
+src/game/balance/defaultSimulationConfig.ts
+src/game/units/behaviorDefinitions.ts
+src/game/units/unitKind.ts
+src/integration/downloadDiagnostics.ts
+src/integration/simulationRunner.ts
+src/main.ts
+src/rendering/createDebugView.ts
+src/rendering/createUnitVisual.ts
+src/rendering/unitVisualDefinition.ts
+src/rendering/unitVisualDefinitions.ts
+src/simulation/behavior/behaviorDefinition.ts
+src/simulation/behavior/canFollowLastKnown.ts
+src/simulation/behavior/decide.ts
+src/simulation/behavior/resolveMovementTarget.ts
+src/simulation/behavior/targetApproachPoint.ts
+src/simulation/behavior/targetMemory.ts
+src/simulation/behavior/targetSelection.ts
+src/simulation/combat/applyDamage.ts
+src/simulation/combat/applyKnockback.ts
+src/simulation/combat/markDead.ts
+src/simulation/combat/tryAttack.ts
+src/simulation/combat/tryHeal.ts
+src/simulation/core/createSimulation.ts
+src/simulation/core/resetSimulation.ts
+src/simulation/core/simulationContext.ts
+src/simulation/core/simulationStep.ts
+src/simulation/core/tacticalTick.ts
+src/simulation/core/updateUnitStep.ts
+src/simulation/entities/groups/groupState.ts
+src/simulation/entities/units/unitState.ts
+src/simulation/entities/units/unitTypes.ts
+src/simulation/formation/createFormationOffset.ts
+src/simulation/formation/formationSlot.ts
+src/simulation/formation/groupBoundsNear.ts
+src/simulation/formation/groupSlot.ts
+src/simulation/formation/updateBattleGroups.ts
+src/simulation/formation/updateGroupBounds.ts
+src/simulation/formation/withinFormationLeash.ts
+src/simulation/movement/followFormationSlot.ts
+src/simulation/movement/followRoute.ts
+src/simulation/movement/navigation/approachPoint.ts
+src/simulation/movement/navigation/findPath.ts
+src/simulation/movement/navigation/occupiedPenalty.ts
+src/simulation/movement/navigation/planMovementRoute.ts
+src/simulation/movement/navigation/rebuildOccupancyCosts.ts
+src/simulation/movement/navigation/routePlanningResult.ts
+src/simulation/movement/separate.ts
+src/simulation/observation/behaviorObserver.ts
+src/simulation/observation/combatObserver.ts
+src/simulation/observation/simulationObserver.ts
+src/simulation/observation/simulationView.ts
+src/simulation/observation/unitDiagnosticState.ts
+src/simulation/perception/collectVisible.ts
+src/simulation/setup/armySetup.ts
+src/simulation/setup/createArmyState.ts
+src/simulation/world/hex/hex.ts
+src/simulation/world/spatial/buildSpatialIndex.ts
+src/simulation/world/spatial/querySpatial.ts
+src/simulation/world/worldConfiguration.ts
+src/ui/updateInspect.ts
+src/ui/updateUI.ts
+```
+
+Новые самостоятельные контракты/модули: core/math/distanceXZ, core/types/positionXZ
+и readOnly, data/armySetup, game/units/unitKind, simulation/setup/armySetup,
+world/worldConfiguration, navigation/routePlanningResult, observation/simulationView,
+collector/types/serializer, integration runner/download, rendering debug adapter,
+ui projections и scripts/simulation/checkArchitecture. Остальные файлы — переносы,
+связанные импорты и изменения существующих контрактов, без параллельной реализации.
+
+Все критерии этапа 6 выполнены с явно сохранённым совместимым per-unit diagnostic
+tracking, разрешённым условиями этапа. Этапы 7 и 8 не начаты.
