@@ -40,6 +40,7 @@ for (run = 1; run <= runs; run++) {
   let frame = 0
 
   step = 0
+  assertExact(JSON.parse(current.runtimeState()), JSON.parse(baseline.runtimeState()), `run ${run} reset runtime state and caches`)
   assertExact(JSON.parse(baselineInitial), initialState, `run ${run} saved initialState`)
   assertExact(JSON.parse(currentInitial), initialState, `run ${run} current initialState`)
   assertExact(JSON.parse(baseline.definitions()), definitions, 'saved definitions')

@@ -8,6 +8,7 @@ import {
   PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, Raycaster, RingGeometry, Scene,
   SphereGeometry, Vector2, Vector3
 } from 'three'
+import { contextObservation } from './contextObservation.mjs'
 import { createBrowserEnvironment } from './createBrowserEnvironment.mjs'
 
 const three = {
@@ -29,43 +30,45 @@ const regressionSerialize = (state) => JSON.stringify(state, (key,value) => {
   }
   return value;
 });
-let regressionEvents = [];
-const regressionFindPath = findPath;
-findPath = (...args) => {
-  const result = regressionFindPath(...args);
-  const [start,goal,unit] = args;
-  regressionEvents.push({event:'path',id:unit.id,start:{x:start.x,z:start.z},goal,path:result});
-  return result;
-};
-const regressionDecide = decide;
-decide = (unit) => {
-  const result = regressionDecide(unit);
-  regressionEvents.push({event:'decision',id:unit.id,targetId:unit.targetId,lastKnownTarget:unit.lastKnownTarget,route:unit.route,routeTaskKey:unit.routeTaskKey,directApproachKey:unit.directApproachKey});
-  return result;
-};
+globalThis.regressionEvents = [];
 const regressionState = () => ({
   ...regressionInitial(),elapsed,finished,winner,nextId,nextGroupId,diagnosticCounters,diagnosticClasses,
   diagnosticSampleAt,previousDiagnosticPositions:[...previousDiagnosticPositions],logThrottle,
   occupancyCosts:[...occupancyCosts],
+  unitById:[...unitById].map(([id,unit])=>[id,unit.id]),
   tacticalSpatialIndex:[...tacticalSpatialIndex].map(([key,bucket])=>[key,bucket.map(({id})=>id)]),
-  events:regressionEvents
+  perceptions:globalThis.regressionPerceptions,spatialQueries:globalThis.regressionSpatialQueries,events:globalThis.regressionEvents
 });
-const regressionStep = simulationStep;
-simulationStep = (dt) => {
-  regressionStep(dt);
-  globalThis.observeStep(regressionSerialize(regressionState()));
-  regressionEvents = [];
-};
 module.exports = {
   resetBattle: () => {
     const previous = units;
+    const previousVisuals = typeof unitVisuals === 'undefined' ? previous.map(({mesh,bar}) => ({mesh,bar})) : [...unitVisuals.values()];
+    const disposed = new Set();
+    const resources = new Set();
+    for (const {mesh} of previousVisuals) {
+      mesh.traverse(object => {
+        if (object.isMesh) {
+          resources.add(object.geometry);
+          for (const material of Array.isArray(object.material) ? object.material : [object.material]) { resources.add(material); }
+        }
+      });
+    }
+    for (const resource of resources) { resource.addEventListener('dispose', () => disposed.add(resource)); }
     reset(100);
     simulationSpeed = 4;
-    regressionEvents = [];
+    globalThis.regressionEvents = [];
+    globalThis.regressionSpatialQueries = [];
+    globalThis.regressionPerceptions = [];
     if (units.some(unit => previous.includes(unit) || unitById.get(unit.id) !== unit)) { throw new Error('reset unit identity/lookup'); }
-    if (previous.some(unit => scene.children.includes(unit.mesh))) { throw new Error('reset retained old mesh'); }
+    if (previousVisuals.some(({mesh}) => scene.children.includes(mesh))) { throw new Error('reset retained old mesh'); }
+    if (typeof unitVisuals !== 'undefined') {
+      if (disposed.size !== resources.size) { throw new Error('reset did not dispose unit resources'); }
+      if (unitVisuals.size !== units.length || units.some(unit => 'mesh' in unit || 'bar' in unit || !unitVisuals.has(unit.id))) { throw new Error('state/visual ownership'); }
+      if (units.some(unit => scene.children.filter(child => child === unitVisuals.get(unit.id).mesh).length !== 1)) { throw new Error('visual scene attachment'); }
+    }
     return JSON.stringify(regressionInitial());
   },
+  runtimeState: () => regressionSerialize(regressionState()),
   advanceFrame: (now) => frame(now),
   isFinished: () => finished,
   exportReport: () => downloadDiagnostics(),
@@ -89,7 +92,48 @@ export const createBattleVm = ({ readSource, observeStep }) => {
       return cached.exports
     } else {
       const source = readSource(path)
-      const observedSource = path === 'src/main.ts' ? `${source}\n${observation}` : source
+      const tracedSource = source
+        .replace(/(?<!function )\bquerySpatial\(/g, 'regressionQuerySpatial(')
+        .replace(/(?<!function )\bcollectVisible\(/g, 'regressionCollectVisible(')
+        .replace(/(?<!function )\bfindPath\(/g, 'regressionFindPath(')
+        .replace(/(?<!function )\bdecide\(/g, 'regressionDecide(')
+        .replace(/(?<!function )\bsimulationStep\(/g, 'regressionSimulationStep(')
+      const queryObservation = `
+function regressionSimulationStep(...args) {
+  const result = simulationStep(...args);
+  globalThis.observeStep(regressionSerialize(regressionState()));
+  globalThis.regressionEvents = [];
+  globalThis.regressionSpatialQueries = [];
+  globalThis.regressionPerceptions = [];
+  return result;
+}
+function regressionDecide(...args) {
+  const unit = args[0].config === undefined ? args[0] : args[1];
+  const result = decide(...args);
+  globalThis.regressionEvents.push({event:'decision',id:unit.id,targetId:unit.targetId,lastKnownTarget:unit.lastKnownTarget,route:unit.route,routeTaskKey:unit.routeTaskKey,directApproachKey:unit.directApproachKey});
+  return result;
+}
+function regressionFindPath(...args) {
+  const result = findPath(...args);
+  const [start,goal,unit] = args[0].config === undefined ? args : [args[1],args[2],args[1]];
+  globalThis.regressionEvents.push({event:'path',id:unit.id,start:{x:start.x,z:start.z},goal,path:result});
+  return result;
+}
+function regressionQuerySpatial(...args) {
+  const result = querySpatial(...args);
+  globalThis.regressionSpatialQueries.push(result.map(({id}) => id));
+  return result;
+}
+function regressionCollectVisible(...args) {
+  const result = collectVisible(...args);
+  const unit = args[args.length - 1];
+  globalThis.regressionPerceptions.push({id:unit.id,allies:result.allies.map(({id})=>id),enemies:result.enemies.map(({id})=>id),visibleHexes:[...unit.visibleHexes]});
+  return result;
+}
+`
+      const observedSource = path === 'src/main.ts'
+        ? `globalThis.regressionSpatialQueries = []; globalThis.regressionPerceptions = [];\n${queryObservation}\n${tracedSource}\n${source.includes('const context = createSimulation(') ? contextObservation(observation) : observation}`
+        : `${queryObservation}\n${tracedSource}`
       const { outputText, diagnostics } = transpileModule(observedSource, {
         compilerOptions: { module: ModuleKind.CommonJS, target: ScriptTarget.ES2022 },
         fileName: path,

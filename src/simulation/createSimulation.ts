@@ -1,0 +1,21 @@
+import { resetSimulation } from './resetSimulation'
+import { type SimulationConfig, type SimulationContext } from './simulationContext'
+
+export const createSimulation = (config: SimulationConfig): SimulationContext => {
+  const context: SimulationContext = {
+    config,
+    units: [],
+    unitById: new Map(),
+    battleGroups: [],
+    nextId: 1,
+    nextGroupId: 1,
+    elapsed: 0,
+    finished: false,
+    winner: null,
+    tacticalSpatialIndex: new Map(),
+    occupancyCosts: new Map()
+  }
+
+  resetSimulation(context, config)
+  return context
+}

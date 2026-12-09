@@ -7,7 +7,8 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
-    "regression": "node scripts/regression/runRegression.mjs"
+    "regression": "node scripts/regression/runRegression.mjs",
+    "test:simulation": "node scripts/simulation/checkContextIndependence.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"

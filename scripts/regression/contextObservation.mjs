@@ -1,0 +1,28 @@
+import { createSourceFile, forEachChild, isIdentifier, isPropertyAccessExpression, isPropertyAssignment, isShorthandPropertyAssignment, ScriptTarget } from 'typescript'
+
+// Adapt instrumentation only; preserve snapshot keys and legacy baseline source.
+export const contextObservation = (source) => {
+  const references = new Map(['units', 'unitById', 'battleGroups', 'nextId', 'nextGroupId', 'elapsed', 'finished', 'winner', 'tacticalSpatialIndex', 'occupancyCosts'].map(name => [name, `context.${name}`]))
+  const ast = createSourceFile('observation.ts', source, ScriptTarget.ES2022, true)
+  const edits = []
+  const visit = node => {
+    const { parent } = node
+
+    if (isIdentifier(node)) {
+      const reference = node.text === 'defs' ? 'context.config.unitDefinitions' : references.get(node.text)
+      const propertyName = (isPropertyAccessExpression(parent) || isPropertyAssignment(parent)) && parent.name === node
+
+      if (reference !== undefined && propertyName === false) {
+        edits.push([node.getStart(ast), node.end, isShorthandPropertyAssignment(parent) ? `${node.text}:${reference}` : reference])
+      }
+    }
+    forEachChild(node, visit)
+  }
+  let result = source
+
+  visit(ast)
+  for (const [start, end, replacement] of edits.reverse()) {
+    result = result.slice(0, start) + replacement + result.slice(end)
+  }
+  return result
+}
