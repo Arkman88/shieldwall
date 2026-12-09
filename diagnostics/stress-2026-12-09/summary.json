@@ -1,0 +1,480 @@
+{
+  "sourceSha256": "0754b5f99b2f2c266d83fc51c43a0d941fc160f52058f5f07d33502ad297ead7",
+  "configurationSha256": "5a63b1e57d0c6e9c5a35ab4b1400bbad15e64d5a05de3edfc0ea72060b8b2e71",
+  "identicalBattles": true,
+  "sourceUnchanged": true,
+  "summaries": [
+    {
+      "run": 1,
+      "elapsed": 53.24999999999911,
+      "frames": 799,
+      "stuck": 0,
+      "routeEndpoint": 0,
+      "pathUnavailable": 0,
+      "unknown": 22,
+      "maxSimultaneouslyBlocked": 1,
+      "maxBlockDuration": 0.5499999999999999,
+      "pathRequests": 4300,
+      "pathFailures": 0,
+      "attacks": 2025,
+      "kills": 185,
+      "heals": 119,
+      "pushes": 327,
+      "survivors": {
+        "blue": 15,
+        "red": 0
+      },
+      "identicalConsecutiveRoutes": 1418,
+      "rebuiltCompletedRoute": 0,
+      "directTransitions": 188,
+      "stationaryTaskSteps": 405,
+      "zeroDisplacementTaskSteps": 1,
+      "nonHealerLiveTargetChanges": 0,
+      "finalDeadTargetReferences": [
+        {
+          "id": 1,
+          "targetId": 120
+        },
+        {
+          "id": 2,
+          "targetId": 120
+        },
+        {
+          "id": 3,
+          "targetId": 120
+        },
+        {
+          "id": 4,
+          "targetId": 120
+        },
+        {
+          "id": 11,
+          "targetId": 120
+        },
+        {
+          "id": 12,
+          "targetId": 120
+        },
+        {
+          "id": 22,
+          "targetId": 120
+        },
+        {
+          "id": 24,
+          "targetId": 120
+        },
+        {
+          "id": 30,
+          "targetId": 120
+        }
+      ],
+      "resetChecks": {
+        "unitCount": 200,
+        "uniqueIds": 200,
+        "freshUnitObjects": true,
+        "freshMeshes": true,
+        "cleanUnits": true,
+        "cooldownsMatchInitialization": true,
+        "decisionOffsetsMatchInitialization": true,
+        "cleanGroups": true,
+        "cleanDiagnostics": true,
+        "cleanClock": true,
+        "currentLookup": true,
+        "currentSpatialIndex": true,
+        "identicalInitialState": true,
+        "occupancyCacheEntriesBeforeReset": 0,
+        "occupancyCacheEntriesAfterReset": 0,
+        "logThrottleAfterReset": 0
+      },
+      "battleSha256": "c2e7dcae082438615a280fd2265ce778cc26d80d942be77dad8030b3fd01a06e"
+    },
+    {
+      "run": 2,
+      "elapsed": 53.24999999999911,
+      "frames": 799,
+      "stuck": 0,
+      "routeEndpoint": 0,
+      "pathUnavailable": 0,
+      "unknown": 22,
+      "maxSimultaneouslyBlocked": 1,
+      "maxBlockDuration": 0.5499999999999999,
+      "pathRequests": 4300,
+      "pathFailures": 0,
+      "attacks": 2025,
+      "kills": 185,
+      "heals": 119,
+      "pushes": 327,
+      "survivors": {
+        "blue": 15,
+        "red": 0
+      },
+      "identicalConsecutiveRoutes": 1418,
+      "rebuiltCompletedRoute": 0,
+      "directTransitions": 188,
+      "stationaryTaskSteps": 405,
+      "zeroDisplacementTaskSteps": 1,
+      "nonHealerLiveTargetChanges": 0,
+      "finalDeadTargetReferences": [
+        {
+          "id": 1,
+          "targetId": 120
+        },
+        {
+          "id": 2,
+          "targetId": 120
+        },
+        {
+          "id": 3,
+          "targetId": 120
+        },
+        {
+          "id": 4,
+          "targetId": 120
+        },
+        {
+          "id": 11,
+          "targetId": 120
+        },
+        {
+          "id": 12,
+          "targetId": 120
+        },
+        {
+          "id": 22,
+          "targetId": 120
+        },
+        {
+          "id": 24,
+          "targetId": 120
+        },
+        {
+          "id": 30,
+          "targetId": 120
+        }
+      ],
+      "resetChecks": {
+        "unitCount": 200,
+        "uniqueIds": 200,
+        "freshUnitObjects": true,
+        "freshMeshes": true,
+        "cleanUnits": true,
+        "cooldownsMatchInitialization": true,
+        "decisionOffsetsMatchInitialization": true,
+        "cleanGroups": true,
+        "cleanDiagnostics": true,
+        "cleanClock": true,
+        "currentLookup": true,
+        "currentSpatialIndex": true,
+        "identicalInitialState": true,
+        "occupancyCacheEntriesBeforeReset": 13,
+        "occupancyCacheEntriesAfterReset": 13,
+        "logThrottleAfterReset": 0
+      },
+      "battleSha256": "c2e7dcae082438615a280fd2265ce778cc26d80d942be77dad8030b3fd01a06e"
+    },
+    {
+      "run": 3,
+      "elapsed": 53.24999999999911,
+      "frames": 799,
+      "stuck": 0,
+      "routeEndpoint": 0,
+      "pathUnavailable": 0,
+      "unknown": 22,
+      "maxSimultaneouslyBlocked": 1,
+      "maxBlockDuration": 0.5499999999999999,
+      "pathRequests": 4300,
+      "pathFailures": 0,
+      "attacks": 2025,
+      "kills": 185,
+      "heals": 119,
+      "pushes": 327,
+      "survivors": {
+        "blue": 15,
+        "red": 0
+      },
+      "identicalConsecutiveRoutes": 1418,
+      "rebuiltCompletedRoute": 0,
+      "directTransitions": 188,
+      "stationaryTaskSteps": 405,
+      "zeroDisplacementTaskSteps": 1,
+      "nonHealerLiveTargetChanges": 0,
+      "finalDeadTargetReferences": [
+        {
+          "id": 1,
+          "targetId": 120
+        },
+        {
+          "id": 2,
+          "targetId": 120
+        },
+        {
+          "id": 3,
+          "targetId": 120
+        },
+        {
+          "id": 4,
+          "targetId": 120
+        },
+        {
+          "id": 11,
+          "targetId": 120
+        },
+        {
+          "id": 12,
+          "targetId": 120
+        },
+        {
+          "id": 22,
+          "targetId": 120
+        },
+        {
+          "id": 24,
+          "targetId": 120
+        },
+        {
+          "id": 30,
+          "targetId": 120
+        }
+      ],
+      "resetChecks": {
+        "unitCount": 200,
+        "uniqueIds": 200,
+        "freshUnitObjects": true,
+        "freshMeshes": true,
+        "cleanUnits": true,
+        "cooldownsMatchInitialization": true,
+        "decisionOffsetsMatchInitialization": true,
+        "cleanGroups": true,
+        "cleanDiagnostics": true,
+        "cleanClock": true,
+        "currentLookup": true,
+        "currentSpatialIndex": true,
+        "identicalInitialState": true,
+        "occupancyCacheEntriesBeforeReset": 13,
+        "occupancyCacheEntriesAfterReset": 13,
+        "logThrottleAfterReset": 0
+      },
+      "battleSha256": "c2e7dcae082438615a280fd2265ce778cc26d80d942be77dad8030b3fd01a06e"
+    },
+    {
+      "run": 4,
+      "elapsed": 53.24999999999911,
+      "frames": 799,
+      "stuck": 0,
+      "routeEndpoint": 0,
+      "pathUnavailable": 0,
+      "unknown": 22,
+      "maxSimultaneouslyBlocked": 1,
+      "maxBlockDuration": 0.5499999999999999,
+      "pathRequests": 4300,
+      "pathFailures": 0,
+      "attacks": 2025,
+      "kills": 185,
+      "heals": 119,
+      "pushes": 327,
+      "survivors": {
+        "blue": 15,
+        "red": 0
+      },
+      "identicalConsecutiveRoutes": 1418,
+      "rebuiltCompletedRoute": 0,
+      "directTransitions": 188,
+      "stationaryTaskSteps": 405,
+      "zeroDisplacementTaskSteps": 1,
+      "nonHealerLiveTargetChanges": 0,
+      "finalDeadTargetReferences": [
+        {
+          "id": 1,
+          "targetId": 120
+        },
+        {
+          "id": 2,
+          "targetId": 120
+        },
+        {
+          "id": 3,
+          "targetId": 120
+        },
+        {
+          "id": 4,
+          "targetId": 120
+        },
+        {
+          "id": 11,
+          "targetId": 120
+        },
+        {
+          "id": 12,
+          "targetId": 120
+        },
+        {
+          "id": 22,
+          "targetId": 120
+        },
+        {
+          "id": 24,
+          "targetId": 120
+        },
+        {
+          "id": 30,
+          "targetId": 120
+        }
+      ],
+      "resetChecks": {
+        "unitCount": 200,
+        "uniqueIds": 200,
+        "freshUnitObjects": true,
+        "freshMeshes": true,
+        "cleanUnits": true,
+        "cooldownsMatchInitialization": true,
+        "decisionOffsetsMatchInitialization": true,
+        "cleanGroups": true,
+        "cleanDiagnostics": true,
+        "cleanClock": true,
+        "currentLookup": true,
+        "currentSpatialIndex": true,
+        "identicalInitialState": true,
+        "occupancyCacheEntriesBeforeReset": 13,
+        "occupancyCacheEntriesAfterReset": 13,
+        "logThrottleAfterReset": 0
+      },
+      "battleSha256": "c2e7dcae082438615a280fd2265ce778cc26d80d942be77dad8030b3fd01a06e"
+    },
+    {
+      "run": 5,
+      "elapsed": 53.24999999999911,
+      "frames": 799,
+      "stuck": 0,
+      "routeEndpoint": 0,
+      "pathUnavailable": 0,
+      "unknown": 22,
+      "maxSimultaneouslyBlocked": 1,
+      "maxBlockDuration": 0.5499999999999999,
+      "pathRequests": 4300,
+      "pathFailures": 0,
+      "attacks": 2025,
+      "kills": 185,
+      "heals": 119,
+      "pushes": 327,
+      "survivors": {
+        "blue": 15,
+        "red": 0
+      },
+      "identicalConsecutiveRoutes": 1418,
+      "rebuiltCompletedRoute": 0,
+      "directTransitions": 188,
+      "stationaryTaskSteps": 405,
+      "zeroDisplacementTaskSteps": 1,
+      "nonHealerLiveTargetChanges": 0,
+      "finalDeadTargetReferences": [
+        {
+          "id": 1,
+          "targetId": 120
+        },
+        {
+          "id": 2,
+          "targetId": 120
+        },
+        {
+          "id": 3,
+          "targetId": 120
+        },
+        {
+          "id": 4,
+          "targetId": 120
+        },
+        {
+          "id": 11,
+          "targetId": 120
+        },
+        {
+          "id": 12,
+          "targetId": 120
+        },
+        {
+          "id": 22,
+          "targetId": 120
+        },
+        {
+          "id": 24,
+          "targetId": 120
+        },
+        {
+          "id": 30,
+          "targetId": 120
+        }
+      ],
+      "resetChecks": {
+        "unitCount": 200,
+        "uniqueIds": 200,
+        "freshUnitObjects": true,
+        "freshMeshes": true,
+        "cleanUnits": true,
+        "cooldownsMatchInitialization": true,
+        "decisionOffsetsMatchInitialization": true,
+        "cleanGroups": true,
+        "cleanDiagnostics": true,
+        "cleanClock": true,
+        "currentLookup": true,
+        "currentSpatialIndex": true,
+        "identicalInitialState": true,
+        "occupancyCacheEntriesBeforeReset": 13,
+        "occupancyCacheEntriesAfterReset": 13,
+        "logThrottleAfterReset": 0
+      },
+      "battleSha256": "c2e7dcae082438615a280fd2265ce778cc26d80d942be77dad8030b3fd01a06e"
+    }
+  ],
+  "measurementNotes": {
+    "snapshotCounters": "stuck, routeEndpoint, pathUnavailable and unknown in stressSummary count per-unit observations in the original one-second samples.",
+    "stepCounters": "maxSimultaneouslyBlocked, maxBlockDuration and stationaryTaskSteps are observed after every original 0.05-second simulationStep, including frame batching.",
+    "eventTotals": "totalEvents and stressSummary events include the original diagnosticCounters left after the final sample. The unchanged samples omit this last partial interval.",
+    "identicalRoutes": "Consecutive identical task-and-entire-route signatures returned by findPath; these include periodic replanning of unfinished routes. rebuiltCompletedRoute separately counts rebuilding a just-completed task without an intervening changed task.",
+    "initialState": "Exact serialized baseline captured immediately after reset, before stepping; matched across all five runs.",
+    "occupancyCache": "reset retains occupancyCosts entries, but the first tacticalTick clears and rebuilds them before pathfinding. No observed outcome contamination.",
+    "scope": "No browser/WebGL/GPU memory testing; no battle source changes. See unit-109-trace.json for a separate short explanatory replay."
+  },
+  "armyComposition": {
+    "blue": {
+      "infantry": 45,
+      "spearman": 20,
+      "cavalry": 10,
+      "archer": 15,
+      "healer": 10
+    },
+    "red": {
+      "infantry": 45,
+      "spearman": 20,
+      "cavalry": 10,
+      "archer": 15,
+      "healer": 10
+    }
+  },
+  "baselineComparison": {
+    "file": "shieldwall-diagnostics-2026-12-09T13-31-14-820Z.json",
+    "sameFinalState": true,
+    "sameSampleEventTotals": true,
+    "roundedNumericSampleDifferences": 5,
+    "maxRoundedNumericDifference": 0.01,
+    "note": "Five individual coordinates/distances/displacements differ by 0.01; exact origin cannot be established from rounded JSON. All five new runs match one another exactly."
+  },
+  "focusedFinding": {
+    "file": "unit-109-trace.json",
+    "unitId": 109,
+    "side": "red",
+    "kind": "spearman",
+    "groupId": 6,
+    "maxDuration": 0.55,
+    "cause": "Separation against nearby allies almost cancels the actual steering displacement; not route completion. At 14.15s the unit attacks a new enemy after the previous one dies.",
+    "allyIds": [
+      129,
+      169,
+      170
+    ],
+    "affectedAllyGroups": [
+      7,
+      9
+    ],
+    "snapshotCoverage": "The 14.00s snapshot reports duration 0.45; the threshold is reached between snapshots, and the counter is reset before the 15.00s snapshot."
+  }
+}

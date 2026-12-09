@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shieldwall — Battle Prototype 0.5.6</title></head>
+<body><div id="app">
+<header>
+  <div class="brand"><b>SHIELDWALL</b><small>BATTLE ENGINE · DIAGNOSTICS 0.5.6</small></div>
+  <div class="status"><i></i><span id="status">ПОДГОТОВКА</span></div>
+  <div class="toolbar">
+    <label>Армии <select id="army-size"><option value="20">20 × 20</option><option value="50">50 × 50</option><option value="100">100 × 100</option></select></label>
+    <label>Скорость <select id="sim-speed"><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+    <label class="check"><input id="debug" type="checkbox"> Диагностика</label>
+    <button id="pause">Пауза</button><button id="export-log">Скачать лог</button><button id="reset" class="primary">Новый бой</button>
+  </div>
+</header>
+<main>
+  <section class="field-wrap">
+    <div class="team-tag blue">СИНЯЯ АРМИЯ <b id="blue-count">20</b></div><div class="team-tag red">КРАСНАЯ АРМИЯ <b id="red-count">20</b></div>
+    <div id="battle"></div><div class="field-footer"><span>Клик по бойцу — диагностика</span><span>Перетаскивание — камера</span><span>Колесо — масштаб</span></div>
+  </section>
+  <aside>
+    <section class="panel"><h3>СОСТОЯНИЕ БОЯ</h3>
+      <div class="row"><span>Синяя армия</span><b id="blue-health-label">20 / 20</b></div><div class="track"><i id="blue-health"></i></div>
+      <div class="row"><span>Красная армия</span><b id="red-health-label">20 / 20</b></div><div class="track"><i id="red-health"></i></div>
+      <div class="stats"><div><small>Время боя</small><b id="time">00:00</b></div><div><small>Тактический цикл</small><b>1 сек.</b></div><div><small>Скорость симуляции</small><b id="speed-label">1×</b></div></div>
+    </section>
+    <section class="panel"><h3>ВЫБРАННЫЙ БОЕЦ</h3><div id="inspect" class="inspect">Выбери бойца на поле</div></section>
+    <section class="panel"><h3>БОЕВОЙ ЖУРНАЛ</h3><p class="hint">Лог собирается раз в игровую секунду. После боя нажми «Скачать лог».</p><div id="log"></div></section>
+    <section class="panel"><h3>ТАКТИЧЕСКАЯ СИСТЕМА</h3><ul>
+      <li>Каждый боец анализирует окружение раз в секунду.</li><li>Внеочередная реакция на гибель цели и контакт.</li>
+      <li>Гексы — внутренний слой навигации, бойцы двигаются свободно.</li><li>Маршруты обходят занятые участки с мягким штрафом.</li>
+      <li>Физика и движение работают независимо от тактического цикла.</li>
+    </ul></section>
+  </aside>
+</main><footer>SHIELDWALL · THREE.JS + TYPESCRIPT · SPATIAL GRID + TACTICAL AWARENESS</footer>
+</div><script type="module" src="/src/main.ts"></script></body></html>
