@@ -1,0 +1,9 @@
+{
+  "commit": "18e6252fce01cd1f286606a1f1eaa2e49de9342d",
+  "sourceSha256": "0754b5f99b2f2c266d83fc51c43a0d941fc160f52058f5f07d33502ad297ead7",
+  "fixtureDirectory": "diagnostics/stress-2026-12-09",
+  "runs": 5,
+  "frameHz": 60,
+  "speed": 4,
+  "armySize": 100
+}
