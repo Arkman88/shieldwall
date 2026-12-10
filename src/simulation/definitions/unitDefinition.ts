@@ -1,4 +1,58 @@
 export type UnitDefinition = {
+  protectiveEffectBonus?: number
+  mountedClass?: number
+  spellPowerBonus?: number
+  spellDurationBonus?: number
+  spellDebuffChance?: number
+  spellResistance?: number
+  firstDebuffDurationBonus?: number
+  blessingPowerBonus?: number
+  blessingDurationBonus?: number
+  blessingResistanceBonus?: number
+  blessingGuardBonus?: number
+  lowHealthHealingBonus?: number
+  emergencyGuardBonus?: number
+
+  counterattackBonus?: number
+  firstPushBonus?: number
+  movingChargeBonus?: number
+  pushHasteBonus?: number
+  firstMountedContactBonus?: number
+  pushStrengthDamage?: number
+  blockGuardBonus?: number
+  blockPushChance?: number
+  mountedContactBonus?: number
+  pushArmorBonus?: number
+  highArmorBonus?: number
+  procChanceBonus?: number
+  luckyHasteBonus?: number
+
+  armorBreakChance?: number
+  slowChance?: number
+  magicSurgeChance?: number
+  weakenedArmorBonus?: number
+  afterArmorBreakBonus?: number
+  criticalExecuteBonus?: number
+  criticalDeepExecuteBonus?: number
+  criticalArmorIgnore?: number
+  repeatTargetCriticalBonus?: number
+  thirdHitAccuracy?: number
+  movingTargetAccuracy?: number
+  armoredCriticalChance?: number
+  pierceChance?: number
+  pierceArmorBreak?: number
+  luckyGuardChance?: number
+  criticalAvoidChance?: number
+  deathSaveChance?: number
+
+  firstAttackBonus?: number
+  fifthAttackBonus?: number
+  executeBonus?: number
+  armoredTargetBonus?: number
+  magicProtectedTargetBonus?: number
+  blockNextAttackBonus?: number
+  armorPenetrationRatio?: number
+  magicPenetrationRatio?: number
   strength?: number
   agility?: number
   luck?: number

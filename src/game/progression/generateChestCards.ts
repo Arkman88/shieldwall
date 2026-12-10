@@ -1,17 +1,16 @@
-import { getRecruitmentPool } from './getRecruitmentPool'
+import { createChestOffer } from './createChestOffer'
 import { type FactionId } from '../army/armyTypes'
-import { type RewardCard } from './progressionTypes'
-import { progressionConfig } from './progressionConfig'
+import { type RewardCard, type ChestOffer } from './progressionTypes'
 
-type ChestCardsInput = { factionId: FactionId; seed: number; level: number; chestId: string }
+type ChestCardsInput = { factionId: FactionId; seed: number; level: number; chestId: string; extraChoices?: number; recruitBonusPercent?: number; offer?: ChestOffer }
 
 // Isolated LCG stream; never consumes Simulation RNG. Weights apply per catalog entry.
-export const generateChestCards = ({ factionId, seed, level, chestId }: ChestCardsInput): RewardCard[] => {
-  const entries = getRecruitmentPool({ factionId, level })
+export const generateChestCards = ({ factionId, seed, level, chestId, extraChoices = 0, recruitBonusPercent = 0, offer }: ChestCardsInput): RewardCard[] => {
+  const { entries, cardCount } = offer ?? createChestOffer({ factionId, level, extraChoices, recruitBonusPercent })
   const cards: RewardCard[] = []
   let state = seed >>> 0
 
-  for (let index = 0; index < progressionConfig.cards; index++) {
+  for (let index = 0; index < cardCount; index++) {
     let selected = entries.length - 1
     let cumulative = 0
 
@@ -23,9 +22,9 @@ export const generateChestCards = ({ factionId, seed, level, chestId }: ChestCar
         break
       }
     }
-    const { definition: { classId, rarity } } = entries[selected]!
+    const { classId, rarity, count } = entries[selected]!
 
-    cards.push({ id: `${chestId}:card:${index}`, kind: 'recruit', classId, rarity, count: progressionConfig.recruitCounts[rarity] })
+    cards.push({ id: `${chestId}:card:${index}`, kind: 'recruit', classId, rarity, count })
   }
   return cards
 }

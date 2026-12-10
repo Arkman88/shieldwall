@@ -1,10 +1,9 @@
-import { type Kind } from './unitKind'
 import { type BehaviorDefinition, type BehaviorRule } from '../../simulation/behavior/behaviorDefinition'
 
 const commonRules: readonly BehaviorRule[] = ['engage-enemy', 'investigate-last-known', 'search']
 const standard: BehaviorDefinition = { rules: commonRules, targeting: 'standard', support: false, formationLeash: 9.5 }
 
-export const behaviorDefinitions: Readonly<Record<Kind, BehaviorDefinition>> = {
+export const behaviorDefinitions: Readonly<Record<string, BehaviorDefinition>> = {
   infantry: standard,
   spearman: standard,
   cavalry: standard,

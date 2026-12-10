@@ -1,3 +1,5 @@
+import { resolveEvolutionModifiers } from '../game/evolutions/resolveEvolutionModifiers'
+import { resolveTalentModifiers } from '../game/talents/resolveTalentModifiers'
 import { resolveProgressionBase } from '../game/progression/resolveProgressionBase'
 import { resolveFactionVisual } from './resolveFactionVisual'
 import { createSimulation } from '../simulation/core/createSimulation'
@@ -54,7 +56,7 @@ export const createArmyBattleController = (input: PrepareBattleInput) => {
 
           runtimeToPersistent.set(runtimeId, participant)
           persistentToRuntime.set(JSON.stringify([armyId, unitInstanceId]), runtimeId)
-          visuals.set(runtimeId, resolveFactionVisual({ factionId, classId, radius: unit.definition!.radius }))
+          visuals.set(runtimeId, resolveFactionVisual({ factionId, classId, evolutionIds: profile.armies[armyId]!.units[unitInstanceId]!.evolutionIds, radius: unit.definition!.radius }))
         }
         for (const { armyId } of binding!.armyRevisions) {
           profile.armies[armyId]!.activeBattleId = nextInput.battleId
@@ -138,7 +140,8 @@ export const createArmyBattleController = (input: PrepareBattleInput) => {
               const unit = context.unitById.get(runtimeId)!
               const instance = profile.armies[armyId]!.units[unitInstanceId]!
               const faction = factions[factionId]
-              const definition = resolveEffectiveStats({ baseStats: currentInput.playtest?.ruleset === 'army-progression-v1' ? resolveProgressionBase(faction.units[classId]!) : faction.units[classId]!.baseStats, factionModifiers: faction.combatModifiers, individualModifiers: instance.individualModifiers, talentModifiers: profile.armies[armyId]!.talentModifiers, technicalStats: currentInput.playtest === undefined ? currentInput.technical?.technicalStats[unit.kind] : { radius: defaultSimulationConfig.unitDefinitions[unit.kind as keyof typeof defaultSimulationConfig.unitDefinitions].radius, vision: defaultSimulationConfig.unitDefinitions[unit.kind as keyof typeof defaultSimulationConfig.unitDefinitions].vision } })
+              const resolvedDefinition = resolveEffectiveStats({ baseStats: currentInput.playtest?.ruleset === 'army-progression-v1' ? resolveProgressionBase(faction.units[classId]!) : faction.units[classId]!.baseStats, factionModifiers: faction.combatModifiers, individualModifiers: instance.individualModifiers, evolutionModifiers: resolveEvolutionModifiers(instance), talentModifiers: [...(profile.armies[armyId]!.talentModifiers ?? []), ...(currentInput.playtest?.ruleset === 'army-progression-v1' ? resolveTalentModifiers({ learnedIds: currentInput.learnedTalentsByArmy?.[armyId] ?? [], classId }) : [])], technicalStats: currentInput.playtest === undefined ? currentInput.technical?.technicalStats[unit.kind] : { radius: defaultSimulationConfig.unitDefinitions[unit.kind as keyof typeof defaultSimulationConfig.unitDefinitions].radius, vision: defaultSimulationConfig.unitDefinitions[unit.kind as keyof typeof defaultSimulationConfig.unitDefinitions].vision } })
+              const definition = { ...resolvedDefinition, ...(unit.definition?.mountedClass === undefined ? {} : { mountedClass: unit.definition.mountedClass }) }
 
               if (JSON.stringify(definition) !== JSON.stringify(unit.definition)) {
                 if (definition.radius !== unit.definition!.radius || definition.vision !== unit.definition!.vision) {

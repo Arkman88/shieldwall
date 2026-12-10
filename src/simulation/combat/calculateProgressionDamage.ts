@@ -15,8 +15,8 @@ export const calculateProgressionDamage = ({ attacker, defender, rolls }: Progre
   const blocked = hit && rolls[1] < Math.min(maximumBlock, blockChance)
   const critical = hit && rolls[2] < Math.min(maximumCritical, critChance + luck * luckCritical)
   const multiplier = (critical ? critMultiplier : 1) * (blocked ? 1 - Math.min(maximumBlockReduction, blockReduction) : 1)
-  const physical = hit ? dmg * (1 + strength * strengthDamage) * multiplier * defenseScale / (defenseScale + Math.max(0, armor - armorPenetration)) : 0
-  const magical = hit ? magicDmg * multiplier * defenseScale / (defenseScale + Math.max(0, magicResistance - magicPenetration)) : 0
+  const physical = hit ? dmg * (1 + strength * strengthDamage) * multiplier * defenseScale / (defenseScale + Math.max(0, armor * (1 - Math.min(1, attacker.armorPenetrationRatio ?? 0)) - armorPenetration)) : 0
+  const magical = hit ? magicDmg * multiplier * defenseScale / (defenseScale + Math.max(0, magicResistance * (1 - Math.min(1, attacker.magicPenetrationRatio ?? 0)) - magicPenetration)) : 0
   const total = physical + magical
   const reflected = hit && rolls[3] < Math.min(maximumReflection, reflectionChance) ? Math.min(maximumReflectionRatio, reflectionRatio) : 0
 

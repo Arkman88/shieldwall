@@ -1,23 +1,19 @@
-import { type BattleSession } from '../../integration/battleSessionTypes'
+import { type BattleSession, type BattleSpeed } from '../../integration/battleSessionTypes'
+import { BattleSpeedButton } from './BattleSpeedButton'
 import { useBattleSnapshot } from '../hooks/useBattleSnapshot'
-import { BattleHud } from './BattleHud'
-import { UnitInspector } from './UnitInspector'
-import { BattleLog } from './BattleLog'
 
-type ProgressionBattleHudProps = { session: BattleSession }
+type ProgressionBattleHudProps = { session: BattleSession; onSpeedChange: (speed: BattleSpeed) => void }
 
-export const ProgressionBattleHud = ({ session }: ProgressionBattleHudProps) => {
+export const ProgressionBattleHud = ({ session, onSpeedChange }: ProgressionBattleHudProps) => {
   const snapshot = useBattleSnapshot(session)
 
   return <div className="campaign-battle-hud">
     <div className="campaign-battle-controls">
       <b role="status">{snapshot.finished ? snapshot.winner === 'blue' ? 'Победа' : 'Поражение — армия восстановлена' : snapshot.paused ? 'Армии готовы' : 'Идёт сражение'}</b>
-      <button disabled={snapshot.finished} onClick={snapshot.paused ? session.resume : session.pause}>{snapshot.paused ? 'Начать / продолжить' : 'Пауза'}</button>
-      <button disabled={snapshot.finished} onClick={session.abandonArmyBattle}>Завершить попытку</button>
+      <button disabled={snapshot.finished} onClick={snapshot.paused ? session.resume : session.pause}>{snapshot.paused ? 'Старт' : 'Пауза'}</button>
+      <BattleSpeedButton speed={snapshot.speed} disabled={snapshot.finished} onChange={onSpeedChange} />
     </div>
-    <BattleHud snapshot={snapshot} />
-    <UnitInspector unit={snapshot.selectedUnit} session={session} />
-    <small>Серебристый — уклонение · Песочный — блок · Фиолетовый — отражение · Золотой — крит · Зелёный — лечение</small>
-    <BattleLog messages={snapshot.messages} />
+    <div className="battle-score"><span>Ваше войско <b>{snapshot.blue.alive} / {snapshot.blue.total}</b></span><span>Противник <b>{snapshot.red.alive} / {snapshot.red.total}</b></span><span>{Math.floor(snapshot.elapsed / 60)}:{String(Math.floor(snapshot.elapsed % 60)).padStart(2, '0')}</span></div>
+    {snapshot.selectedUnit !== null && <div className="battle-selection">{snapshot.selectedUnit.className ?? snapshot.selectedUnit.kind} · ОЗ {Math.round(snapshot.selectedUnit.hp)} / {snapshot.selectedUnit.maxHp} · {snapshot.selectedUnit.decision}</div>}
   </div>
 }

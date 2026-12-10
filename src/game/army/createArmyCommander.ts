@@ -1,3 +1,5 @@
+import { evolutions } from '../../data/evolutions/evolutions'
+import { resolveEvolutionModifiers } from '../evolutions/resolveEvolutionModifiers'
 import { resolveProgressionBase } from '../progression/resolveProgressionBase'
 import { factions } from '../../data/factions/factions'
 import { type ArmyRoster, type ArmyGroup, type ClassId, type StatModifier } from './armyTypes'
@@ -18,6 +20,27 @@ export const createArmyCommander = ({ roster, createId, ruleset }: CommanderInpu
   }
 
   return {
+    evolve: (unitId: string, evolutionId: string): void => {
+      const unit = roster.units[unitId]
+      const evolution = evolutions[evolutionId]
+
+      if (unit !== undefined && evolution !== undefined && roster.activeBattleId === null && unit.life !== 'retired' && (evolution.classes.length === 0 || evolution.classes.includes(unit.classId))) {
+        if (unit.evolutionIds.includes(evolutionId) === false) {
+          const definition = factions[roster.factionId].units[unit.classId]!
+          const modifiers = resolveEvolutionModifiers({ classId: unit.classId, evolutionIds: [...unit.evolutionIds, evolutionId] })
+          const stats = applyStatModifiers({ baseStats: ruleset === 'army-progression-v1' ? resolveProgressionBase(definition) : definition.baseStats, layers: [factions[roster.factionId].combatModifiers, unit.individualModifiers, modifiers] })
+          const { hp, maxHp } = unit.healthCheckpoint
+
+          if (stats.hp !== undefined && stats.hp > 0) {
+            unit.evolutionIds.push(evolutionId)
+            unit.healthCheckpoint = { hp: unit.life === 'alive' ? hp / maxHp * stats.hp : 0, maxHp: stats.hp }
+            roster.revision++
+          }
+        }
+      } else {
+        throw new Error('evolution-unavailable-or-battle-active')
+      }
+    },
     recover: (): void => {
       if (roster.activeBattleId === null) {
         for (const unit of Object.values(roster.units)) {
@@ -156,7 +179,7 @@ export const createArmyCommander = ({ roster, createId, ruleset }: CommanderInpu
 
       if (unit !== undefined && definition !== undefined) {
         if (unit.improvementIds.includes(improvementId) === false) {
-          const stats = applyStatModifiers({ baseStats: ruleset === 'army-progression-v1' ? resolveProgressionBase(definition) : definition.baseStats, layers: [factions[roster.factionId].combatModifiers, [...unit.individualModifiers, ...modifiers]] })
+          const stats = applyStatModifiers({ baseStats: ruleset === 'army-progression-v1' ? resolveProgressionBase(definition) : definition.baseStats, layers: [factions[roster.factionId].combatModifiers, [...unit.individualModifiers, ...modifiers], resolveEvolutionModifiers(unit)] })
           const { hp, maxHp } = unit.healthCheckpoint
 
           if (stats.hp === undefined) {

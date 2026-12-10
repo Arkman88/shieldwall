@@ -1,3 +1,4 @@
+import { applyTalentBlessing } from '../combat/applyTalentBlessing'
 import { resolveUnitDefinition } from '../definitions/resolveUnitDefinition'
 import { type UnitState } from '../entities/units/unitState'
 import { type SimulationContext } from './simulationContext'
@@ -15,8 +16,18 @@ import { type SimulationObserver } from '../observation/simulationObserver'
 
 export const updateUnitStep = (context: SimulationContext, u: UnitState, dt: number, observer?: SimulationObserver): void => {
   if (u.alive) {
-    const def = resolveUnitDefinition(u, context.config.unitDefinitions)
+    const baseDefinition = resolveUnitDefinition(u, context.config.unitDefinitions)
+    const def = (u.talentSlowSeconds ?? 0) > 0 ? { ...baseDefinition, speed: baseDefinition.speed * .85 } : baseDefinition
 
+    if (context.config.armySetup.mode === 'prepared' && context.config.armySetup.ruleset === 'army-progression-v1') {
+      u.talentBlessingSeconds = Math.max(0, (u.talentBlessingSeconds ?? 0) - dt)
+      u.talentSpellDebuffSeconds = Math.max(0, (u.talentSpellDebuffSeconds ?? 0) - dt)
+      u.talentMovingSeconds = Math.hypot(u.vx, u.vz) > .1 ? (u.talentMovingSeconds ?? 0) + dt : 0
+      u.talentHasteSeconds = Math.max(0, (u.talentHasteSeconds ?? 0) - dt)
+      u.talentArmorSeconds = Math.max(0, (u.talentArmorSeconds ?? 0) - dt)
+      u.talentGuardSeconds = Math.max(0, (u.talentGuardSeconds ?? 0) - dt)
+      u.talentSlowSeconds = Math.max(0, (u.talentSlowSeconds ?? 0) - dt)
+    }
     if (u.damageFlash !== undefined) {
       u.defenseFlash = Math.max(0, (u.defenseFlash ?? 0) - dt)
       u.damageFlash = Math.max(0, u.damageFlash - dt)
@@ -30,6 +41,16 @@ export const updateUnitStep = (context: SimulationContext, u: UnitState, dt: num
     u.diagnostic.decisionReason = 'idle'
     if (u.healCooldown !== undefined) {
       u.healCooldown = Math.max(0, u.healCooldown - dt)
+    }
+    if ((def.heal ?? 0) === 0 && ((def.protectiveEffectBonus ?? 0) > 0 || (def.blessingGuardBonus ?? 0) > 0 || (def.blessingResistanceBonus ?? 0) > 0 || (def.emergencyGuardBonus ?? 0) > 0 || (def.blessingPowerBonus ?? 0) > 0 || (def.blessingDurationBonus ?? 0) > 0) && (u.healCooldown ?? 0) <= 0) {
+      const allies = context.units.filter(ally => ally.alive && ally.side === u.side && ally.id !== u.id && Math.hypot(ally.x - u.x, ally.z - u.z) <= (def.healRange ?? def.range)).sort((a, b) => a.hp / a.max - b.hp / b.max || a.id - b.id)
+      const ally = allies[0]
+
+      if (ally !== undefined) {
+        applyTalentBlessing({ target: ally, definition: def })
+        ally.talentBlessingGuard = Math.max(ally.talentBlessingGuard ?? 0, .05 * (1 + (def.blessingPowerBonus ?? 0)))
+        u.healCooldown = 4
+      }
     }
     u.cooldown = Math.max(0, u.cooldown - dt)
     u.attackFlash = Math.max(0, u.attackFlash - dt)
@@ -52,7 +73,7 @@ export const updateUnitStep = (context: SimulationContext, u: UnitState, dt: num
       u.diagnostic.movementRequested = true
       const slot = groupSlot(context, u)
 
-      if (withinFormationLeash(u, slot, context.config.behaviorDefinitions[u.kind]!.formationLeash)) {
+      if (withinFormationLeash(u, slot, context.config.behaviorDefinitions[u.behaviorId ?? u.kind]!.formationLeash)) {
         // Preserve direct approach in this same turn when the grid route is empty or complete.
         if (followRoute(context, u, def.speed, dt) === false) {
           followFormationSlot(u, approachPoint(context, u, target), def.speed, dt)
@@ -67,7 +88,7 @@ export const updateUnitStep = (context: SimulationContext, u: UnitState, dt: num
       if (followRoute(context, u, def.speed, dt) === false) {
         followFormationSlot(u, u.lastKnownTarget, def.speed, dt)
       }
-    } else if (context.config.behaviorDefinitions[u.kind]!.support && u.targetId === null && (u.interruptedUntil === undefined || u.interruptedUntil < context.elapsed)) {
+    } else if (context.config.behaviorDefinitions[u.behaviorId ?? u.kind]!.support && u.targetId === null && (u.interruptedUntil === undefined || u.interruptedUntil < context.elapsed)) {
       // This support search remains independent from the visible-allies search in decide.
       const ally = querySpatial(context, context.tacticalSpatialIndex, u.x, u.z, 40)
         .filter(a => a.alive && a.side === u.side && a.id !== u.id && a.hp < a.max - 1)

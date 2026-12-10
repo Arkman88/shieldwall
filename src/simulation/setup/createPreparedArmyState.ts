@@ -24,6 +24,14 @@ export const createPreparedArmyState = (context: SimulationContext, side: Side, 
           unit.damageFlash = 0
           unit.healFlash = 0
         }
+        if (setup.behaviorId !== undefined) {
+          unit.behaviorId = setup.behaviorId
+        }
+        if (setup.abilities !== undefined && setup.abilities.length > 0) {
+          unit.abilities = setup.abilities.map(ability => ({ ...ability, effects: ability.effects.map(effect => ({ ...effect })) }))
+          unit.abilityRuntime = {}
+          unit.activeStatEffects = []
+        }
         unit.healCooldown = 0
         unit.definition = { ...definition }
         unit.hp = hp

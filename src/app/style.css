@@ -18,54 +18,106 @@ button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-vis
 .unit-stats dd { margin: 0; text-align: right; }
 button:disabled { opacity: .45; cursor: default; }
 
-/* Persistent campaign screen shares the existing battle renderer. */
-.campaign-app { min-height:100vh; padding:24px 32px; color:#e7dcc4; background:radial-gradient(ellipse at 15% 0%,#343629,#151b1c 65%); font-family:Georgia,serif; }
-.campaign-header { position:static; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #686044; padding:0 0 20px; height:auto; background:none; }
-.campaign-header h1 { margin:6px 0; letter-spacing:.18em; font-size:32px; }
-.campaign-header small,.campaign-resources small { color:#b2a27c; letter-spacing:.1em; font-size:10px; display:block; }
-.playtest-label { color:#dcc389; border:1px solid #70654b; padding:4px 10px; font:11px sans-serif; }
-.campaign-app button { font:13px Georgia,serif; color:#eadfc5; border:1px solid #74664b; background:#32382e; padding:10px 14px; cursor:pointer; border-radius:3px; }
+/* Campaign uses a viewport-sized battlefield and paginated management windows. */
+.campaign-app { height:100dvh; min-height:0; overflow:hidden; display:flex; flex-direction:column; gap:12px; padding:16px 20px; color:#e7dcc4; background:radial-gradient(ellipse at top,#343a2d,#141c1c 75%); font-family:Georgia,serif; }
+.campaign-header { flex:none; min-height:0; padding:0 0 10px; border:0; border-bottom:1px solid #686044; border-radius:0; background:none; justify-content:space-between; }
+.campaign-header h1 { margin:4px 0; letter-spacing:.16em; font-size:24px; }
+.campaign-header p { margin:4px 0 0; }
+.campaign-header small { display:block; color:#b2a27c; font:10px system-ui; letter-spacing:.1em; }
+.playtest-label { color:#dcc389; font:10px system-ui; }
+.campaign-app button { font:13px Georgia,serif; border:1px solid #74664b; background:#29332d; color:#eadfc5; padding:9px 14px; border-radius:3px; }
 .campaign-app button:hover { background:#48503b; }
-.campaign-app button:disabled { opacity:.4; cursor:default; }
-.campaign-app button.primary { background:#796038; color:#fff0cd; }
-.campaign-app p { font-size:14px; line-height:1.6; color:#bdbba9; }
-.campaign-app h2 { font-size:25px; font-weight:normal; }
-.campaign-welcome { max-width:850px; margin:12vh auto; text-align:center; }
-.faction-choices { display:flex; gap:24px; margin:40px 0; }
-.faction-choices button { flex:1; min-height:180px; }
-.faction-choices b,.faction-choices span { display:block; margin:12px; }
-.faction-choices b { font-size:25px; }
-.campaign-resources { display:flex; justify-content:space-between; gap:16px; padding:24px 0; border-bottom:1px solid #4d503d; }
-.campaign-resources b { display:block; margin-top:7px; }
-.campaign-resources progress { height:5px; width:100%; accent-color:#c5aa63; }
-.campaign-layout { display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:24px; padding-top:24px; }
-.campaign-briefing { padding:60px 40px; min-height:340px; background:linear-gradient(130deg,#333c32,#202a28); border:1px solid #525b43; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; }
-.campaign-briefing p { max-width:600px; }
-.campaign-development { padding:20px; border:1px solid #4d503d; background:#202824; }
-.campaign-development nav { display:flex; gap:7px; margin-bottom:24px; }
-.campaign-development nav button[aria-pressed=true] { color:#f3dba0; background:#51513a; }
-.reward-cards { margin:22px 0; }
-.reward-card { display:flex; flex-direction:column; width:100%; text-align:left; margin:10px 0; gap:7px; border-left:3px solid #b5a575!important; }
-.reward-card small { color:#c7ba99; }
-.reward-card.rare { border-left-color:#69a6c5!important; }
-.reward-card.epic { border-left-color:#bc8cc4!important; }
-.reward-card.legendary { border-left-color:#f4c160!important; }
-.campaign-unit { border-bottom:1px solid #424b3d; padding:12px 0; font-size:13px; }
-.campaign-app summary { cursor:pointer; }
-.campaign-save { border-top:1px solid #4d503d; margin-top:30px; padding-top:18px; }
-.campaign-save small { display:block; color:#a4a793; line-height:1.6; margin-bottom:14px; }
-.campaign-history { padding:20px 0; }
-.campaign-history p { margin:8px 0; }
-.campaign-field { min-width:0; }
-.campaign-canvas { height:540px; position:relative; border:1px solid #58604b; }
-.campaign-canvas canvas { display:block; width:100%; height:100%; }
-.campaign-field > small { display:block; padding:10px 0; color:#a4a793; }
-.campaign-battle-controls { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:10px 0; }
-.campaign-battle-hud .panel { margin:12px 0; }
-.campaign-error { background:#592e25; padding:14px; color:#ffdbc4!important; }
-.campaign-next { margin-top:14px; }
-@media(max-width:1000px) { .campaign-app { padding:16px; } .campaign-layout { grid-template-columns:1fr; } .campaign-resources { flex-wrap:wrap; } .campaign-canvas { height:400px; } }
-.campaign-formation { border-bottom:1px solid #555c45; padding-bottom:16px; margin-bottom:20px; }
-.campaign-formation form { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:12px 0; }
-.campaign-formation b { flex-basis:100%; }
-.campaign-formation input { width:64px; padding:6px; background:#18221e; color:#eadfc5; border:1px solid #58604b; }
+.campaign-app button.primary { background:#796038; color:#fff0cd; border-color:#bc985a; }
+.campaign-app p { color:#bdbba9; font-size:13px; line-height:1.45; }
+.campaign-app h2 { font-size:23px; font-weight:normal; }
+.campaign-welcome { margin:auto; max-width:850px; text-align:center; }
+.faction-choices { display:flex; gap:20px; margin:24px 0; }
+.faction-choices button { flex:1; padding:30px; }
+.faction-choices b,.faction-choices span { display:block; margin:12px 0; }
+.faction-choices b { font-size:24px; }
+.campaign-banner { position:absolute; z-index:4; top:16px; left:20px; display:flex; flex-direction:column; gap:5px; pointer-events:none; text-shadow:0 2px 4px #000; }
+.campaign-banner small { color:#b2a27c; font:10px system-ui; letter-spacing:.1em; }
+.campaign-banner b { color:#f1dfb4; font-size:20px; }
+.campaign-app .campaign-progress { position:absolute; z-index:4; top:16px; left:50%; transform:translateX(-50%); border:0; background:#14221b99; display:flex; flex-direction:column; align-items:center; gap:8px; padding:8px 14px; text-shadow:0 2px 4px #000; }
+.campaign-progress small { font:10px system-ui; letter-spacing:.1em; color:#d7c59b; }
+.campaign-progress-dots { display:flex; gap:9px; }
+.campaign-progress-dots > span { width:14px; height:14px; border:2px solid #d7c59b; border-radius:50%; }
+.campaign-progress-dots > span.completed { background:#e7c67a; border-color:#e7c67a; box-shadow:0 0 8px #e7c67a44; }
+.campaign-layout { position:absolute; inset:0; display:flex; min-height:0; }
+.campaign-stage { display:flex; flex-direction:column; flex:1; min-height:0; min-width:0; position:relative; }
+.campaign-briefing { flex:1; min-height:0; padding:100px 7% 180px; background:radial-gradient(ellipse at center,#334432,#142321); display:flex; flex-direction:column; justify-content:center; align-items:flex-start; }
+.campaign-briefing p { max-width:540px; }
+.campaign-field { flex:1; min-height:0; position:relative; }
+.campaign-canvas { position:absolute; inset:0; }
+.campaign-canvas canvas { width:100%; height:100%; display:block; }
+.campaign-field > small { position:absolute; bottom:16px; right:20px; color:#b9c2b3; font:10px system-ui; pointer-events:none; text-shadow:0 1px 4px #000; }
+.campaign-battle-hud { position:absolute; inset:16px 170px auto auto; pointer-events:none; display:flex; flex-direction:column; align-items:flex-end; gap:12px; text-shadow:0 2px 4px #000; }
+.campaign-battle-controls,.battle-score,.battle-selection { display:flex; align-items:center; gap:14px; font:12px system-ui; }
+.campaign-battle-controls { pointer-events:auto; justify-content:flex-end; }.campaign-battle-controls > b { position:absolute; top:50px; right:-150px; white-space:nowrap; }.battle-score { position:fixed; right:20px; top:100px; }
+.battle-score b { display:block; margin-top:4px; color:#e6cb8f; }
+.battle-selection { position:fixed; top:150px; right:20px; max-width:calc(100vw - 40px); }
+.campaign-next { position:absolute; bottom:34px; left:50%; transform:translateX(-50%); }
+.campaign-dock { position:absolute; z-index:4; bottom:16px; left:20px; max-width:calc(100% - 40px); display:flex; flex-wrap:wrap; gap:10px; align-items:stretch; }
+.campaign-dock button { min-width:140px; text-align:left; font-size:17px; }
+.campaign-dock button b { float:right; margin-left:20px; color:#edcc81; }
+.campaign-dock small { display:block; font:10px system-ui; margin-top:6px; color:#ccc2a9; }
+.talent-progress-button { position:relative; isolation:isolate; overflow:hidden; }
+.talent-progress-button > span,.talent-progress-button > small { position:relative; z-index:1; }
+.talent-progress-button > progress { position:absolute; inset:0; width:100%; height:100%; margin:0; border:0; border-radius:0; appearance:none; background:transparent; pointer-events:none; }
+.talent-progress-button > progress::-webkit-progress-bar { background:transparent; }
+.talent-progress-button > progress::-webkit-progress-value { background:#6ca1c74d; transition:width .3s ease; }
+.talent-progress-button > progress::-moz-progress-bar { background:#6ca1c74d; }
+
+.campaign-development { position:fixed; z-index:30; inset: max(12px, 7dvh) max(12px, 10vw); background:#19231ffb; border:1px solid #9a895e; box-shadow:0 0 0 100vmax #050b0caa; padding:20px; display:flex; flex-direction:column; gap:12px; }
+.campaign-panel-header { display:flex; justify-content:space-between; align-items:center; flex:none; border-bottom:1px solid #595b43; padding-bottom:12px; }
+.campaign-panel-header h2 { margin:0; }
+.campaign-development nav { display:flex; gap:8px; margin-bottom:12px; }
+.campaign-development nav button[aria-pressed=true] { background:#655637; }
+.reward-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:16px 0; }
+.reward-cards h3 { grid-column:1/-1; margin:0; }
+.reward-card { display:flex; flex-direction:column; gap:14px; text-align:left; min-height:120px; border-top:3px solid #b5a575!important; }
+.reward-card.rare { border-top-color:#69a6c5!important; }.reward-card.epic { border-top-color:#bc8cc4!important; }.reward-card.legendary { border-top-color:#f4c160!important; }
+.campaign-development details { font-size:12px; }.campaign-development summary { cursor:pointer; }
+.campaign-development details[open] { columns:2; }
+.campaign-development details p { margin:6px 0; font-size:11px; }
+.army-roster { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.campaign-unit { border:1px solid #48543f; padding:10px; }
+.campaign-unit h3 { font-size:13px; margin:0 0 8px; }.campaign-unit p { font:11px/1.4 system-ui; margin:5px 0; }
+.page-controls { display:flex; align-items:center; justify-content:center; gap:16px; margin-top:12px; }
+.pool-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.campaign-formation h3 { margin:8px 0; }.campaign-formation form { display:flex; gap:10px; align-items:center; padding:10px; border-bottom:1px solid #48543f; }
+.campaign-formation form b { flex:1; }.campaign-formation input { width:64px; background:#111d19; color:#eadfc5; border:1px solid #58604b; padding:6px; }
+.campaign-save { border-top:1px solid #4d503d; padding-top:12px; }.campaign-save small { display:block; color:#a4a793; margin-bottom:12px; }
+.campaign-error { position:absolute; z-index:60; top:0; right:20px; max-width:70vw; background:#592e25; padding:12px; color:#ffdbc4!important; }
+@media(max-width:800px), (max-height:700px) { .campaign-app { padding:8px; gap:8px; }.campaign-header h1 { font-size:18px; }.campaign-header p { display:none; }.campaign-development { inset:8px; padding:12px; }.campaign-dock button { min-width:0; flex:1; font-size:14px; }.campaign-battle-controls { gap:8px; }.campaign-battle-controls button { padding:6px; }.campaign-unit { padding:6px; }.campaign-unit p { font-size:10px; margin:3px 0; } }
+@media(max-width:500px) { .campaign-header { gap:4px; }.campaign-dock button { padding:8px; font-size:12px; }.campaign-dock button b { margin-left:5px; }.campaign-dock small { font-size:8px; }.reward-cards { gap:6px; }.reward-card { padding:8px!important; font-size:12px!important; }.campaign-formation form { flex-wrap:wrap; gap:6px; }.campaign-formation form b { flex-basis:100%; }.battle-score { font-size:10px; }.campaign-development h2 { font-size:20px; } }
+
+.talent-screen { position:fixed; inset:0; z-index:50; padding:16px; background:#101820; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; gap:10px; color:#e9e0cb; overflow:hidden; }
+.talent-screen > header { grid-area:1 / 1; display:flex; align-items:center; flex-wrap:wrap; gap:16px; min-height:0; border-radius:0; background:#18232b; padding:12px 16px; }
+.talent-screen > header h2,.talent-screen > header p { margin:0; }
+.talent-screen > header h2 { font-size:22px; }.talent-screen > header p { flex:1; }.talent-screen > header b { color:#f0d28c; }
+.talent-screen > svg { grid-area:2 / 1; width:100%; height:100%; min-height:0; border:1px solid #394c5e; touch-action:none; user-select:none; cursor:grab; }.talent-screen > svg:active { cursor:grabbing; }
+.talent-screen > [role="alertdialog"] { position:absolute; z-index:2; top:90px; left:50%; transform:translateX(-50%); max-width:calc(100% - 24px); background:#263949; padding:24px; border:1px solid #d1b570; box-shadow:0 8px 40px #0009; }
+.talent-screen > [role="alertdialog"] button { margin-right:8px; }
+.talent-hint { grid-area:3 / 1; min-height:38px; color:#bbc4bd; font:12px/1.5 system-ui; }
+@media(max-width:700px) { .talent-screen { padding:8px; gap:8px; }.talent-screen > header { padding:8px; gap:10px; }.talent-screen > header h2 { font-size:18px; }.talent-screen > header p { order:3; flex-basis:100%; }.talent-screen > header button { padding:7px; }.talent-hint { font-size:11px; min-height:50px; } }
+
+.campaign-game { position:fixed; inset:0; min-height:0; overflow:hidden; background:#142321; }
+.campaign-menu-button { position:absolute; z-index:5; top:16px; right:20px; width:140px; }
+.campaign-ready-controls { position:absolute; z-index:5; top:16px; right:170px; display:flex; gap:14px; }
+.campaign-game[hidden] { display:none; }
+
+.campaign-menu { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:6vw; flex:1; min-height:0; padding:4vh 6vw; background:radial-gradient(ellipse at 20% 70%,#42503a66,transparent 65%); }
+.campaign-menu-intro > small { color:#beaa76; font:10px system-ui; letter-spacing:.18em; }
+.campaign-menu-intro h2 { font-size:clamp(24px,3.4vw,54px); line-height:1.2; color:#f0dfb7; }
+.campaign-menu-actions { display:flex; flex-direction:column; gap:16px; }
+.campaign-menu-actions button { padding:24px; font-size:24px; text-align:left; }
+.campaign-menu-actions small { display:block; margin-top:10px; font:12px system-ui; color:#c4baa3; }
+.campaign-race-selection .faction-choices { gap:12px; }
+.campaign-race-selection .faction-choices button { padding:16px; }
+.campaign-race-selection .faction-choices b { font-size:20px; }
+@media(max-width:800px) { .campaign-menu { padding:16px; gap:24px; grid-template-columns:1fr; align-content:center; }.campaign-menu-intro h2 { margin:12px 0; }.campaign-menu-intro p { display:none; }.campaign-menu-actions button { padding:16px; font-size:20px; }.campaign-race-selection .faction-choices { margin:12px 0; }.campaign-race-selection h2 { margin:8px 0; } }
+
+@media(max-width:800px) { .campaign-dock { left:10px; right:10px; bottom:10px; max-width:none; gap:6px; }.campaign-battle-hud { inset:10px 160px auto auto; }.campaign-menu-button { top:10px; right:10px; }.campaign-ready-controls { top:10px; right:160px; gap:8px; }.campaign-field > small { bottom:86px; right:10px; font-size:8px; }.campaign-briefing { padding:90px 20px 180px; } }
+
+@media(max-width:800px) { .campaign-banner { top:10px; left:10px; }.campaign-banner b { font-size:16px; }.campaign-app .campaign-progress { top:72px; }.campaign-progress-dots > span { width:12px; height:12px; } }

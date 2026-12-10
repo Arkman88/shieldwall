@@ -297,3 +297,26 @@ console.log('PASS three real battles: seeded chests, recruitment, live kill rewa
 mkdirSync('diagnostics/progression', { recursive: true })
 writeFileSync('diagnostics/progression/core-report.json', JSON.stringify(report, null, 2) + '\n')
 console.log(JSON.stringify(report.campaign))
+
+const speedGame = createProgressionGame({ save: createPlayerSave() })
+speedGame.selectFaction('rus')
+strictEqual(speedGame.progress().hero.simulationSpeed, 1)
+speedGame.setSimulationSpeed(4)
+speedGame.selectFaction('mongol-horde')
+strictEqual(speedGame.progress().hero.simulationSpeed, 1)
+speedGame.setSimulationSpeed(2)
+speedGame.selectFaction('rus')
+strictEqual(speedGame.progress().hero.simulationSpeed, 4)
+const speedSave = parsePlayerSave(serializePlayerSave(speedGame.save))
+strictEqual(speedSave.factions.rus.hero.simulationSpeed, 4)
+strictEqual(speedSave.factions['mongol-horde'].hero.simulationSpeed, 2)
+const legacySpeedSave = plain(speedSave)
+delete legacySpeedSave.factions.rus.hero.simulationSpeed
+strictEqual(parsePlayerSave(JSON.stringify(legacySpeedSave)).factions.rus.hero.simulationSpeed, 1)
+for (const invalidSpeed of [0, 3, 8, '2', null]) {
+  const invalidSpeedSave = plain(speedSave)
+
+  invalidSpeedSave.factions.rus.hero.simulationSpeed = invalidSpeed
+  throws(() => parsePlayerSave(JSON.stringify(invalidSpeedSave)), /invalid-player-save/)
+}
+console.log('PASS hero speed: independent faction settings, save round-trip, legacy ×1 default and invalid values rejected')

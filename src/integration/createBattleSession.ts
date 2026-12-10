@@ -270,7 +270,7 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
     },
     reset,
     setSpeed: speed => {
-      if (disposed === false && config.armyBattle?.playtest === undefined) {
+      if (disposed === false) {
         runner.setSpeed(speed)
         log(`Скорость симуляции: ${speed}×`)
         publish()

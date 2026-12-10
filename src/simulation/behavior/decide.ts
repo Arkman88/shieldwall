@@ -17,7 +17,7 @@ export const decide = (context: SimulationContext, unit: UnitState, observer?: B
     const ownGroup = context.battleGroups.find(g => g.id === unit.groupId)
     const groupCombatActive = !!ownGroup && ownGroup.combatUntil > context.elapsed
 
-    for (const rule of context.config.behaviorDefinitions[unit.kind]!.rules) {
+    for (const rule of context.config.behaviorDefinitions[unit.behaviorId ?? unit.kind]!.rules) {
       switch (rule) {
         case 'support-wounded': {
           const wounded = allies.filter(a => a.hp < a.max - 1)

@@ -1,3 +1,5 @@
+import { resolveEvolutionModifiers } from '../evolutions/resolveEvolutionModifiers'
+import { unitStatKeys } from '../../simulation/definitions/unitStatKeys'
 import { resolveProgressionBase } from '../progression/resolveProgressionBase'
 import { applyStatModifiers } from './applyStatModifiers'
 import { factions } from '../../data/factions/factions'
@@ -13,9 +15,9 @@ export const parseArmyProfile = (json: string): ArmyProfile => {
   const revision = (value: unknown): boolean => finite(value) && Number.isSafeInteger(value) && value >= 0
   const fail = (detail: string): never => { throw new Error(`invalid-army-profile: ${detail}`) }
 
-  if (isRecord(input) && input.schemaVersion === 1 && input.gameDataVersion === 'army-v1' && (input.selectedFactionId === 'rus' || input.selectedFactionId === 'mongol-horde') && isRecord(input.armies) && Array.isArray(input.receipts)) {
+  if (isRecord(input) && input.schemaVersion === 1 && input.gameDataVersion === 'army-v1' && (typeof input.selectedFactionId === 'string' && Object.hasOwn(factions, input.selectedFactionId)) && isRecord(input.armies) && Array.isArray(input.receipts)) {
     for (const [armyId, roster] of Object.entries(input.armies)) {
-      if (isRecord(roster) && roster.id === armyId && (roster.factionId === 'rus' || roster.factionId === 'mongol-horde') && revision(roster.revision) && revision(roster.formationRevision) && isRecord(roster.units) && isRecord(roster.acquisitions) && Array.isArray(roster.groups) && strings(roster.appliedBattleIds) && strings(roster.unassignedUnitIds) && typeof roster.formationEditable === 'boolean' && roster.activeBattleId === null) {
+      if (isRecord(roster) && roster.id === armyId && (typeof roster.factionId === 'string' && Object.hasOwn(factions, roster.factionId)) && revision(roster.revision) && revision(roster.formationRevision) && isRecord(roster.units) && isRecord(roster.acquisitions) && Array.isArray(roster.groups) && strings(roster.appliedBattleIds) && strings(roster.unassignedUnitIds) && typeof roster.formationEditable === 'boolean' && roster.activeBattleId === null) {
         const faction = factions[roster.factionId as FactionId]
         const members = new Set<string>()
         const groups = new Set<string>()
@@ -26,7 +28,7 @@ export const parseArmyProfile = (json: string): ArmyProfile => {
             const definition = Object.values(faction.units).find(definition => definition.classId === unit.classId && definition.id === unit.factionUnitId)
             const { hp, maxHp } = unit.healthCheckpoint
             const modifierIds = new Set<string>()
-            const validStats = ['hp', 'dmg', 'speed', 'range', 'rate', 'radius', 'vision', 'heal', 'push', 'magicDmg', 'armor', 'magicResistance', 'critChance', 'critMultiplier', 'evasionChance', 'blockChance', 'armorPenetration', 'magicPenetration', 'healRange', 'healRate', 'blessingPower', 'abilityCooldownSeconds', 'pushResistance', 'strength', 'agility', 'luck', 'accuracyBonus', 'evasionBonus', 'hitChanceBonus', 'hitChancePenalty', 'blockReduction', 'reflectionChance', 'reflectionRatio']
+            const validStats: readonly string[] = unitStatKeys
 
             if (definition === undefined || finite(hp) === false || finite(maxHp) === false || maxHp <= 0 || hp < 0 || hp > maxHp || (unit.life === 'alive') !== (hp > 0)) {
               fail(`unit health/catalog ${unitId}`)
@@ -121,7 +123,7 @@ export const parseArmyProfile = (json: string): ArmyProfile => {
 
     for (const roster of Object.values(profile.armies)) {
       for (const unit of Object.values(roster.units)) {
-        applyStatModifiers({ baseStats: resolveProgressionBase(factions[roster.factionId].units[unit.classId]!), layers: [factions[roster.factionId].combatModifiers, unit.individualModifiers, roster.talentModifiers ?? []] })
+        applyStatModifiers({ baseStats: resolveProgressionBase(factions[roster.factionId].units[unit.classId]!), layers: [factions[roster.factionId].combatModifiers, unit.individualModifiers, roster.talentModifiers ?? [], resolveEvolutionModifiers(unit)] })
       }
     }
     return profile

@@ -1,3 +1,6 @@
+import { resolveEvolutionAbilities } from '../evolutions/resolveEvolutionAbilities'
+import { resolveEvolutionModifiers } from '../evolutions/resolveEvolutionModifiers'
+import { resolveTalentModifiers } from '../talents/resolveTalentModifiers'
 import { resolveProgressionBase } from '../progression/resolveProgressionBase'
 import { armyV1Rules } from '../../simulation/rules/armyV1Rules'
 import { defaultSimulationConfig } from '../balance/defaultSimulationConfig'
@@ -7,7 +10,7 @@ import { resolveEffectiveStats } from '../army/resolveEffectiveStats'
 import { type PrepareBattleInput, type PreparationResult, type PreparationIssue, type PreparedBattle } from './battleTypes'
 import { type UnitDefinition } from '../../simulation/definitions/unitDefinition'
 
-export const prepareBattle = ({ profile, battleId, blueArmyId, redArmyId, arena, technical, playtest }: PrepareBattleInput): PreparationResult => {
+export const prepareBattle = ({ profile, battleId, blueArmyId, redArmyId, arena, technical, playtest, learnedTalentsByArmy = {}, abilitiesByUnit = {} }: PrepareBattleInput): PreparationResult => {
   const issues: PreparationIssue[] = []
   const battle: PreparedBattle = { battleId, setup: { mode: 'prepared', ruleset: playtest === undefined ? 'legacy-prototype' : playtest.ruleset ?? 'army-v1', ...(playtest === undefined ? {} : { seed: playtest.seed }), sides: { blue: { groups: [] }, red: { groups: [] } } }, armyRevisions: [], participants: [], groups: [] }
   const positions: { armyId: string; unitInstanceId: string; x: number; z: number; radius: number }[] = []
@@ -78,7 +81,7 @@ export const prepareBattle = ({ profile, battleId, blueArmyId, redArmyId, arena,
                 }
               }
               try {
-                stats = resolveEffectiveStats({ baseStats: playtest?.ruleset === 'army-progression-v1' ? resolveProgressionBase(definition) : definition.baseStats, factionModifiers: faction.combatModifiers, individualModifiers: unit.individualModifiers, talentModifiers: roster.talentModifiers, technicalStats: technicalStats === undefined ? undefined : { radius: technicalStats.radius, vision: technicalStats.vision } })
+                stats = resolveEffectiveStats({ baseStats: playtest?.ruleset === 'army-progression-v1' ? resolveProgressionBase(definition) : definition.baseStats, factionModifiers: faction.combatModifiers, individualModifiers: unit.individualModifiers, evolutionModifiers: resolveEvolutionModifiers(unit), talentModifiers: [...(roster.talentModifiers ?? []), ...(playtest?.ruleset === 'army-progression-v1' ? resolveTalentModifiers({ learnedIds: learnedTalentsByArmy[armyId] ?? [], classId }) : [])], technicalStats: technicalStats === undefined ? undefined : { radius: technicalStats.radius, vision: technicalStats.vision } })
               } catch (error) {
                 issue('unresolved-stat', String(error))
               }
@@ -97,7 +100,7 @@ export const prepareBattle = ({ profile, battleId, blueArmyId, redArmyId, arena,
                 if (Math.abs(x) + stats.radius > arena.x || Math.abs(z) + stats.radius > arena.z) {
                   issue('placement-unresolved', JSON.stringify({ reason: 'outside-zone', placement, arena, radius: stats.radius, x, z }))
                 }
-                preparedUnits.push({ spawnKey: JSON.stringify([armyId, unitInstanceId]), kind: unitClass.technicalKind, definition: { ...stats }, hp, formationOffset, ...(playtest !== undefined && classId in armyV1Rules.contactPush ? { contactPush: armyV1Rules.contactPush[classId as keyof typeof armyV1Rules.contactPush] } : {}) })
+                preparedUnits.push({ spawnKey: JSON.stringify([armyId, unitInstanceId]), kind: unitClass.technicalKind, behaviorId: unitClass.behaviorId, abilities: [...(unitClass.abilities ?? []), ...(definition.abilities ?? []), ...resolveEvolutionAbilities(unit.evolutionIds), ...(abilitiesByUnit[unitInstanceId] ?? [])], definition: { ...stats, ...(playtest?.ruleset === 'army-progression-v1' ? { mountedClass: unitClass.role.startsWith('mounted') ? 1 : 0 } : {}) }, hp, formationOffset, ...(playtest !== undefined && unitClass.contactPush !== undefined ? { contactPush: unitClass.contactPush } : {}) })
                 battle.participants.push({ armyId, unitInstanceId, factionId: unit.factionId, classId, side })
                 participantCount++
                 slot++

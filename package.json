@@ -18,7 +18,9 @@
     "test:integration:browser": "node scripts/integration/checkBrowser.mjs",
     "test:architecture": "node scripts/simulation/checkArchitecture.mjs",
     "test:progression": "node scripts/progression/checkProgression.mjs",
-    "test:progression:browser": "node scripts/progression/checkBrowser.mjs"
+    "test:progression:browser": "node scripts/progression/checkBrowser.mjs",
+    "test:talents": "node scripts/talents/checkTalents.mjs",
+    "test:talents:browser": "node scripts/talents/checkBrowser.mjs"
   },
   "dependencies": {
     "react": "^19.2.1",

@@ -1,3 +1,4 @@
+import { type AbilityDefinition } from '../abilities/abilityTypes'
 import { type UnitDefinition } from '../definitions/unitDefinition'
 import { type Side } from '../entities/units/unitTypes'
 import { type Kind } from '../entities/units/unitTypes'
@@ -13,6 +14,8 @@ export type LegacyArmySetup = {
 }
 
 export type PreparedUnitSetup = {
+  behaviorId?: string
+  abilities?: readonly AbilityDefinition[]
   spawnKey: string
   kind: Kind
   definition: UnitDefinition

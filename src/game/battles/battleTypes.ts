@@ -1,3 +1,4 @@
+import { type AbilityDefinition } from '../../simulation/abilities/abilityTypes'
 import { type ArmyProfile, type FactionId, type ClassId } from '../army/armyTypes'
 import { type Side } from '../../simulation/entities/units/unitTypes'
 import { type PreparedArmySetup } from '../../simulation/setup/armySetup'
@@ -22,6 +23,8 @@ export type TechnicalBattleOptions = {
 }
 export type PrepareBattleInput = {
   profile: ArmyProfile; battleId: string; blueArmyId: string; redArmyId: string
+  abilitiesByUnit?: Readonly<Record<string, readonly AbilityDefinition[]>>
+  learnedTalentsByArmy?: Readonly<Record<string, readonly string[]>>
   arena: { x: number; z: number }; playtest?: { seed: number; factionModifiers: 'neutral-baseline'; ruleset?: 'army-v1' | 'army-progression-v1' }; technical?: TechnicalBattleOptions
 }
 export type PreparedBattle = {

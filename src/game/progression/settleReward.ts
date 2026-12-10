@@ -18,8 +18,8 @@ export const settleReward = ({ progress, transaction }: RewardInput): boolean =>
   if (Number.isSafeInteger(gold) && Number.isSafeInteger(xp) && xp >= 0 && Number.isSafeInteger(hero.xp + xp) && Number.isSafeInteger(wallet.gold + gold) && wallet.gold + gold >= 0) {
     wallet.gold += gold
     hero.xp += xp
-    while (hero.xp >= xpForLevel(hero.level)) {
-      hero.xp -= xpForLevel(hero.level)
+    while (hero.xp >= xpForLevel(hero.level, progress.xpCurve)) {
+      hero.xp -= xpForLevel(hero.level, progress.xpCurve)
       hero.level++
       hero.talentPoints++
       hero.levelHistory.push({ level: hero.level, rewardId: id })

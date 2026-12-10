@@ -1,3 +1,4 @@
+import { markDead } from './markDead'
 import { armyV1Rules } from '../rules/armyV1Rules'
 import { resolveUnitDefinition } from '../definitions/resolveUnitDefinition'
 import { querySpatial } from '../world/spatial/querySpatial'
@@ -16,11 +17,24 @@ export const updateContactKnockback = (context: SimulationContext, observer?: Si
         const distance = Math.hypot(target.x - unit.x, target.z - unit.z)
 
         if (target.alive && target.side !== unit.side && unit.knocked.has(target.id) === false && distance <= definition.radius + targetDefinition.radius + armyV1Rules.contactToleranceMeters) {
-          const impulse = Math.min(armyV1Rules.maximumImpulse, Math.max(0, unit.contactPush - (targetDefinition.pushResistance ?? armyV1Rules.defaultPushResistance)) * armyV1Rules.impulseMultiplier)
+          const impulse = Math.min(armyV1Rules.maximumImpulse, Math.max(0, unit.contactPush * (1 + (definition.firstPushBonus ?? 0)) - (targetDefinition.pushResistance ?? armyV1Rules.defaultPushResistance)) * armyV1Rules.impulseMultiplier)
           const dx = distance > 0 ? (target.x - unit.x) / distance : unit.side === 'blue' ? 1 : -1
           const dz = distance > 0 ? (target.z - unit.z) / distance : 0
 
           unit.knocked.add(target.id)
+          if (impulse > 0 && ((definition.pushHasteBonus ?? 0) > 0 || (definition.pushArmorBonus ?? 0) > 0 || (definition.pushStrengthDamage ?? 0) > 0)) {
+            const contactDamage = (definition.strength ?? 0) * (definition.pushStrengthDamage ?? 0)
+            const actual = Math.min(target.hp, contactDamage)
+
+            unit.talentHasteSeconds = 3
+            unit.talentHasteRatio = definition.pushHasteBonus ?? 0
+            unit.talentArmorSeconds = (definition.pushArmorBonus ?? 0) > 0 ? 3 : 0
+            target.hp -= actual
+            if (target.hp <= 0) {
+              observer?.onKill?.(unit, target)
+              markDead(target)
+            }
+          }
           target.knockVx += dx * impulse
           target.knockVz += dz * impulse
           target.targetId = null
