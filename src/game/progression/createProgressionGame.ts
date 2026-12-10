@@ -1,5 +1,10 @@
+import { advanceCampaignMission } from '../campaigns/advanceCampaignMission'
+import { createCampaignRun } from '../campaigns/createCampaignRun'
+import { grantProgressionChest } from './grantProgressionChest'
+import { settleGoldChests } from './settleGoldChests'
+import { getGoldChestThreshold } from './getGoldChestThreshold'
+import { getEncounterUnitCount } from '../campaigns/getEncounterUnitCount'
 import { validateGameCatalogs } from '../catalog/validateGameCatalogs'
-import { createChestOffer } from './createChestOffer'
 import { campaigns, defaultCampaignId } from '../../data/campaigns/campaigns'
 import { validateCampaign } from '../campaigns/validateCampaign'
 import { resolveEnemyFaction } from '../campaigns/resolveEnemyFaction'
@@ -11,7 +16,6 @@ import { layoutTalentTree } from '../talents/layoutTalentTree'
 import { talentStatEffects } from '../talents/talentStatEffects'
 import { talentEconomyEffects } from '../talents/talentEconomyEffects'
 import { talentRewardRoll } from '../talents/talentRewardRoll'
-import { resolveTalentChestPrice } from '../talents/resolveTalentChestPrice'
 import { resolveTalentGold } from '../talents/resolveTalentGold'
 import { talentCatalog } from '../talents/talentCatalog'
 import { parseTalentCatalog } from '../talents/parseTalentCatalog'
@@ -24,7 +28,6 @@ import { type FactionId } from '../army/armyTypes'
 import { type PrepareBattleInput, type BattleResult } from '../battles/battleTypes'
 import { type PlayerSave, type FactionProgress, type Hero } from './progressionTypes'
 import { progressionConfig } from './progressionConfig'
-import { generateChestCards } from './generateChestCards'
 import { settleReward } from './settleReward'
 import { assignPendingRecruits } from './assignPendingRecruits'
 
@@ -50,22 +53,13 @@ export const createProgressionGame = ({ save }: ProgressionGameInput) => {
     throw new Error('select-faction-first')
   }
   const roster = () => save.profile.armies[`player:${save.selectedFactionId}`]!
-  const addChest = (price: number, extraChoices = 0): void => {
-    const id = createId()
-    const seed = Math.imul(save.nextId, 2654435761) >>> 0
-    const current = progress()
-    const recruitBonusPercent = resolveTalentEconomy(current.talents, factions[save.selectedFactionId].economyEffects)['chest-value']
-
-    const offer = createChestOffer({ factionId: save.selectedFactionId, level: current.hero.level, extraChoices, recruitBonusPercent })
-
-    current.chests.push({ offer, id, seed, price, extraChoices, recruitBonusPercent, offeredAtLevel: current.hero.level, chosen: null, cards: generateChestCards({ factionId: save.selectedFactionId, seed, level: current.hero.level, chestId: id, extraChoices, recruitBonusPercent, offer }) })
-  }
   const reward = (id: string, gold: number, xp: number, reason: string): void => {
     const current = progress()
     const previous = current.wallet.transactions.find(transaction => transaction.id === id)
 
     if (previous === undefined) {
       settleReward({ progress: current, transaction: { id, gold: resolveTalentGold({ learnedIds: current.talents, factionEffects: factions[save.selectedFactionId].economyEffects, gold, reason, rewardId: id }), xp, reason } })
+      settleGoldChests({ save, factionId: save.selectedFactionId })
       if (save.activeAttempt !== null) {
         save.activeAttempt.rewardIds.push(id)
       }
@@ -76,37 +70,40 @@ export const createProgressionGame = ({ save }: ProgressionGameInput) => {
       save.selectedFactionId = factionId
       save.profile.selectedFactionId = factionId
       if (save.factions[factionId] === null) {
-        save.factions[factionId] = { xpCurve: { base: progressionConfig.xpBase, perLevel: progressionConfig.xpPerLevel }, hero: { simulationSpeed: 1, level: 1, xp: 0, talentPoints: 0, levelHistory: [] }, wallet: { gold: 0, transactions: [] }, purchasedChests: 0, chests: [], talents: [], evolutions: [], campaignDefinition: structuredClone(campaigns[defaultCampaignId]!), campaign: 0, encounter: 0, attempts: 0, firstVictories: [], battles: [] }
+        save.factions[factionId] = { xpCurve: { base: progressionConfig.xpBase, perLevel: progressionConfig.xpPerLevel }, hero: { simulationSpeed: 1, level: 1, xp: 0, talentPoints: 0, levelHistory: [] }, wallet: { gold: 0, transactions: [] }, purchasedChests: 0, chests: [], talents: [], evolutions: [], campaignDefinition: createCampaignRun({ definition: campaigns[defaultCampaignId]!, completedCampaigns: 0 }), campaignStatus: 'active', chapterIndex: 0, missionIndex: 0, completedMissionIds: [], campaign: 0, encounter: 0, attempts: 0, firstVictories: [], battles: [] }
         save.profile.armies[`player:${factionId}`] = createArmyRoster(`player:${factionId}`, factionId)
         for (let index = 0; index < progressionConfig.startingChests; index++) {
-          addChest(0)
+          grantProgressionChest({ save, factionId: save.selectedFactionId })
         }
       }
+      settleGoldChests({ save, factionId })
     } else {
       throw new Error('faction-locked-during-battle')
     }
   }
   const prepare = (): PrepareBattleInput => {
-    if (save.activeAttempt === null) {
-      const current = progress()
+    const current = progress()
+
+    if ((current.campaignStatus === 'active' || current.campaignStatus === undefined) && save.activeAttempt === null && (current.pendingEncounterIds?.length ?? 0) === 0) {
       const army = roster()
       const { campaignDefinition } = current
       const encounter = campaignDefinition.encounters[current.encounter]!
       const factionId = resolveEnemyFaction({ playerFactionId: save.selectedFactionId, encounter })
       const abilitiesByUnit: Record<string, readonly AbilityDefinition[]> = {}
       const enemyId = `enemy:${save.nextId++}`
+      const fixedGroupIds = new Set<string>()
       const enemy = createArmyRoster(enemyId, factionId)
-      const commander = createArmyCommander({ roster: enemy, createId })
+      const commander = createArmyCommander({ roster: enemy, createId, ruleset: 'army-progression-v1' })
       const battleId = `encounter:${save.selectedFactionId}:${current.attempts++}:${createId()}`
       validateCampaign(campaignDefinition)
 
       if (current.encounter > 0 && resolveTalentEconomy(current.talents, factions[save.selectedFactionId].economyEffects)['between-battle-gold'] > 0) {
-        reward(`talent-supply:${current.campaign}:${current.encounter}`, resolveTalentEconomy(current.talents, factions[save.selectedFactionId].economyEffects)['between-battle-gold'], 0, 'Прибавка обоза')
+        reward(`talent-supply:${campaignDefinition.id}:${current.campaign}:${encounter.id}`, resolveTalentEconomy(current.talents, factions[save.selectedFactionId].economyEffects)['between-battle-gold'], 0, 'Прибавка обоза')
       }
       assignPendingRecruits({ roster: army, createId })
       for (const [index, group] of encounter.groups.entries()) {
-        const { classId, count, growthPerCampaign, modifiers = [], leaderAbilities = [], placement } = group
-        const ids = commander.recruit(classId, count + current.campaign * growthPerCampaign, `${battleId}:group:${index}`)
+        const { classId, modifiers = [], leaderAbilities = [], placement } = group
+        const ids = commander.recruit(classId, getEncounterUnitCount(group, current.campaign), `${battleId}:group:${index}`)
 
         for (const id of ids) {
           if (modifiers.length > 0) {
@@ -117,10 +114,10 @@ export const createProgressionGame = ({ save }: ProgressionGameInput) => {
           abilitiesByUnit[ids[0]] = leaderAbilities
         }
         if (placement !== undefined) {
-          commander.createGroup(classId, ids, placement)
+          fixedGroupIds.add(commander.createGroup(classId, ids, placement))
         }
       }
-      assignPendingRecruits({ roster: enemy, createId })
+      assignPendingRecruits({ roster: enemy, createId, fixedGroupIds })
       save.profile.armies[enemyId] = enemy
       const input: PrepareBattleInput = { profile: save.profile, learnedTalentsByArmy: { [army.id]: [...current.talents] }, battleId, blueArmyId: army.id, redArmyId: enemyId, abilitiesByUnit, arena: { ...encounter.arena }, playtest: { seed: Math.imul(save.nextId, 1664525) >>> 0, factionModifiers: 'neutral-baseline', ruleset: 'army-progression-v1' } }
       const prepared = prepareBattle(input)
@@ -132,13 +129,19 @@ export const createProgressionGame = ({ save }: ProgressionGameInput) => {
       }
       throw new Error('Не удалось разместить всю армию. На вкладке «Армия» разместите группы в своей зоне без пересечений. Для изменения построения между победами сначала завершите попытку похода.')
     }
-    throw new Error('attempt-active')
+    throw new Error(current.campaignStatus === 'completed' ? 'campaign-completed' : 'attempt-active')
   }
-  const finish = ({ battleId, winner, reason, armyRevisions }: BattleResult): void => {
+  const finish = ({ battleId, winner, reason, armyRevisions, report }: BattleResult): void => {
     const current = progress()
     const { campaignDefinition } = current
     const encounter = campaignDefinition.encounters[current.encounter]!
-    const key = `campaign:${current.campaign}:encounter:${current.encounter}`
+    const key = `campaign:${campaignDefinition.id}:${current.campaign}:encounter:${encounter.id}`
+    const nextIds = encounter.nextEncounterIds ?? (campaignDefinition.encounters[current.encounter + 1] === undefined ? [] : [campaignDefinition.encounters[current.encounter + 1]!.id])
+    const chapter = campaignDefinition.chapters?.[current.chapterIndex ?? 0]
+    const mission = chapter?.missions[current.missionIndex ?? 0]
+    let missionCompleted = false
+    let milestone: string | undefined
+    const legacyKey = `campaign:${current.campaign}:encounter:${current.encounter}`
 
     if (current.battles.some(({ id }) => id === battleId)) {
       return
@@ -150,39 +153,74 @@ export const createProgressionGame = ({ save }: ProgressionGameInput) => {
           reward(`${battleId}:small`, Math.floor(10 * (100 + resolveTalentEconomy(current.talents, factions[save.selectedFactionId].economyEffects)['small-reward-value']) / 100), 0, 'Малая награда')
         }
         if (talentRewardRoll(`${battleId}:choice`) < resolveTalentEconomy(current.talents, factions[save.selectedFactionId].economyEffects)['extra-choice-chance'] / 100) {
-          addChest(0, 1)
+          grantProgressionChest({ save, factionId: save.selectedFactionId, extraChoices: 1 })
         }
         if (resolveTalentEconomy(current.talents, factions[save.selectedFactionId].economyEffects)['boss-gold'] > 0 && encounter.kind === 'boss') {
           reward(`${battleId}:boss`, resolveTalentEconomy(current.talents, factions[save.selectedFactionId].economyEffects)['boss-gold'], 0, 'Награда за предводителя')
         }
-        if (resolveTalentEconomy(current.talents, factions[save.selectedFactionId].economyEffects)['campaign-choice'] > 0 && current.wallet.transactions.every(({ id }) => id !== `talent-choice:${current.campaign}`)) {
-          reward(`talent-choice:${current.campaign}`, 0, 0, 'Дополнительный выбор')
-          addChest(0, 1)
+        if (resolveTalentEconomy(current.talents, factions[save.selectedFactionId].economyEffects)['campaign-choice'] > 0 && current.wallet.transactions.every(({ id }) => id !== `talent-choice:${campaignDefinition.id}:${current.campaign}`)) {
+          reward(`talent-choice:${campaignDefinition.id}:${current.campaign}`, 0, 0, 'Дополнительный выбор')
+          grantProgressionChest({ save, factionId: save.selectedFactionId, extraChoices: 1 })
         }
-        if (current.firstVictories.includes(key) === false) {
+        if (current.firstVictories.includes(key) === false && (campaignDefinition.id !== defaultCampaignId || current.firstVictories.includes(legacyKey) === false)) {
           reward(`first:${save.selectedFactionId}:${key}`, encounter.reward.firstVictoryGold, 0, 'Первая победа')
           current.firstVictories.push(key)
         }
-        current.encounter++
-        if (current.encounter === campaignDefinition.encounters.length) {
-          reward(`campaign:${save.selectedFactionId}:${current.campaign}`, campaignDefinition.reward.gold, campaignDefinition.reward.xp, 'Кампания завершена')
+        if (nextIds.length === 0) {
+          const nextDefinition = campaigns[campaignDefinition.nextCampaignId ?? campaignDefinition.id]
+
+          reward(`campaign:${campaignDefinition.id}:${save.selectedFactionId}:${current.campaign}`, campaignDefinition.reward.gold, campaignDefinition.reward.xp, mission === undefined ? 'Поход завершён' : 'Миссия завершена')
           for (let index = 0; index < campaignDefinition.reward.chests; index++) {
-            addChest(0)
+            grantProgressionChest({ save, factionId: save.selectedFactionId })
           }
           createArmyCommander({ roster: roster(), createId }).recover()
           current.encounter = 0
+          delete current.pendingEncounterIds
           current.campaign++
-          const nextDefinition = campaigns[campaignDefinition.nextCampaignId ?? campaignDefinition.id]
+          missionCompleted = true
+          if (chapter !== undefined && mission !== undefined) {
+            const advancement = advanceCampaignMission(current)
 
-          if (nextDefinition !== undefined) {
+            milestone = advancement.campaignCompleted ? `Кампания завершена. ${chapter.objective}`
+              : advancement.chapterCompleted ? `Глава завершена. ${chapter.objective}` : `Миссия завершена. ${mission.objective}`
+            if (advancement.campaignCompleted) {
+              const completionReward = campaignDefinition.completionReward
+              const completionRewardId = `campaign-complete:${save.selectedFactionId}:${campaignDefinition.id}`
+
+              if (completionReward !== undefined && current.wallet.transactions.every(({ id }) => id !== completionRewardId)) {
+                reward(completionRewardId, completionReward.gold, completionReward.xp, 'Кампания завершена')
+                for (let index = 0; index < completionReward.chests; index++) {
+                  grantProgressionChest({ save, factionId: save.selectedFactionId })
+                }
+              }
+            } else {
+              current.campaignDefinition = createCampaignRun({ definition: campaignDefinition, completedCampaigns: current.campaign, chapterIndex: current.chapterIndex, missionIndex: current.missionIndex })
+            }
+          } else if (nextDefinition !== undefined && (campaignDefinition.nextCampaignId !== undefined || nextDefinition.chapters !== undefined)) {
             validateCampaign(nextDefinition)
-            current.campaignDefinition = structuredClone(nextDefinition)
+            current.chapterIndex = 0
+            current.missionIndex = 0
+            current.completedMissionIds = []
+            current.campaignStatus = 'active'
+            current.campaignDefinition = createCampaignRun({ definition: nextDefinition, completedCampaigns: current.campaign })
+            milestone = 'Поход завершён. Открыта следующая миссия.'
+          } else {
+            current.campaignStatus = 'completed'
+            milestone = 'Кампания завершена.'
           }
+        } else if (nextIds.length === 1) {
+          current.encounter = campaignDefinition.encounters.findIndex(({ id }) => id === nextIds[0])
+        } else {
+          current.pendingEncounterIds = [...nextIds]
         }
       } else {
+        delete current.pendingEncounterIds
         current.encounter = 0
       }
-      current.battles.push({ id: battleId, winner, reason })
+      if (campaignDefinition.allowReformation === true) {
+        roster().formationEditable = true
+      }
+      current.battles.push({ id: battleId, winner, reason, encounterName: encounter.name, ...(missionCompleted ? { missionCompleted: true, milestone } : {}), ...(report === undefined ? {} : { report: structuredClone(report) }) })
       save.activeAttempt = null
       for (const { armyId } of armyRevisions) {
         if (armyId.startsWith('enemy:')) {
@@ -196,6 +234,9 @@ export const createProgressionGame = ({ save }: ProgressionGameInput) => {
   }
 
   validateGameCatalogs()
+  for (const factionId of Object.keys(factions) as FactionId[]) {
+    settleGoldChests({ save, factionId })
+  }
 
   return {
     save, progress, roster, selectFaction, prepare, finish,
@@ -203,23 +244,40 @@ export const createProgressionGame = ({ save }: ProgressionGameInput) => {
       progress().hero.simulationSpeed = speed
     },
     campaigns,
+    chooseEncounter: (encounterId: string): void => {
+      const current = progress()
+      const index = current.campaignDefinition.encounters.findIndex(({ id }) => id === encounterId)
+
+      if (save.activeAttempt === null && current.pendingEncounterIds?.includes(encounterId) === true && index >= 0) {
+        current.encounter = index
+        delete current.pendingEncounterIds
+      } else {
+        throw new Error('invalid-encounter-choice')
+      }
+    },
     selectCampaign: (campaignId: string): void => {
       const definition = campaigns[campaignId]
       const current = progress()
 
       if (save.activeAttempt === null && roster().formationEditable && definition !== undefined) {
         validateCampaign(definition)
-        current.campaignDefinition = structuredClone(definition)
+        current.campaignStatus = 'active'
+        current.chapterIndex = 0
+        current.missionIndex = 0
+        current.completedMissionIds = []
+        current.campaignDefinition = createCampaignRun({ definition, completedCampaigns: current.campaign })
+        delete current.pendingEncounterIds
         current.encounter = 0
       } else {
         throw new Error('campaign-unavailable-or-locked')
       }
     },
     talentCatalog: catalog,
-    talents: () => createTalentProgression({ progress: progress(), nodes: catalog }),
+    talents: () => createTalentProgression({ progress: progress(), nodes: catalog, onChange: () => settleGoldChests({ save, factionId: save.selectedFactionId }) }),
     endCampaignAttempt: (): void => {
       if (save.activeAttempt === null) {
         createArmyCommander({ roster: roster(), createId }).recover()
+        delete progress().pendingEncounterIds
         progress().encounter = 0
       } else {
         throw new Error('finish-battle-first')
@@ -233,16 +291,7 @@ export const createProgressionGame = ({ save }: ProgressionGameInput) => {
     moveGroup: (groupId: string, x: number, z: number): void => {
       createArmyCommander({ roster: roster(), createId }).moveGroup(groupId, { x, z })
     },
-    get chestPrice() { return resolveTalentChestPrice({ learnedIds: progress().talents, factionEffects: factions[save.selectedFactionId].economyEffects, basePrice: progressionConfig.chestBasePrice + progress().purchasedChests * progressionConfig.chestPriceIncrease }) },
-    buyChest: (): void => {
-      const current = progress()
-      const price = resolveTalentChestPrice({ learnedIds: current.talents, factionEffects: factions[save.selectedFactionId].economyEffects, basePrice: progressionConfig.chestBasePrice + current.purchasedChests * progressionConfig.chestPriceIncrease })
-      const id = `purchase:${save.selectedFactionId}:${current.purchasedChests}`
-
-      settleReward({ progress: current, transaction: { id, gold: -price, xp: 0, reason: 'Покупка сундука' } })
-      current.purchasedChests++
-      addChest(price)
-    },
+    get chestThreshold() { return getGoldChestThreshold({ factionId: save.selectedFactionId, progress: progress() }) },
     chooseCard: (chestId: string, cardId: string): void => {
       const current = progress()
       const chest = current.chests.find(({ id }) => id === chestId)

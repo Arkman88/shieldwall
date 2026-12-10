@@ -16,8 +16,9 @@ export const migratePlayerSave = (input: unknown): unknown => {
           progress.campaignDefinition = structuredClone(legacyCampaign)
           for (const chest of progress.chests) {
             if (isRecord(chest) && typeof chest.offeredAtLevel === 'number') {
+              const { offeredAtLevel } = chest
               const entries = pool.map(({ classId, rarity }) => ({ classId, rarity,
-                weight: config.rarityWeights[rarity] * (1 + (chest.offeredAtLevel as number - 1) * config.levelRarityBonus * ['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(rarity))
+                weight: config.rarityWeights[rarity] * (1 + (offeredAtLevel - 1) * config.levelRarityBonus * ['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(rarity))
               }))
               const total = entries.reduce((sum, { weight }) => sum + weight, 0)
               const extraChoices = Number(chest.extraChoices ?? 0)

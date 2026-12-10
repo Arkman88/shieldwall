@@ -315,3 +315,10 @@ Live-изменение radius/vision и постоянное хранилище
 - `vite.config.ts`
 
 </details>
+
+
+Расширение классов, фракций, кампаний, способностей и совместимость сохранений: [руководство по каталогам](docs/game-design/EXTENSIBILITY.md). Проверка: `npm run test:extensibility`.
+
+Первый тактический поход: [маршруты, разведка и результаты боёв](docs/game-design/TACTICAL_CAMPAIGN.md). Проверки: `npm run test:tactical`, `npm run playtest:tactical`.
+
+Актуальная структура: [главы и миссии по 20 волн, боссы и конечная победа](docs/game-design/CAMPAIGN_MISSIONS.md). Проверка: `npm run test:missions`.

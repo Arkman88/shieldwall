@@ -1,3 +1,4 @@
+import { type BattleReport } from '../battles/reports/battleReportTypes'
 import { type CampaignDefinition } from '../campaigns/campaignTypes'
 import { type ArmyProfile, type ClassId, type FactionId } from '../army/armyTypes'
 
@@ -9,11 +10,17 @@ export type XpCurve = { base: number; perLevel: number }
 export type Chest = { offer: ChestOffer; extraChoices?: number; recruitBonusPercent?: number; id: string; seed: number; offeredAtLevel: number; cards: RewardCard[]; chosen: string | null; price: number }
 export type FactionProgress = {
   xpCurve: XpCurve
+  // Historical name retained for save compatibility: number of gold thresholds already converted.
   hero: Hero; wallet: { gold: number; transactions: Transaction[] }; purchasedChests: number
   chests: Chest[]; talents: string[]; evolutions: string[]
+  pendingEncounterIds?: string[]
+  campaignStatus?: 'active' | 'completed'
+  chapterIndex?: number
+  missionIndex?: number
+  completedMissionIds?: string[]
   campaignDefinition: CampaignDefinition
   campaign: number; encounter: number; attempts: number; firstVictories: string[]
-  battles: { id: string; winner: string; reason: string }[]
+  battles: { id: string; winner: string; reason: string; encounterName?: string; missionCompleted?: boolean; milestone?: string; report?: BattleReport }[]
 }
 export type PlayerSave = {
   schemaVersion: 2; contentVersion: 'catalogs-v1'; ruleset: 'army-progression-v1'; selectedFactionId: FactionId

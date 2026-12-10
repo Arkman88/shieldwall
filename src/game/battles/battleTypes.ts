@@ -1,3 +1,4 @@
+import { type BattleReport } from './reports/battleReportTypes'
 import { type AbilityDefinition } from '../../simulation/abilities/abilityTypes'
 import { type ArmyProfile, type FactionId, type ClassId } from '../army/armyTypes'
 import { type Side } from '../../simulation/entities/units/unitTypes'
@@ -12,6 +13,7 @@ export type BattleBinding = {
   groups: { armyId: string; groupId: string; side: Side; runtimeGroupId: number }[]
 }
 export type BattleResult = {
+  report?: BattleReport
   battleId: string; gameDataVersion: 'army-v1'; armyRevisions: BattleArmyRevision[]
   winner: Side; reason: 'elimination' | 'abandoned'
   participants: { armyId: string; unitInstanceId: string; side: Side; runtimeId: number; alive: boolean; hp: number; maxHp: number }[]

@@ -219,7 +219,7 @@ console.log('PASS on-hit armor debuff, slow, one-use lethal save and bounded cou
 
 const economyGame = createProgressionGame({ save: createPlayerSave() })
 economyGame.selectFaction('rus')
-settleReward({ progress: economyGame.progress(), transaction: { id: 'economy-qa', gold: 5000, xp: 250000, reason: 'QA' } })
+settleReward({ progress: economyGame.progress(), transaction: { id: 'economy-qa', gold: 0, xp: 250000, reason: 'QA' } })
 for (let round = 0; round < 15; round++) {
   for (const node of economyGame.talentCatalog) {
     if (economyGame.talents().available(node.id)) {
@@ -228,10 +228,11 @@ for (let round = 0; round < 15; round++) {
   }
 }
 strictEqual(economyGame.progress().talents.length, 140)
-const discountedPrice = economyGame.chestPrice
-const oldGold = economyGame.progress().wallet.gold
-economyGame.buyChest()
-strictEqual(economyGame.progress().wallet.gold, oldGold - discountedPrice)
+const discountedPrice = economyGame.chestThreshold
+
+settleReward({ progress: economyGame.progress(), transaction: { id: 'economy-gold', gold: discountedPrice, xp: 0, reason: 'QA' } })
+createProgressionGame({ save: economyGame.save })
+strictEqual(economyGame.progress().wallet.gold, 0)
 const valueChest = economyGame.progress().chests.at(-1)
 strictEqual(valueChest.recruitBonusPercent, 5)
 const chestGold = economyGame.progress().wallet.gold
@@ -246,8 +247,8 @@ strictEqual(economySave.factions.rus.talents.length, 140)
 const resetGame = createProgressionGame({ save: economySave })
 resetGame.talents().reset()
 parsePlayerSave(serializePlayerSave(resetGame.save))
-ok(resetGame.chestPrice > discountedPrice)
-console.log('PASS all 140 purchased, actual discounted chest purchase and chest-only recruitment, boosted chest, save after reset')
+ok(resetGame.chestThreshold > discountedPrice)
+console.log('PASS all 140 purchased, automatic discounted gold chest and chest-only recruitment, boosted chest, save after reset')
 
 for (const [a, b] of edges) {
   const pa = positions.get(a), pb = positions.get(b)

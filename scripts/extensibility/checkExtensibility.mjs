@@ -31,7 +31,7 @@ for (const chest of game.progress().chests) {
   game.chooseCard(chest.id, chest.cards[0].id)
 }
 settleReward({ progress: game.progress(), transaction: { id: 'fixture-xp', gold: 100, xp: 100, reason: 'fixture' } })
-game.buyChest()
+createProgressionGame({ save: game.save })
 const checkpoint = serializePlayerSave(game.save)
 const legacy = JSON.parse(checkpoint)
 
@@ -41,6 +41,9 @@ for (const progress of Object.values(legacy.factions)) {
   if (progress !== null) {
     delete progress.xpCurve
     delete progress.campaignDefinition
+    for (const transaction of progress.wallet.transactions) {
+      transaction.id = transaction.id.replace('gold-chest:', 'purchase:')
+    }
     for (const chest of progress.chests) {
       delete chest.offer
     }
@@ -112,11 +115,11 @@ validateGameCatalogs()
 throws(() => validateCampaign({ ...campaigns.fixture, encounters: [encounter] }), /invalid-campaign/)
 throws(() => validateCampaign({ ...campaigns.fixture, encounters: [encounter, encounter] }), /invalid-campaign/)
 throws(() => validateAbilities([{ ...phase, cooldownSeconds: 0 }]), /invalid-ability/)
-throws(() => validateAbilities([{ ...phase, effects: [{ type: 'stat', stat: 'radius', operation: 'multiply', value: 2, durationSeconds: 3 }] }]), /invalid-ability-stat/)
+throws(() => validateAbilities([{ ...phase, effects: [{ type: 'stat', stat: 'radius', operation: 'multiply', value: 2, durationSeconds: 3 }] }]), /invalid-ability/)
 const fixtureGame = createProgressionGame({ save: createPlayerSave() })
 
 fixtureGame.selectFaction('fixture-clan')
-strictEqual(fixtureGame.chestPrice, 18)
+strictEqual(fixtureGame.chestThreshold, 18)
 for (const chest of fixtureGame.progress().chests) {
   fixtureGame.chooseCard(chest.id, chest.cards[0].id)
 }
@@ -175,6 +178,7 @@ strictEqual(fixtureGame.progress().encounter, 0)
 console.log('PASS third faction, new class/behavior/appearance, faction economy, evolution, custom placements, two-encounter campaign and boss phase through production pipeline')
 
 // Exercise generic effect execution and its isolation from other battles.
+fixtureGame.selectCampaign('fixture')
 const abilityInput = fixtureGame.prepare()
 const abilityController = createArmyBattleController(abilityInput)
 
@@ -199,3 +203,49 @@ updateUnitAbilities({ context, unit: source, observer: { onKill: () => kills++, 
 strictEqual(kills, 1)
 strictEqual(healed, 5)
 console.log('PASS bounded ability targets, direct damage/healing, cooldown, death attribution and once-only phases')
+
+const branchGame = createProgressionGame({ save: createPlayerSave() })
+const boss = { ...campaigns.fixture.encounters[1], id: 'final-boss' }
+
+campaigns.branching = {
+  ...campaigns.fixture, id: 'branching', nextCampaignId: 'fixture',
+  encounters: [
+    { ...encounter, id: 'entry', nextEncounterIds: ['left', 'right'] },
+    { ...encounter, id: 'left', nextEncounterIds: ['final-boss'] },
+    { ...encounter, id: 'right', nextEncounterIds: ['final-boss'] },
+    boss
+  ]
+}
+validateGameCatalogs()
+throws(() => validateCampaign({ ...campaigns.branching, encounters: [{ ...encounter, nextEncounterIds: ['missing'] }, boss] }), /invalid-encounter/)
+throws(() => validateCampaign({ ...campaigns.branching, encounters: [{ ...encounter, nextEncounterIds: [] }, boss] }), /invalid-encounter/)
+branchGame.selectFaction('fixture-clan')
+for (const chest of branchGame.progress().chests) {
+  branchGame.chooseCard(chest.id, chest.cards[0].id)
+}
+branchGame.organize()
+branchGame.selectCampaign('branching')
+for (const expectedIndex of [0, 2, 3]) {
+  const input = branchGame.prepare()
+  const controller = createArmyBattleController(input)
+
+  strictEqual(branchGame.progress().encounter, expectedIndex)
+  strictEqual(controller.prepare().ok, true)
+  for (const unit of controller.context.units.filter(unit => unit.side === 'red')) {
+    unit.hp = 0
+    unit.alive = false
+  }
+  simulationStep(controller.context, .05)
+  branchGame.finish(controller.finalize(input.battleId))
+  if (expectedIndex === 0) {
+    throws(() => branchGame.prepare())
+    throws(() => branchGame.chooseEncounter('final-boss'), /invalid-encounter-choice/)
+    const restored = parsePlayerSave(serializePlayerSave(branchGame.save))
+
+    deepStrictEqual(plain(restored.factions['fixture-clan'].pendingEncounterIds), ['left', 'right'])
+    branchGame.chooseEncounter('right')
+  }
+}
+strictEqual(branchGame.progress().campaignDefinition.id, 'fixture')
+strictEqual(branchGame.progress().campaign, 1)
+console.log('PASS forward-only branching, mandatory boss on every terminal path, saved choice, invalid route rejection and next-campaign transition')

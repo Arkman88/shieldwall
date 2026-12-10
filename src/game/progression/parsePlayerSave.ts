@@ -1,8 +1,10 @@
+import { isCampaignPosition } from '../campaigns/isCampaignPosition'
+import { isBattleReport } from '../battles/reports/isBattleReport'
 import { evolutions } from '../../data/evolutions/evolutions'
 import { migratePlayerSave } from './migratePlayerSave'
 import { validateChestOffer } from './validateChestOffer'
 import { validateCampaign } from '../campaigns/validateCampaign'
-import { type CampaignDefinition } from '../campaigns/campaignTypes'
+import { isCampaignDefinition } from '../campaigns/isCampaignDefinition'
 import { talentCatalog } from '../talents/talentCatalog'
 import { validateLearnedTalents } from '../talents/validateLearnedTalents'
 import { generateChestCards } from './generateChestCards'
@@ -35,8 +37,17 @@ export const parsePlayerSave = (json: string): PlayerSave => {
       const current = input.factions[factionId]
 
       if (current !== null) {
-        if (isRecord(current) && isRecord(current.xpCurve) && integer(current.xpCurve.base) && current.xpCurve.base > 0 && integer(current.xpCurve.perLevel) && isRecord(current.campaignDefinition) && Array.isArray(current.campaignDefinition.encounters) && isRecord(current.hero) && (current.hero.simulationSpeed === undefined || current.hero.simulationSpeed === 1 || current.hero.simulationSpeed === 2 || current.hero.simulationSpeed === 4) && integer(current.hero.level) && current.hero.level > 0 && integer(current.hero.xp) && current.hero.xp < xpForLevel(current.hero.level, { base: current.xpCurve.base, perLevel: current.xpCurve.perLevel }) && integer(current.hero.talentPoints) && Array.isArray(current.hero.levelHistory) && current.hero.levelHistory.length === current.hero.level - 1 && current.hero.levelHistory.every((entry, index) => isRecord(entry) && entry.level === index + 2 && typeof entry.rewardId === 'string') && strings(current.talents) && validateLearnedTalents({ learnedIds: current.talents, nodes: talentCatalog }) && current.talents.length + current.hero.talentPoints === current.hero.level - 1 && strings(current.evolutions) && current.evolutions.every(id => Object.hasOwn(evolutions, id)) && integer(current.purchasedChests) && integer(current.campaign) && integer(current.encounter) && current.encounter < current.campaignDefinition.encounters.length && integer(current.attempts) && strings(current.firstVictories) && Array.isArray(current.battles) && current.battles.every(entry => isRecord(entry) && typeof entry.id === 'string' && ['blue', 'red'].includes(String(entry.winner)) && ['elimination', 'abandoned', 'interrupted'].includes(String(entry.reason))) && isRecord(current.wallet) && integer(current.wallet.gold) && Array.isArray(current.wallet.transactions) && Array.isArray(current.chests) && profile.armies[`player:${factionId}`]?.factionId === factionId) {
-          validateCampaign(current.campaignDefinition as unknown as CampaignDefinition)
+        if (isRecord(current) && isRecord(current.xpCurve) && integer(current.xpCurve.base) && current.xpCurve.base > 0 && integer(current.xpCurve.perLevel) && isCampaignDefinition(current.campaignDefinition) && isCampaignPosition({ input: current, definition: current.campaignDefinition }) && (current.campaignStatus !== 'completed' || input.activeAttempt === null || (isRecord(input.activeAttempt) && input.activeAttempt.factionId !== factionId)) && isRecord(current.hero) && (current.hero.simulationSpeed === undefined || current.hero.simulationSpeed === 1 || current.hero.simulationSpeed === 2 || current.hero.simulationSpeed === 4) && integer(current.hero.level) && current.hero.level > 0 && integer(current.hero.xp) && current.hero.xp < xpForLevel(current.hero.level, { base: current.xpCurve.base, perLevel: current.xpCurve.perLevel }) && integer(current.hero.talentPoints) && Array.isArray(current.hero.levelHistory) && current.hero.levelHistory.length === current.hero.level - 1 && current.hero.levelHistory.every((entry, index) => isRecord(entry) && entry.level === index + 2 && typeof entry.rewardId === 'string') && strings(current.talents) && validateLearnedTalents({ learnedIds: current.talents, nodes: talentCatalog }) && current.talents.length + current.hero.talentPoints === current.hero.level - 1 && strings(current.evolutions) && current.evolutions.every(id => Object.hasOwn(evolutions, id)) && integer(current.purchasedChests) && integer(current.campaign) && integer(current.encounter) && current.encounter < current.campaignDefinition.encounters.length && integer(current.attempts) && strings(current.firstVictories) && Array.isArray(current.battles) && current.battles.every(entry => isRecord(entry) && typeof entry.id === 'string' && (entry.encounterName === undefined || typeof entry.encounterName === 'string') && (entry.missionCompleted === undefined || typeof entry.missionCompleted === 'boolean') && (entry.milestone === undefined || typeof entry.milestone === 'string') && (entry.report === undefined || isBattleReport(entry.report)) && ['blue', 'red'].includes(String(entry.winner)) && ['elimination', 'abandoned', 'interrupted'].includes(String(entry.reason))) && isRecord(current.wallet) && integer(current.wallet.gold) && Array.isArray(current.wallet.transactions) && Array.isArray(current.chests) && profile.armies[`player:${factionId}`]?.factionId === factionId) {
+          validateCampaign(current.campaignDefinition)
+          if (current.pendingEncounterIds !== undefined) {
+            const expected = current.campaignDefinition.encounters[current.encounter]?.nextEncounterIds
+            const valid = strings(current.pendingEncounterIds) && current.pendingEncounterIds.length > 1
+              && JSON.stringify(current.pendingEncounterIds) === JSON.stringify(expected) && input.activeAttempt === null
+
+            if (valid === false) {
+              fail()
+            }
+          }
           const ids = new Set<string>()
           let balance = 0
           let totalXp = 0
@@ -83,10 +94,11 @@ export const parsePlayerSave = (json: string): PlayerSave => {
             fail()
           }
           for (let index = 0; index < purchased.length; index++) {
-            const transaction = current.wallet.transactions.find(entry => isRecord(entry) && entry.id === `purchase:${factionId}:${index}`)
+            const transactions = current.wallet.transactions.filter(entry => isRecord(entry) && (entry.id === `purchase:${factionId}:${index}` || entry.id === `gold-chest:${factionId}:${index}`))
+            const transaction = transactions[0]
             const chest = purchased[index]
 
-            if (isRecord(chest) === false || isRecord(transaction) === false || transaction.gold !== -Number(chest.price)) {
+            if (transactions.length !== 1 || isRecord(chest) === false || isRecord(transaction) === false || transaction.gold !== -Number(chest.price) || transaction.xp !== 0) {
               fail()
             }
           }
@@ -148,6 +160,7 @@ export const parsePlayerSave = (json: string): PlayerSave => {
 
       if (current !== null && roster !== undefined && current.battles.every(({ id }) => id !== battleId)) {
         createArmyCommander({ roster, createId: () => `persistent:${save.nextId++}` }).recover()
+        delete current.pendingEncounterIds
         current.encounter = 0
         current.battles.push({ id: battleId, winner: 'red', reason: 'interrupted' })
         save.activeAttempt = null

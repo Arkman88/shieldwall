@@ -2,10 +2,10 @@ import { progressionConfig } from './progressionConfig'
 import { type ArmyRoster } from '../army/armyTypes'
 import { createArmyCommander } from '../army/createArmyCommander'
 
-type AssignInput = { roster: ArmyRoster; createId: () => string }
+type AssignInput = { roster: ArmyRoster; createId: () => string; fixedGroupIds?: ReadonlySet<string> }
 
 // Stable weighted filling; new class placement is a visible provisional layout, validated by prepareBattle.
-export const assignPendingRecruits = ({ roster, createId }: AssignInput): void => {
+export const assignPendingRecruits = ({ roster, createId, fixedGroupIds = new Set<string>() }: AssignInput): void => {
   const commander = createArmyCommander({ roster, createId })
   const { originX, rowDepth, lanes, laneSpacing, gapMeters } = progressionConfig.formation
   const queued = [...roster.unassignedUnitIds]
@@ -29,7 +29,7 @@ export const assignPendingRecruits = ({ roster, createId }: AssignInput): void =
   for (const group of roster.groups) {
     const columns = Math.max(1, Math.ceil(Math.sqrt(group.memberIds.length)))
 
-    if (group.placement.columns !== columns) {
+    if (fixedGroupIds.has(group.id) === false && group.placement.columns !== columns) {
       group.placement.columns = columns
       roster.revision++
       roster.formationRevision++

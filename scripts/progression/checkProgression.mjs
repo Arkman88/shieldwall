@@ -163,7 +163,7 @@ const game = createProgressionGame({ save: createPlayerSave() })
 game.selectFaction('rus')
 strictEqual(Object.keys(game.roster().units).length, 0)
 strictEqual(game.progress().chests.length, 3)
-throws(game.buyChest, /insufficient/)
+strictEqual('buyChest' in game, false)
 for (const chest of game.progress().chests) {
   const card = chest.cards.find(card => card.classId === 'archer') ?? chest.cards[0]
 
@@ -189,37 +189,38 @@ const offer = { factionId: 'rus', seed: 77, level: 4, chestId: 'deterministic' }
 
 deepStrictEqual(plain(generateChestCards(offer)), plain(generateChestCards(offer)))
 for (let battle = 0; battle < 3; battle++) {
+  if ((game.progress().pendingEncounterIds?.length ?? 0) > 0) {
+    game.chooseEncounter(game.progress().pendingEncounterIds[0])
+  }
   const input = game.prepare()
   const controller = createArmyBattleController(input)
   let steps = 0
-  let bought = false
+  let choseGoldChest = false
 
   strictEqual(controller.prepare().ok, true)
   while (controller.context.finished === false && steps < 24000) {
     simulationStep(controller.context, .05, { onKill: (_unit, target) => {
       if (target.side === 'red') {
         const participant = controller.getParticipant(input.battleId, target.id)
-        const before = game.progress().wallet.gold
+        game.rewardKill(input.battleId, participant.unitInstanceId)
+        const afterReward = serializePlayerSave(game.save)
 
         game.rewardKill(input.battleId, participant.unitInstanceId)
-        game.rewardKill(input.battleId, participant.unitInstanceId)
-        strictEqual(game.progress().wallet.gold, before + 10)
+        strictEqual(serializePlayerSave(game.save), afterReward)
+        strictEqual(game.progress().wallet.transactions.find(({ id }) => id === `${input.battleId}:kill:${participant.unitInstanceId}`).gold, 10)
       }
     } })
-    if (bought === false && game.progress().wallet.gold >= game.chestPrice) {
+    const chest = game.progress().chests.find(chest => chest.price > 0 && chest.chosen === null)
+
+    if (choseGoldChest === false && chest !== undefined) {
       const runtimeCount = controller.context.units.length
       const randomState = controller.context.randomState
-      const price = game.chestPrice
-
-      game.buyChest()
-      strictEqual(game.chestPrice, price + 10)
-      const chest = game.progress().chests.at(-1)
 
       game.chooseCard(chest.id, chest.cards[0].id)
       strictEqual(controller.context.units.length, runtimeCount)
       strictEqual(controller.context.randomState, randomState)
       ok(Object.values(game.roster().units).some(unit => unit.admission === 'pending-next-battle'))
-      bought = true
+      choseGoldChest = true
     }
     steps++
   }
@@ -235,10 +236,10 @@ for (let battle = 0; battle < 3; battle++) {
   const restored = parsePlayerSave(json)
 
   deepStrictEqual(plain(restored), plain(game.save))
-  report.campaign.push({ battle: battle + 1, seconds: steps * .05, winner: result.winner, bought, rosterSize: Object.keys(game.roster().units).length, gold: after, level: game.progress().hero.level })
+  report.campaign.push({ battle: battle + 1, seconds: steps * .05, winner: result.winner, choseGoldChest, rosterSize: Object.keys(game.roster().units).length, gold: after, level: game.progress().hero.level })
 }
 strictEqual(game.progress().battles.length, 3)
-ok(report.campaign.some(({ bought }) => bought))
+ok(report.campaign.some(({ choseGoldChest }) => choseGoldChest))
 const beforeDefeat = game.progress().wallet.gold
 const defeatInput = game.prepare()
 const defeatController = createArmyBattleController(defeatInput)
@@ -290,10 +291,11 @@ settleReward({ progress: factionGame.progress(), transaction: { id: 'horde-only'
 factionGame.selectFaction('rus')
 strictEqual(JSON.stringify(factionGame.progress()), rusProgress)
 factionGame.selectFaction('mongol-horde')
-strictEqual(factionGame.progress().wallet.gold, 25)
+strictEqual(factionGame.progress().wallet.gold, 5)
+strictEqual(factionGame.progress().chests.length, 4)
 deepStrictEqual(plain(parsePlayerSave(serializePlayerSave(factionGame.save))), plain(factionGame.save))
 console.log('PASS independent faction progress/wallet/chests and faction class availability')
-console.log('PASS three real battles: seeded chests, recruitment, live kill rewards, spending, losses/recovery, save round-trip, interruption, duplicate/conflicting rewards, corruption/version rejection')
+console.log('PASS three real battles: seeded chests, recruitment, live kill rewards, automatic gold chests, losses/recovery, save round-trip, interruption, duplicate/conflicting rewards, corruption/version rejection')
 mkdirSync('diagnostics/progression', { recursive: true })
 writeFileSync('diagnostics/progression/core-report.json', JSON.stringify(report, null, 2) + '\n')
 console.log(JSON.stringify(report.campaign))

@@ -9,7 +9,7 @@ export const ArmyFormation = ({ game, command }: ArmyFormationProps) => {
   const army = game.roster()
   const editable = army.activeBattleId === null && army.formationEditable
 
-  return <section className="campaign-formation"><h3>Построение</h3><p>Координаты в метрах. Сторона игрока слева; после победы построение сохраняется до конца попытки.</p>
+  return <section className="campaign-formation"><h3>Построение</h3><p>Координаты в метрах. Сторона игрока слева. {game.progress().campaignDefinition.allowReformation === true ? 'Построение доступно перед стартом, на развилке и после поражения. Во время боя оно заблокировано.' : 'После победы построение сохраняется до конца попытки.'}</p>
     <button disabled={army.activeBattleId !== null} onClick={() => command(game.organize)}>Распределить пополнение</button>
     {army.groups.slice(page * 3, page * 3 + 3).map(({ id, classId, memberIds, placement: { anchor } }) => <form key={id} onSubmit={event => {
       const data = new FormData(event.currentTarget)

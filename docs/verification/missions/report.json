@@ -1,0 +1,175 @@
+{
+  "hierarchyTransitions": {
+    "chapters": 2,
+    "missions": 6,
+    "waves": 120,
+    "realCombat": false
+  },
+  "firstMissionCombat": {
+    "realCombat": true,
+    "waves": [
+      {
+        "wave": 1,
+        "seconds": 12.9,
+        "winner": "blue",
+        "losses": 0,
+        "acquiredWarriors": 18,
+        "level": 2
+      },
+      {
+        "wave": 2,
+        "seconds": 12.5,
+        "winner": "blue",
+        "losses": 2,
+        "acquiredWarriors": 24,
+        "level": 4
+      },
+      {
+        "wave": 3,
+        "seconds": 10.8,
+        "winner": "blue",
+        "losses": 0,
+        "acquiredWarriors": 28,
+        "level": 5
+      },
+      {
+        "wave": 4,
+        "seconds": 12.25,
+        "winner": "blue",
+        "losses": 1,
+        "acquiredWarriors": 36,
+        "level": 6
+      },
+      {
+        "wave": 5,
+        "seconds": 10.6,
+        "winner": "blue",
+        "losses": 0,
+        "acquiredWarriors": 40,
+        "level": 7
+      },
+      {
+        "wave": 6,
+        "seconds": 8.9,
+        "winner": "blue",
+        "losses": 0,
+        "acquiredWarriors": 44,
+        "level": 8
+      },
+      {
+        "wave": 7,
+        "seconds": 10.1,
+        "winner": "blue",
+        "losses": 0,
+        "acquiredWarriors": 48,
+        "level": 9
+      },
+      {
+        "wave": 8,
+        "seconds": 8.85,
+        "winner": "blue",
+        "losses": 0,
+        "acquiredWarriors": 52,
+        "level": 9
+      },
+      {
+        "wave": 9,
+        "seconds": 10.05,
+        "winner": "blue",
+        "losses": 0,
+        "acquiredWarriors": 56,
+        "level": 10
+      },
+      {
+        "wave": 10,
+        "seconds": 10,
+        "winner": "blue",
+        "losses": 0,
+        "acquiredWarriors": 60,
+        "level": 11
+      },
+      {
+        "wave": 11,
+        "seconds": 8.6,
+        "winner": "blue",
+        "losses": 0,
+        "acquiredWarriors": 64,
+        "level": 12
+      },
+      {
+        "wave": 12,
+        "seconds": 10.1,
+        "winner": "blue",
+        "losses": 0,
+        "acquiredWarriors": 68,
+        "level": 12
+      },
+      {
+        "wave": 13,
+        "seconds": 10.1,
+        "winner": "blue",
+        "losses": 3,
+        "acquiredWarriors": 68,
+        "level": 13
+      },
+      {
+        "wave": 14,
+        "seconds": 9.95,
+        "winner": "blue",
+        "losses": 0,
+        "acquiredWarriors": 72,
+        "level": 14
+      },
+      {
+        "wave": 15,
+        "seconds": 10.15,
+        "winner": "blue",
+        "losses": 1,
+        "acquiredWarriors": 76,
+        "level": 15
+      },
+      {
+        "wave": 16,
+        "seconds": 8.5,
+        "winner": "blue",
+        "losses": 0,
+        "acquiredWarriors": 80,
+        "level": 15
+      },
+      {
+        "wave": 17,
+        "seconds": 8.85,
+        "winner": "blue",
+        "losses": 1,
+        "acquiredWarriors": 83,
+        "level": 16
+      },
+      {
+        "wave": 18,
+        "seconds": 13.75,
+        "winner": "blue",
+        "losses": 3,
+        "acquiredWarriors": 87,
+        "level": 16
+      },
+      {
+        "wave": 19,
+        "seconds": 9.45,
+        "winner": "blue",
+        "losses": 1,
+        "acquiredWarriors": 90,
+        "level": 17
+      },
+      {
+        "wave": 20,
+        "seconds": 11.55,
+        "winner": "blue",
+        "losses": 0,
+        "acquiredWarriors": 91,
+        "level": 18
+      }
+    ]
+  },
+  "completedCampaignBlocksNewBattle": true,
+  "legacySavePreserved": true
+}

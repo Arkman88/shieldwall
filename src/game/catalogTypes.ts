@@ -25,7 +25,7 @@ export type FactionUnitDefinition<ClassId extends string = string> = {
   baseStats: Partial<UnitDefinition>
   unresolvedStats: readonly (keyof UnitDefinition)[]
   visualId: string
-  source: { document: 'docs/UNITS.md'; section: string; row: string; ruleIds: readonly string[]; approval: 'approved' | 'proposed' | 'unmapped' }
+  source: { document: string; section: string; row: string; ruleIds: readonly string[]; approval: 'approved' | 'proposed' | 'unmapped' }
 }
 export type FactionDefinition<ClassId extends string = string> = {
   id: string

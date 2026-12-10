@@ -30,6 +30,9 @@ export const updateContactKnockback = (context: SimulationContext, observer?: Si
             unit.talentHasteRatio = definition.pushHasteBonus ?? 0
             unit.talentArmorSeconds = (definition.pushArmorBonus ?? 0) > 0 ? 3 : 0
             target.hp -= actual
+            if (actual > 0) {
+              observer?.onDamage?.(unit, target, { physical: actual, magical: 0, total: actual, critical: false, actual })
+            }
             if (target.hp <= 0) {
               observer?.onKill?.(unit, target)
               markDead(target)

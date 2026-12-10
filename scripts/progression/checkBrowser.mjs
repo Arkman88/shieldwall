@@ -109,12 +109,12 @@ try {
   const runtimeBefore = await page.locator('#total-count').innerText()
   const timeBefore = await page.locator('#time').innerText()
 
-  await page.getByRole('button', { name: /Купить сундук/ }).click()
+  await page.locator('.reward-card').first().waitFor() // Gold thresholds grant offers automatically.
   strictEqual(await page.locator('.reward-card').count(), 3)
   await page.locator('.reward-card').first().click()
   strictEqual(await page.locator('#total-count').innerText(), runtimeBefore)
   await page.waitForFunction(time => document.querySelector('#time').textContent !== time, timeBefore)
-  report.checks.push('purchase and choose during automatic combat: time advances, existing runtime count unchanged')
+  report.checks.push('automatically earned chest and choice during combat: time advances, existing runtime count unchanged')
   await page.getByRole('button', { name: 'Следующее сражение' }).waitFor({ timeout: 90000 })
   await page.getByRole('button', { name: 'Следующее сражение' }).click()
   await page.getByRole('button', { name: 'Начать / продолжить' }).click()

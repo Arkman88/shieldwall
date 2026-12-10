@@ -146,11 +146,13 @@ export const tryAttack = (
         observer?.onDefense?.(unit, target, 'block', actual)
       }
       if (reflected > 0 && unit.alive) {
+        const actualReflected = Math.min(unit.hp, reflected)
+
         unit.defenseFlash = .3
         unit.defenseEvent = 'reflection'
-        unit.hp -= Math.min(unit.hp, reflected)
+        unit.hp -= actualReflected
         unit.damageFlash = .3
-        observer?.onDefense?.(target, unit, 'reflection', reflected)
+        observer?.onDefense?.(target, unit, 'reflection', actualReflected)
         if (unit.hp <= 0) {
           observer?.onKill?.(target, unit)
           markDead(unit)

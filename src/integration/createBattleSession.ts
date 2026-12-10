@@ -79,10 +79,12 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
   const observer: SimulationObserver = {
     ...diagnostics.observer,
     onDefense: (unit, target, event, amount) => {
+      armyController?.observer?.onDefense?.(unit, target, event, amount)
       combat.damage += event === 'reflection' ? amount : 0
       log(`${event === 'miss' ? 'ПРОМАХ / УКЛОНЕНИЕ' : event === 'block' ? 'БЛОК' : 'ОТРАЖЕНИЕ'} · #${unit.id} → #${target.id} · ${amount.toFixed(1)}`)
     },
     onKill: (unit, target) => {
+      armyController?.observer?.onKill?.(unit, target)
       diagnostics.observer.onKill?.(unit, target)
       if (target.side === 'red' && armyController?.battleId !== undefined) {
         const participant = armyController.getParticipant(armyController.battleId, target.id)
@@ -93,6 +95,7 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
       }
     },
     onDamage: (unit, target, outcome) => {
+      armyController?.observer?.onDamage?.(unit, target, outcome)
       combat.damage += outcome.actual
       combat.critical += Number(outcome.critical)
       if (damageLogThrottle <= 0 || outcome.critical) {
@@ -112,7 +115,8 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
       }
     },
     onDeath: () => { log('Подразделение уничтожено.') },
-    onHealed: (_unit, _target, amount) => {
+    onHealed: (unit, target, amount) => {
+      armyController?.observer?.onHealed?.(unit, target, amount)
       combat.heals++
       if (logThrottle <= 0) {
         log(`Лекарь восстановил ${Math.round(amount)} HP.`)

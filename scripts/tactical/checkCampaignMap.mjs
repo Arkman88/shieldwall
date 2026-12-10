@@ -1,0 +1,36 @@
+import { strictEqual, ok } from 'node:assert'
+import { createModuleLoader } from '../rendering/loadModule.mjs'
+
+const load = createModuleLoader({ structuredClone })
+const { layoutCampaignMap } = load('src/game/campaigns/layoutCampaignMap.ts')
+const { campaigns } = load('src/data/campaigns/campaigns.ts')
+const definition = campaigns.borderlands
+const before = JSON.stringify(definition)
+const preview = layoutCampaignMap({ definition })
+const ids = preview.nodes.map(({ id }) => id)
+const progress = { chapterIndex: 1, missionIndex: 0, completedMissionIds: ids.slice(0, 3), campaignStatus: 'active' }
+const current = layoutCampaignMap({ definition, progress })
+const completed = layoutCampaignMap({ definition, progress: { ...progress, campaignStatus: 'completed' } })
+const legacy = layoutCampaignMap({ definition: { ...definition, chapters: undefined } })
+const expanded = layoutCampaignMap({ definition: { ...definition, chapters: definition.chapters.map(chapter => ({ ...chapter, missions: [...chapter.missions, { ...chapter.missions[0], id: `${chapter.id}-extra` }] })) } })
+
+strictEqual(preview.nodes.length, 6)
+strictEqual(preview.roads.length, 5)
+strictEqual(preview.nodes.filter(({ status }) => status === 'current').length, 1)
+strictEqual(preview.armyId, ids[0])
+strictEqual(current.armyId, ids[3])
+strictEqual(current.nodes.filter(({ status }) => status === 'completed').length, 3)
+strictEqual(current.nodes.filter(({ status }) => status === 'locked').length, 2)
+strictEqual(current.roads[2].from.id, ids[2])
+strictEqual(current.roads[2].to.id, ids[3])
+ok(current.nodes[0].x < current.nodes[2].x)
+ok(current.nodes[3].x > current.nodes[5].x)
+ok(current.nodes.every(({ x, y }) => x > 0 && x < current.width && y > 0 && y < current.height))
+strictEqual(completed.armyId, ids[5])
+ok(completed.nodes.every(({ status }) => status === 'completed'))
+strictEqual(legacy.nodes.length, 1)
+strictEqual(legacy.nodes[0].waveCount, definition.encounters.length)
+strictEqual(expanded.nodes.length, 8)
+strictEqual(expanded.roads.length, 7)
+strictEqual(JSON.stringify(definition), before)
+console.log('PASS: campaign map route, chapter transitions, progress, completion, legacy saves and catalog expansion')

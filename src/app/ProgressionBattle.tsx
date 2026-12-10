@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { createBattleSession } from '../integration/createBattleSession'
 import { type BattleSession, type BattleSpeed } from '../integration/battleSessionTypes'
-import { type PrepareBattleInput } from '../game/battles/battleTypes'
+import { type PrepareBattleInput, type BattleResult } from '../game/battles/battleTypes'
 import { type ProgressionGame } from '../game/progression/createProgressionGame'
 import { ProgressionBattleHud } from '../ui/components/ProgressionBattleHud'
 
-type ProgressionBattleProps = { input: PrepareBattleInput; game: ProgressionGame; onChange: () => void; active: boolean }
-export const ProgressionBattle = ({ input, game, onChange, active }: ProgressionBattleProps) => {
+type ProgressionBattleProps = { input: PrepareBattleInput; game: ProgressionGame; onChange: () => void; onResult: (result: BattleResult) => void; active: boolean }
+export const ProgressionBattle = ({ input, game, onChange, onResult, active }: ProgressionBattleProps) => {
   const container = useRef<HTMLDivElement>(null)
   const [session, setSession] = useState<BattleSession | null>(null)
 
@@ -20,10 +20,7 @@ export const ProgressionBattle = ({ input, game, onChange, active }: Progression
 
   useEffect(() => {
     if (container.current !== null) {
-      const battle = createBattleSession({ container: container.current, config: { armySize: 0, armyBattle: input, onRewardKill: game.rewardKill, onResult: result => {
-        game.finish(result)
-        onChange()
-      } } })
+      const battle = createBattleSession({ container: container.current, config: { armySize: 0, armyBattle: input, onRewardKill: game.rewardKill, onResult } })
       const onExit = (): void => {
         battle.abandonArmyBattle?.()
         onChange()
@@ -39,7 +36,7 @@ export const ProgressionBattle = ({ input, game, onChange, active }: Progression
         battle.dispose()
       }
     }
-  }, [input, game, onChange])
+  }, [input, game, onChange, onResult])
 
   useEffect(() => {
     if (session !== null) {

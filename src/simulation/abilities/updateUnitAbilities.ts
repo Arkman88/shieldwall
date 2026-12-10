@@ -36,6 +36,7 @@ export const updateUnitAbilities = ({ context, unit, observer }: UpdateAbilities
 
                 candidate.hp -= actual
                 candidate.damageFlash = .3
+                observer?.onDamage?.(unit, candidate, { physical: effect.amount, magical: 0, total: effect.amount, critical: false, actual })
                 if (candidate.hp <= 0) {
                   observer?.onKill?.(unit, candidate)
                   markDead(candidate)

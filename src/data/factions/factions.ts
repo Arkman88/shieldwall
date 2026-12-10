@@ -32,3 +32,5 @@ const definitions = {
 } satisfies Record<string, FactionDefinition<keyof typeof unitClasses>>
 
 export const factions: Record<keyof typeof definitions, FactionDefinition<keyof typeof unitClasses>> = definitions
+
+export const defaultFactionId: keyof typeof factions = 'rus'

@@ -1,3 +1,4 @@
+import { createBattleReportCollector } from '../game/battles/reports/createBattleReportCollector'
 import { resolveEvolutionModifiers } from '../game/evolutions/resolveEvolutionModifiers'
 import { resolveTalentModifiers } from '../game/talents/resolveTalentModifiers'
 import { resolveProgressionBase } from '../game/progression/resolveProgressionBase'
@@ -26,6 +27,7 @@ export const createArmyBattleController = (input: PrepareBattleInput) => {
   const visuals = new Map<number, UnitVisualDefinition>()
   let context: SimulationContext | undefined
   let binding: BattleBinding | undefined
+  let reportCollector: ReturnType<typeof createBattleReportCollector> | undefined
   let result: BattleResult | undefined
   let currentInput = input
   let state: 'idle' | 'prepared' | 'running' | 'finish-requested' | 'settled' | 'discarded' = 'idle'
@@ -62,6 +64,7 @@ export const createArmyBattleController = (input: PrepareBattleInput) => {
           profile.armies[armyId]!.activeBattleId = nextInput.battleId
           appliedRevisions.set(armyId, profile.armies[armyId]!.revision)
         }
+        reportCollector = nextInput.playtest?.ruleset === 'army-progression-v1' ? createBattleReportCollector({ context, binding: binding! }) : undefined
         state = 'prepared'
       }
       return preparation
@@ -80,6 +83,9 @@ export const createArmyBattleController = (input: PrepareBattleInput) => {
       }
       const collected = collectBattleResult({ context, binding, reason })
 
+      if (reportCollector !== undefined) {
+        collected.report = reportCollector.collect()
+      }
       settleBattle({ profile, binding, result: collected })
       result = collected
       state = 'settled'
@@ -90,6 +96,7 @@ export const createArmyBattleController = (input: PrepareBattleInput) => {
 
   return {
     prepare: startBattle,
+    get observer() { return reportCollector?.observer },
     get context() { return context },
     get binding() { return binding === undefined ? undefined : structuredClone(binding) },
     get result() { return result === undefined ? undefined : structuredClone(result) },
