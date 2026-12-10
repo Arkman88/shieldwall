@@ -17,3 +17,55 @@ button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-vis
 .unit-stats { display: grid; grid-template-columns: 1fr auto; gap: 5px 12px; font-size: 12px; }
 .unit-stats dd { margin: 0; text-align: right; }
 button:disabled { opacity: .45; cursor: default; }
+
+/* Persistent campaign screen shares the existing battle renderer. */
+.campaign-app { min-height:100vh; padding:24px 32px; color:#e7dcc4; background:radial-gradient(ellipse at 15% 0%,#343629,#151b1c 65%); font-family:Georgia,serif; }
+.campaign-header { position:static; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #686044; padding:0 0 20px; height:auto; background:none; }
+.campaign-header h1 { margin:6px 0; letter-spacing:.18em; font-size:32px; }
+.campaign-header small,.campaign-resources small { color:#b2a27c; letter-spacing:.1em; font-size:10px; display:block; }
+.playtest-label { color:#dcc389; border:1px solid #70654b; padding:4px 10px; font:11px sans-serif; }
+.campaign-app button { font:13px Georgia,serif; color:#eadfc5; border:1px solid #74664b; background:#32382e; padding:10px 14px; cursor:pointer; border-radius:3px; }
+.campaign-app button:hover { background:#48503b; }
+.campaign-app button:disabled { opacity:.4; cursor:default; }
+.campaign-app button.primary { background:#796038; color:#fff0cd; }
+.campaign-app p { font-size:14px; line-height:1.6; color:#bdbba9; }
+.campaign-app h2 { font-size:25px; font-weight:normal; }
+.campaign-welcome { max-width:850px; margin:12vh auto; text-align:center; }
+.faction-choices { display:flex; gap:24px; margin:40px 0; }
+.faction-choices button { flex:1; min-height:180px; }
+.faction-choices b,.faction-choices span { display:block; margin:12px; }
+.faction-choices b { font-size:25px; }
+.campaign-resources { display:flex; justify-content:space-between; gap:16px; padding:24px 0; border-bottom:1px solid #4d503d; }
+.campaign-resources b { display:block; margin-top:7px; }
+.campaign-resources progress { height:5px; width:100%; accent-color:#c5aa63; }
+.campaign-layout { display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:24px; padding-top:24px; }
+.campaign-briefing { padding:60px 40px; min-height:340px; background:linear-gradient(130deg,#333c32,#202a28); border:1px solid #525b43; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; }
+.campaign-briefing p { max-width:600px; }
+.campaign-development { padding:20px; border:1px solid #4d503d; background:#202824; }
+.campaign-development nav { display:flex; gap:7px; margin-bottom:24px; }
+.campaign-development nav button[aria-pressed=true] { color:#f3dba0; background:#51513a; }
+.reward-cards { margin:22px 0; }
+.reward-card { display:flex; flex-direction:column; width:100%; text-align:left; margin:10px 0; gap:7px; border-left:3px solid #b5a575!important; }
+.reward-card small { color:#c7ba99; }
+.reward-card.rare { border-left-color:#69a6c5!important; }
+.reward-card.epic { border-left-color:#bc8cc4!important; }
+.reward-card.legendary { border-left-color:#f4c160!important; }
+.campaign-unit { border-bottom:1px solid #424b3d; padding:12px 0; font-size:13px; }
+.campaign-app summary { cursor:pointer; }
+.campaign-save { border-top:1px solid #4d503d; margin-top:30px; padding-top:18px; }
+.campaign-save small { display:block; color:#a4a793; line-height:1.6; margin-bottom:14px; }
+.campaign-history { padding:20px 0; }
+.campaign-history p { margin:8px 0; }
+.campaign-field { min-width:0; }
+.campaign-canvas { height:540px; position:relative; border:1px solid #58604b; }
+.campaign-canvas canvas { display:block; width:100%; height:100%; }
+.campaign-field > small { display:block; padding:10px 0; color:#a4a793; }
+.campaign-battle-controls { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:10px 0; }
+.campaign-battle-hud .panel { margin:12px 0; }
+.campaign-error { background:#592e25; padding:14px; color:#ffdbc4!important; }
+.campaign-next { margin-top:14px; }
+@media(max-width:1000px) { .campaign-app { padding:16px; } .campaign-layout { grid-template-columns:1fr; } .campaign-resources { flex-wrap:wrap; } .campaign-canvas { height:400px; } }
+.campaign-formation { border-bottom:1px solid #555c45; padding-bottom:16px; margin-bottom:20px; }
+.campaign-formation form { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:12px 0; }
+.campaign-formation b { flex-basis:100%; }
+.campaign-formation input { width:64px; padding:6px; background:#18221e; color:#eadfc5; border:1px solid #58604b; }

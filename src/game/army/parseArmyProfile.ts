@@ -1,3 +1,4 @@
+import { resolveProgressionBase } from '../progression/resolveProgressionBase'
 import { applyStatModifiers } from './applyStatModifiers'
 import { factions } from '../../data/factions/factions'
 import { isRecord } from './isRecord'
@@ -25,7 +26,7 @@ export const parseArmyProfile = (json: string): ArmyProfile => {
             const definition = Object.values(faction.units).find(definition => definition.classId === unit.classId && definition.id === unit.factionUnitId)
             const { hp, maxHp } = unit.healthCheckpoint
             const modifierIds = new Set<string>()
-            const validStats = ['hp', 'dmg', 'speed', 'range', 'rate', 'radius', 'vision', 'heal', 'push', 'magicDmg', 'armor', 'magicResistance', 'critChance', 'critMultiplier', 'evasionChance', 'blockChance', 'armorPenetration', 'magicPenetration', 'healRange', 'healRate', 'blessingPower', 'abilityCooldownSeconds', 'pushResistance']
+            const validStats = ['hp', 'dmg', 'speed', 'range', 'rate', 'radius', 'vision', 'heal', 'push', 'magicDmg', 'armor', 'magicResistance', 'critChance', 'critMultiplier', 'evasionChance', 'blockChance', 'armorPenetration', 'magicPenetration', 'healRange', 'healRate', 'blessingPower', 'abilityCooldownSeconds', 'pushResistance', 'strength', 'agility', 'luck', 'accuracyBonus', 'evasionBonus', 'hitChanceBonus', 'hitChancePenalty', 'blockReduction', 'reflectionChance', 'reflectionRatio']
 
             if (definition === undefined || finite(hp) === false || finite(maxHp) === false || maxHp <= 0 || hp < 0 || hp > maxHp || (unit.life === 'alive') !== (hp > 0)) {
               fail(`unit health/catalog ${unitId}`)
@@ -120,7 +121,7 @@ export const parseArmyProfile = (json: string): ArmyProfile => {
 
     for (const roster of Object.values(profile.armies)) {
       for (const unit of Object.values(roster.units)) {
-        applyStatModifiers({ baseStats: factions[roster.factionId].units[unit.classId]!.baseStats, layers: [factions[roster.factionId].combatModifiers, unit.individualModifiers] })
+        applyStatModifiers({ baseStats: resolveProgressionBase(factions[roster.factionId].units[unit.classId]!), layers: [factions[roster.factionId].combatModifiers, unit.individualModifiers, roster.talentModifiers ?? []] })
       }
     }
     return profile

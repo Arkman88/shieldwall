@@ -1,11 +1,12 @@
+import { resolveProgressionBase } from '../progression/resolveProgressionBase'
 import { factions } from '../../data/factions/factions'
 import { type ArmyRoster, type ArmyGroup, type ClassId, type StatModifier } from './armyTypes'
 import { applyStatModifiers } from './applyStatModifiers'
 
-type CommanderInput = { roster: ArmyRoster; createId: () => string }
+type CommanderInput = { roster: ArmyRoster; createId: () => string; ruleset?: 'army-progression-v1' }
 
 // Owns roster mutation, acquisition idempotency, and formation edit permissions.
-export const createArmyCommander = ({ roster, createId }: CommanderInput) => {
+export const createArmyCommander = ({ roster, createId, ruleset }: CommanderInput) => {
   const editable = (): void => {
     if (roster.activeBattleId !== null || roster.formationEditable === false) {
       throw new Error('formation-locked')
@@ -155,7 +156,7 @@ export const createArmyCommander = ({ roster, createId }: CommanderInput) => {
 
       if (unit !== undefined && definition !== undefined) {
         if (unit.improvementIds.includes(improvementId) === false) {
-          const stats = applyStatModifiers({ baseStats: definition.baseStats, layers: [factions[roster.factionId].combatModifiers, [...unit.individualModifiers, ...modifiers]] })
+          const stats = applyStatModifiers({ baseStats: ruleset === 'army-progression-v1' ? resolveProgressionBase(definition) : definition.baseStats, layers: [factions[roster.factionId].combatModifiers, [...unit.individualModifiers, ...modifiers]] })
           const { hp, maxHp } = unit.healthCheckpoint
 
           if (stats.hp === undefined) {

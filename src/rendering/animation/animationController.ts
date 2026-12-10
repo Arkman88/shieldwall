@@ -7,7 +7,7 @@ type AnimationInput = { unit: ObservedUnit; visual: UnitVisualState; deltaSecond
 // Only presentation history is stored here. No callbacks enter combat or movement.
 export const createAnimationController = () => {
   const history = new Map<number, { hp: number; pulse: number; state: AnimationState; deathAge: number; height: number }>()
-  const update = ({ unit: { id, hp, vx, vz, attackFlash, knockVx, knockVz, alive, criticalFlash, damageFlash, healFlash }, visual: { mesh, model, bar, effect }, deltaSeconds, elapsed }: AnimationInput): AnimationState => {
+  const update = ({ unit: { id, hp, vx, vz, attackFlash, knockVx, knockVz, alive, criticalFlash, damageFlash, healFlash, defenseFlash, defenseEvent }, visual: { mesh, model, bar, effect }, deltaSeconds, elapsed }: AnimationInput): AnimationState => {
     const previous = history.get(id) ?? { hp: hp, pulse: 0, state: 'idle' as AnimationState, deathAge: 0, height: model.position.y }
     const moving = Math.hypot(vx, vz) > .05
     let state: AnimationState = moving ? 'movement' : 'idle'
@@ -39,8 +39,8 @@ export const createAnimationController = () => {
     mesh.visible = alive || previous.deathAge < .35
     bar.visible = alive
     if (effect !== undefined) {
-      effect.visible = alive && ((criticalFlash ?? 0) > 0 || (damageFlash ?? 0) > 0 || (healFlash ?? 0) > 0 || state === 'knockback')
-      effect.material.color.set((criticalFlash ?? 0) > 0 ? 0xffd43b : (healFlash ?? 0) > 0 ? 0x62f598 : state === 'knockback' ? 0x73baff : 0xff625a)
+      effect.visible = alive && ((defenseFlash ?? 0) > 0 || (criticalFlash ?? 0) > 0 || (damageFlash ?? 0) > 0 || (healFlash ?? 0) > 0 || state === 'knockback')
+      effect.material.color.set((defenseFlash ?? 0) > 0 ? defenseEvent === 'miss' ? 0xc5e9ed : defenseEvent === 'block' ? 0xe6d8a7 : 0xc389f5 : (criticalFlash ?? 0) > 0 ? 0xffd43b : (healFlash ?? 0) > 0 ? 0x62f598 : state === 'knockback' ? 0x73baff : 0xff625a)
     }
     previous.hp = hp
     previous.state = state

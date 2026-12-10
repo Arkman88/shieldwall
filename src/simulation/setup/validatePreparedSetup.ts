@@ -1,10 +1,11 @@
+import { usesArmyRules } from '../rules/usesArmyRules'
 import { type SimulationConfig } from '../core/simulationContext'
 
 export const validatePreparedSetup = ({ armySetup, behaviorDefinitions, arena }: SimulationConfig): void => {
   const keys = new Set<string>()
 
   if (armySetup.mode === 'prepared') {
-    if (armySetup.ruleset === 'legacy-prototype' || (armySetup.ruleset === 'army-v1' && Number.isSafeInteger(armySetup.seed))) {
+    if (armySetup.ruleset === 'legacy-prototype' || (usesArmyRules(armySetup.ruleset) && Number.isSafeInteger(armySetup.seed))) {
       for (const side of ['blue', 'red'] as const) {
         for (const group of armySetup.sides[side].groups) {
           if (keys.has(group.spawnKey) || group.units.length === 0 || Number.isFinite(group.anchor.x) === false || Number.isFinite(group.anchor.z) === false) {

@@ -4,6 +4,7 @@ import { type UnitVisualDefinition } from '../units/unitVisualDefinition'
 import { type ObservedUnit } from '../../simulation/observation/simulationView'
 
 export type BattleRendererInput = {
+  battlefieldArena?: { x: number; z: number }
   container: HTMLElement
   simulationView: SimulationRenderView
   onUnitSelect?: (unitId: number | null) => void

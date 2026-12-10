@@ -18,6 +18,7 @@ export const updateUnitStep = (context: SimulationContext, u: UnitState, dt: num
     const def = resolveUnitDefinition(u, context.config.unitDefinitions)
 
     if (u.damageFlash !== undefined) {
+      u.defenseFlash = Math.max(0, (u.defenseFlash ?? 0) - dt)
       u.damageFlash = Math.max(0, u.damageFlash - dt)
       u.criticalFlash = Math.max(0, (u.criticalFlash ?? 0) - dt)
       u.healFlash = Math.max(0, (u.healFlash ?? 0) - dt)

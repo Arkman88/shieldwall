@@ -3,7 +3,7 @@ import { type UnitDefinition } from '../../simulation/definitions/unitDefinition
 export type FactionId = 'rus' | 'mongol-horde'
 export type ClassId = 'swordsman' | 'spearman' | 'pikeman' | 'axeman' | 'maceman' | 'archer' | 'thrower' | 'light-cavalry' | 'heavy-cavalry' | 'horse-archer' | 'mage' | 'priest' | 'healer'
 export type StatModifier = { id: string; stat: keyof UnitDefinition; operation: 'add' | 'multiply'; value: number }
-// Reserved progression sources are intentionally not executed before their formulas exist.
+// Source layers retain their identity; the owning progression system supplies their modifiers.
 export type StatSource = 'base' | 'faction' | 'individual' | 'talents' | 'evolutions'
 export type EffectiveStats = Readonly<UnitDefinition>
 export type UnitClassDefinition = {
@@ -52,6 +52,7 @@ export type ArmyGroup = {
 }
 export type ArmyRoster = {
   id: string; factionId: FactionId; revision: number; formationRevision: number
+  talentModifiers?: StatModifier[]
   unassignedUnitIds: string[]
   units: Record<string, UnitInstance>; groups: ArmyGroup[]; appliedBattleIds: string[]
   acquisitions: Record<string, { factionUnitId: string; unitIds: string[] }>

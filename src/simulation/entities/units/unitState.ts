@@ -9,6 +9,8 @@ export type UnitState = {
   healCooldown?: number
   contactPush?: number
   interruptedUntil?: number
+  defenseFlash?: number
+  defenseEvent?: 'miss' | 'block' | 'reflection'
   criticalFlash?: number
   damageFlash?: number
   healFlash?: number

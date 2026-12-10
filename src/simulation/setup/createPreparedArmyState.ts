@@ -1,3 +1,4 @@
+import { usesArmyRules } from '../rules/usesArmyRules'
 import { createUnitState } from '../entities/units/createUnitState'
 import { type SimulationContext } from '../core/simulationContext'
 import { type Side } from '../entities/units/unitTypes'
@@ -17,7 +18,7 @@ export const createPreparedArmyState = (context: SimulationContext, side: Side, 
         const { kind, definition, hp, formationOffset, spawnKey, contactPush } = setup
         const unit = createUnitState({ id: context.nextId++, side, kind, definition, x: anchor.x + formationOffset.x, z: anchor.z + formationOffset.z, groupId, formationOffset: { ...formationOffset } })
 
-        if (armySetup.ruleset === 'army-v1') {
+        if (usesArmyRules(armySetup.ruleset)) {
           unit.contactPush = contactPush
           unit.criticalFlash = 0
           unit.damageFlash = 0

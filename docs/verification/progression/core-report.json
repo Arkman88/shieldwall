@@ -1,0 +1,260 @@
+{
+  "formulas": [
+    "Strength / Agility / Luck; hit bounds; evasion once; critical after hit; block; reflection; physical/magic defense and penetration"
+  ],
+  "healing": [
+    {
+      "seed": 1,
+      "classes": [
+        "spearman"
+      ],
+      "seconds": 12.200000000000001,
+      "finished": true,
+      "winner": "blue",
+      "damage": 292.695652173913,
+      "healed": 0,
+      "misses": 5,
+      "blocks": 0,
+      "effectiveDamagePerSecond": 23.991446899501064,
+      "healingPerSecond": 0
+    },
+    {
+      "seed": 1,
+      "classes": [
+        "spearman",
+        "healer"
+      ],
+      "seconds": 37.800000000000004,
+      "finished": true,
+      "winner": "red",
+      "damage": 1346.8182084684581,
+      "healed": 750.8005093534143,
+      "misses": 14,
+      "blocks": 0,
+      "effectiveDamagePerSecond": 35.63011133514439,
+      "healingPerSecond": 19.86244733739191
+    },
+    {
+      "seed": 1,
+      "classes": "mixed",
+      "seconds": 21.5,
+      "finished": true,
+      "winner": "red",
+      "damage": 4061.123376623375,
+      "healed": 453.91676505312876,
+      "misses": 30,
+      "blocks": 12,
+      "effectiveDamagePerSecond": 188.8894593778314,
+      "healingPerSecond": 21.11240767688971
+    },
+    {
+      "seed": 77,
+      "classes": [
+        "spearman"
+      ],
+      "seconds": 15.200000000000001,
+      "finished": true,
+      "winner": "blue",
+      "damage": 342.6086956521739,
+      "healed": 0,
+      "misses": 3,
+      "blocks": 0,
+      "effectiveDamagePerSecond": 22.540045766590385,
+      "healingPerSecond": 0
+    },
+    {
+      "seed": 77,
+      "classes": [
+        "spearman",
+        "healer"
+      ],
+      "seconds": 25.55,
+      "finished": true,
+      "winner": "red",
+      "damage": 939.5244507960933,
+      "healed": 529.896132212023,
+      "misses": 10,
+      "blocks": 0,
+      "effectiveDamagePerSecond": 36.771994160316765,
+      "healingPerSecond": 20.73957464626313
+    },
+    {
+      "seed": 77,
+      "classes": "mixed",
+      "seconds": 18.3,
+      "finished": true,
+      "winner": "red",
+      "damage": 3910.0129599567063,
+      "healed": 393.25468975468976,
+      "misses": 39,
+      "blocks": 12,
+      "effectiveDamagePerSecond": 213.66191038014787,
+      "healingPerSecond": 21.48932730899944
+    },
+    {
+      "seed": 20261210,
+      "classes": [
+        "spearman"
+      ],
+      "seconds": 11.200000000000001,
+      "finished": true,
+      "winner": "blue",
+      "damage": 267.6521739130435,
+      "healed": 0,
+      "misses": 4,
+      "blocks": 0,
+      "effectiveDamagePerSecond": 23.89751552795031,
+      "healingPerSecond": 0
+    },
+    {
+      "seed": 20261210,
+      "classes": [
+        "spearman",
+        "healer"
+      ],
+      "seconds": 24.6,
+      "finished": true,
+      "winner": "blue",
+      "damage": 980.6407226222534,
+      "healed": 515.5102878396452,
+      "misses": 8,
+      "blocks": 0,
+      "effectiveDamagePerSecond": 39.86344400903469,
+      "healingPerSecond": 20.955702757709155
+    },
+    {
+      "seed": 20261210,
+      "classes": "mixed",
+      "seconds": 17.75,
+      "finished": true,
+      "winner": "red",
+      "damage": 3841.1063316477002,
+      "healed": 404.8777056277057,
+      "misses": 27,
+      "blocks": 7,
+      "effectiveDamagePerSecond": 216.40035671254648,
+      "healingPerSecond": 22.810011584659478
+    },
+    {
+      "seed": 1,
+      "classes": "2 spearmen + 1 healer",
+      "seconds": 19.25,
+      "finished": true,
+      "winner": "red",
+      "damage": 634.1592920353982,
+      "healed": 170,
+      "misses": 10,
+      "blocks": 0,
+      "effectiveDamagePerSecond": 32.94333984599471,
+      "healingPerSecond": 8.831168831168831
+    },
+    {
+      "seed": 77,
+      "classes": "2 spearmen + 1 healer",
+      "seconds": 21.1,
+      "finished": true,
+      "winner": "blue",
+      "damage": 587.7391304347825,
+      "healed": 267.5652173913044,
+      "misses": 7,
+      "blocks": 0,
+      "effectiveDamagePerSecond": 27.85493509169585,
+      "healingPerSecond": 12.680815990109211
+    },
+    {
+      "seed": 20261210,
+      "classes": "2 spearmen + 1 healer",
+      "seconds": 18.25,
+      "finished": true,
+      "winner": "blue",
+      "damage": 566.2785686802615,
+      "healed": 158.62639476721816,
+      "misses": 6,
+      "blocks": 0,
+      "effectiveDamagePerSecond": 31.02896266741159,
+      "healingPerSecond": 8.691857247518803
+    },
+    {
+      "seed": 1,
+      "classes": "3 spearmen + 3 healers",
+      "seconds": 253.05,
+      "finished": true,
+      "winner": "blue",
+      "damage": 11344.161673903842,
+      "healed": 10764.161673903869,
+      "misses": 142,
+      "blocks": 0,
+      "effectiveDamagePerSecond": 44.829724062058254,
+      "healingPerSecond": 42.53768691524943
+    },
+    {
+      "seed": 77,
+      "classes": "3 spearmen + 3 healers",
+      "seconds": 40.550000000000004,
+      "finished": true,
+      "winner": "blue",
+      "damage": 2116.5807178585173,
+      "healed": 1622.866432144231,
+      "misses": 30,
+      "blocks": 0,
+      "effectiveDamagePerSecond": 52.196811784427055,
+      "healingPerSecond": 40.021367007256
+    },
+    {
+      "seed": 20261210,
+      "classes": "3 spearmen + 3 healers",
+      "seconds": 39.050000000000004,
+      "finished": true,
+      "winner": "blue",
+      "damage": 2027.4047160995988,
+      "healed": 1547.4047160995985,
+      "misses": 18,
+      "blocks": 0,
+      "effectiveDamagePerSecond": 51.918174548005084,
+      "healingPerSecond": 39.6262411293111
+    }
+  ],
+  "schedules": [
+    {
+      "hz": 30,
+      "identical": true
+    },
+    {
+      "hz": 60,
+      "identical": true
+    },
+    {
+      "hz": 144,
+      "identical": true
+    }
+  ],
+  "campaign": [
+    {
+      "battle": 1,
+      "seconds": 7.7,
+      "winner": "blue",
+      "bought": true,
+      "rosterSize": 16,
+      "gold": 45,
+      "level": 2
+    },
+    {
+      "battle": 2,
+      "seconds": 10.200000000000001,
+      "winner": "blue",
+      "bought": true,
+      "rosterSize": 19,
+      "gold": 120,
+      "level": 3
+    },
+    {
+      "battle": 3,
+      "seconds": 15.3,
+      "winner": "blue",
+      "bought": true,
+      "rosterSize": 22,
+      "gold": 305,
+      "level": 6
+    }
+  ]
+}

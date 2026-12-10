@@ -1,0 +1,113 @@
+{
+  "result": "PASS",
+  "browser": "158.0.8127.109",
+  "checks": [
+    "faction choice, no prebuilt army, three free chests / three cards / one choice, permanent recruits",
+    "real WebGL2, start, pause/resume, first victory, live kill gold and experience / hero level",
+    "purchase and choose during automatic combat: time advances, existing runtime count unchanged",
+    "three renderer generations; previous WebGL contexts released; pagehide destroys active context and canvas",
+    "three sequential actual battles, persistence, tab close/reopen restores gold, Hero, roster IDs, chests, progress",
+    "reload during combat records defeat and restores all purchased warriors",
+    "real Chrome process close/relaunch with the same on-disk temporary profile restores the verified game save",
+    "main progression scenario real picking / persistent stats and camera drag / wheel"
+  ],
+  "measurements": [
+    {
+      "name": "100 per side, main campaign UI + persistence, real roster performance fixture",
+      "fps": 60.00268168409762,
+      "p95Ms": 16.799999999999727,
+      "heapBytes": 16008369
+    },
+    {
+      "name": "200 per side, main campaign UI + persistence, real roster performance fixture",
+      "fps": 57.99141861088764,
+      "p95Ms": 16.799999999999727,
+      "heapBytes": 44998732
+    }
+  ],
+  "errors": [],
+  "webgl": {
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "error": 0
+  },
+  "startup": {
+    "sceneToFirstDrawMs": 36.900000005960464,
+    "navigation": [
+      {
+        "domContentLoadedEventEnd": 55,
+        "loadEventEnd": 55
+      }
+    ],
+    "scripts": [
+      {
+        "name": "http://127.0.0.1:4173/assets/index-CfdOwqMB.js",
+        "encodedBodySize": 1678
+      },
+      {
+        "name": "http://127.0.0.1:4173/assets/react-CSpvwnZg.js",
+        "encodedBodySize": 60200
+      },
+      {
+        "name": "http://127.0.0.1:4173/assets/App-boBGND78.js",
+        "encodedBodySize": 39941
+      },
+      {
+        "name": "http://127.0.0.1:4173/assets/three-DNPEKKT2.js",
+        "encodedBodySize": 132562
+      }
+    ]
+  },
+  "campaign": {
+    "battles": [
+      {
+        "id": "encounter:rus:0:persistent:18",
+        "winner": "blue",
+        "reason": "elimination"
+      },
+      {
+        "id": "encounter:rus:1:persistent:23",
+        "winner": "blue",
+        "reason": "elimination"
+      },
+      {
+        "id": "encounter:rus:2:persistent:36",
+        "winner": "blue",
+        "reason": "elimination"
+      }
+    ],
+    "units": 14,
+    "gold": 375,
+    "hero": {
+      "level": 6,
+      "xp": 10,
+      "talentPoints": 5,
+      "levelHistory": [
+        {
+          "level": 2,
+          "rewardId": "encounter:rus:0:persistent:18:kill:persistent:20"
+        },
+        {
+          "level": 3,
+          "rewardId": "encounter:rus:1:persistent:23:kill:persistent:29"
+        },
+        {
+          "level": 4,
+          "rewardId": "encounter:rus:2:persistent:36:kill:persistent:41"
+        },
+        {
+          "level": 5,
+          "rewardId": "encounter:rus:2:persistent:36:kill:persistent:43"
+        },
+        {
+          "level": 6,
+          "rewardId": "campaign:rus:0"
+        }
+      ]
+    }
+  },
+  "resourceLifecycle": {
+    "contexts": 3,
+    "destroyedPreviousContexts": 2
+  }
+}

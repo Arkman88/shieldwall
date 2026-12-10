@@ -1,3 +1,4 @@
+import { usesArmyRules } from '../rules/usesArmyRules'
 import { updateContactKnockback } from '../combat/updateContactKnockback'
 import { type UnitState } from '../entities/units/unitState'
 import { type SimulationContext } from './simulationContext'
@@ -11,7 +12,7 @@ import { updateUnitStep } from './updateUnitStep'
 export const simulationStep = (context: SimulationContext, dt: number, observer?: SimulationObserver): void => {
   context.elapsed += dt
   tacticalTick(context, observer)
-  if (context.config.armySetup.mode === 'prepared' && context.config.armySetup.ruleset === 'army-v1') {
+  if (context.config.armySetup.mode === 'prepared' && usesArmyRules(context.config.armySetup.ruleset)) {
     updateContactKnockback(context, observer)
   }
   updateBattleGroups(context, dt)

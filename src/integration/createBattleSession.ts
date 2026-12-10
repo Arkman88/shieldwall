@@ -78,6 +78,20 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
   }
   const observer: SimulationObserver = {
     ...diagnostics.observer,
+    onDefense: (unit, target, event, amount) => {
+      combat.damage += event === 'reflection' ? amount : 0
+      log(`${event === 'miss' ? 'ПРОМАХ / УКЛОНЕНИЕ' : event === 'block' ? 'БЛОК' : 'ОТРАЖЕНИЕ'} · #${unit.id} → #${target.id} · ${amount.toFixed(1)}`)
+    },
+    onKill: (unit, target) => {
+      diagnostics.observer.onKill?.(unit, target)
+      if (target.side === 'red' && armyController?.battleId !== undefined) {
+        const participant = armyController.getParticipant(armyController.battleId, target.id)
+
+        if (participant !== undefined) {
+          config.onRewardKill?.(armyController.battleId, participant.unitInstanceId)
+        }
+      }
+    },
     onDamage: (unit, target, outcome) => {
       combat.damage += outcome.actual
       combat.critical += Number(outcome.critical)
@@ -138,7 +152,11 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
     }
     if (finishPending) {
       if (armyController?.battleId !== undefined) {
-        armyController.finalize(armyController.battleId)
+        const result = armyController.finalize(armyController.battleId)
+
+        if (result !== undefined) {
+          config.onResult?.(result)
+        }
         runner.pause()
       }
       finishPending = false
@@ -146,7 +164,7 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
     }
   } })
   const store = createBattleStore(snapshot())
-  const battleRenderer = createBattleRenderer({ container, simulationView: createSimulationRenderView(context), onUnitSelect: selectUnit, getVisualDefinition: armyController?.getVisualDefinition })
+  const battleRenderer = createBattleRenderer({ container, simulationView: createSimulationRenderView(context), onUnitSelect: selectUnit, getVisualDefinition: armyController?.getVisualDefinition, battlefieldArena: config.armyBattle?.playtest?.ruleset === 'army-progression-v1' ? config.armyBattle.arena : undefined })
   const reset = (nextConfig: BattleConfig = { armySize: context.config.armySize }): void => {
     if (disposed === false) {
       selectedId = null
@@ -160,7 +178,11 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
         if (config.armyBattle.playtest === undefined) {
           armyController.discard(armyController.battleId!)
         } else if (armyController.state !== 'settled') {
-          armyController.finalize(armyController.battleId!, 'abandoned')
+          const result = armyController.finalize(armyController.battleId!, 'abandoned')
+
+          if (result !== undefined) {
+            config.onResult?.(result)
+          }
         }
         const next = armyController.prepare({ ...config.armyBattle, battleId: `battle-${crypto.randomUUID()}` })
 
@@ -193,7 +215,11 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
       getBattleResult: () => armyController.result,
       abandonArmyBattle: () => {
         if (disposed === false && ['prepared', 'running', 'finish-requested'].includes(armyController.state)) {
-          armyController.finalize(armyController.battleId!, 'abandoned')
+          const result = armyController.finalize(armyController.battleId!, 'abandoned')
+
+          if (result !== undefined) {
+            config.onResult?.(result)
+          }
           context.finished = true
           context.winner = 'red'
           runner.pause()

@@ -1,3 +1,4 @@
+import { ProgressionApp } from './ProgressionApp'
 import { createArmyV1Scenario } from '../integration/createArmyV1Scenario'
 import { createArmyTechnicalScenario } from '../integration/createArmyTechnicalScenario'
 import { useEffect, useRef, useState } from 'react'
@@ -5,7 +6,7 @@ import { createBattleSession } from '../integration/createBattleSession'
 import { type BattleSession } from '../integration/battleSessionTypes'
 import { BattleScreen } from '../ui/components/BattleScreen'
 
-export const App = () => {
+const LegacyApp = () => {
   const container = useRef<HTMLDivElement>(null)
   const [session, setSession] = useState<BattleSession | null>(null)
 
@@ -35,3 +36,5 @@ export const App = () => {
     <footer>SHIELDWALL · REACT + TYPESCRIPT + THREE.JS · SIMULATION CORE</footer>
   </div>
 }
+
+export const App = () => new URLSearchParams(window.location.search).has('scenario') ? <LegacyApp /> : <ProgressionApp />

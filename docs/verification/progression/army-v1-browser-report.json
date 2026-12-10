@@ -1,0 +1,100 @@
+{
+  "result": "PASS",
+  "browser": "158.0.8127.109",
+  "checks": [
+    "production army-v1, 200 warriors, real WebGL, manual start and no speed control",
+    "real picking, changing selection, faction/class/persistent ID/individual stats",
+    "drag and wheel change camera image",
+    "pause/resume and automatic elimination/settlement: 39 / 200",
+    "next battle uses changed armies: 139 / 139; abandon settles defeat",
+    "pagehide disposes scene/canvas/all tracked WebGL resources"
+  ],
+  "measurements": [
+    {
+      "name": "200 warriors paused",
+      "frames": 180,
+      "averageFPS": 60.00268168409761,
+      "meanFrameMs": 16.66592178770949,
+      "p95FrameMs": 16.700000000000273,
+      "heapBytes": 17976655,
+      "gpu": {
+        "Buffer": 130,
+        "Texture": 7,
+        "Program": 4,
+        "Framebuffer": 4,
+        "Renderbuffer": 0,
+        "VertexArray": 35
+      }
+    },
+    {
+      "name": "200 warriors running, first battle",
+      "frames": 180,
+      "averageFPS": 60.00268168409764,
+      "meanFrameMs": 16.66592178770949,
+      "p95FrameMs": 16.799999999999272,
+      "heapBytes": 33028994,
+      "gpu": {
+        "Buffer": 142,
+        "Texture": 7,
+        "Program": 4,
+        "Framebuffer": 4,
+        "Renderbuffer": 0,
+        "VertexArray": 39
+      }
+    },
+    {
+      "name": "next battle with retained victory losses",
+      "frames": 180,
+      "averageFPS": 60.002681684097595,
+      "meanFrameMs": 16.6659217877095,
+      "p95FrameMs": 16.799999999999272,
+      "heapBytes": 29102973,
+      "gpu": {
+        "Buffer": 122,
+        "Texture": 7,
+        "Program": 4,
+        "Framebuffer": 4,
+        "Renderbuffer": 0,
+        "VertexArray": 34
+      }
+    }
+  ],
+  "errors": [],
+  "startup": {
+    "firstRenderedFrameMs": 449.70000000298023,
+    "contextToFirstFrameMs": 65.20000000298023,
+    "navigation": [
+      {
+        "domContentLoadedEventEnd": 34.79999999701977,
+        "loadEventEnd": 34.79999999701977,
+        "transferSize": 748
+      }
+    ],
+    "resources": [
+      {
+        "name": "http://127.0.0.1:4173/assets/index-jux3hv08.js",
+        "transferSize": 1978,
+        "encodedBodySize": 1678
+      },
+      {
+        "name": "http://127.0.0.1:4173/assets/react-CSpvwnZg.js",
+        "transferSize": 60500,
+        "encodedBodySize": 60200
+      },
+      {
+        "name": "http://127.0.0.1:4173/assets/App-CwI7m2ZX.js",
+        "transferSize": 38781,
+        "encodedBodySize": 38481
+      },
+      {
+        "name": "http://127.0.0.1:4173/assets/three-DNPEKKT2.js",
+        "transferSize": 132862,
+        "encodedBodySize": 132562
+      }
+    ]
+  },
+  "webgl": {
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)"
+  }
+}

@@ -1,9 +1,10 @@
+import { usesArmyRules } from '../rules/usesArmyRules'
 import { resolveUnitDefinition } from '../definitions/resolveUnitDefinition'
 import { type UnitState } from '../entities/units/unitState'
 import { type SimulationContext } from '../core/simulationContext'
 
 export const targetSelection = ({ unitById, config: { unitDefinitions, behaviorDefinitions, armySetup } }: SimulationContext, { targetId, side, kind, x, z, definition }: UnitState, enemies: UnitState[], groupCombatActive: boolean): UnitState | null => {
-  const armyV1 = armySetup.mode === 'prepared' && armySetup.ruleset === 'army-v1'
+  const armyV1 = armySetup.mode === 'prepared' && usesArmyRules(armySetup.ruleset)
   const currentCandidate = targetId === null ? null : unitById.get(targetId)
   const current = currentCandidate && currentCandidate.alive && currentCandidate.side !== side ? currentCandidate : null
   const acquireDistance = armyV1 ? Infinity : behaviorDefinitions[kind]!.targeting === 'standoff'

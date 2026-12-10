@@ -2,7 +2,7 @@ import { type PrepareBattleInput, type BattleResult } from '../game/battles/batt
 import { type UnitDefinition } from '../simulation/definitions/unitDefinition'
 import { type ArmyProfile } from '../game/army/armyTypes'
 export type BattleSpeed = 1 | 2 | 4
-export type BattleConfig = { armySize: number; armyBattle?: PrepareBattleInput }
+export type BattleConfig = { armySize: number; armyBattle?: PrepareBattleInput; onRewardKill?: (battleId: string, unitInstanceId: string) => void; onResult?: (result: BattleResult) => void }
 export type ArmySnapshot = { alive: number; total: number; hp: number; maxHp: number }
 export type UnitSnapshot = {
   faction?: string; className?: string; persistentId?: string; stats?: Readonly<UnitDefinition>

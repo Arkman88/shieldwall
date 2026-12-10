@@ -1,3 +1,4 @@
+import { usesArmyRules } from '../rules/usesArmyRules'
 import { resolveUnitDefinition } from '../definitions/resolveUnitDefinition'
 import { type UnitState } from '../entities/units/unitState'
 import { type SimulationContext } from '../core/simulationContext'
@@ -18,7 +19,7 @@ export const collectVisible = (
   const { hexSize, spatialCellSize, unitDefinitions } = config
   const def = resolveUnitDefinition({ kind, definition }, unitDefinitions)
   const center = worldToAxial(x, z, config)
-  const armyV1 = config.armySetup.mode === 'prepared' && config.armySetup.ruleset === 'army-v1'
+  const armyV1 = config.armySetup.mode === 'prepared' && usesArmyRules(config.armySetup.ruleset)
   const vision = armyV1 ? Math.max(def.vision, def.range + (context.maximumUnitRadius ?? 0) * .45, def.healRange ?? 0) : def.vision
   const radius = Math.ceil(vision / (hexSize * 1.5))
   const enemies: UnitState[] = []

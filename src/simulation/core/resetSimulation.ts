@@ -1,3 +1,4 @@
+import { usesArmyRules } from '../rules/usesArmyRules'
 import { cloneArmySetup } from '../setup/cloneArmySetup'
 import { validatePreparedSetup } from '../setup/validatePreparedSetup'
 import { type SimulationSetupResult } from '../setup/armySetup'
@@ -36,7 +37,7 @@ export const resetSimulation = (context: SimulationContext, { behaviorDefinition
   context.unitById = new Map(context.units.map(u => [u.id, u]))
   context.tacticalSpatialIndex = buildSpatialIndex(context.units, spatialCellSize)
   if (armySetup.mode === 'prepared') {
-    if (armySetup.ruleset === 'army-v1') {
+    if (usesArmyRules(armySetup.ruleset)) {
       context.randomState = armySetup.seed! >>> 0
       context.maximumUnitRadius = context.units.reduce((maximum, unit) => Math.max(maximum, unit.definition!.radius), 0)
     } else {

@@ -10,6 +10,11 @@ export const UnitInspector = ({ unit, session }: UnitInspectorProps) => (
       Команда: {unit.side === 'blue' ? 'синяя' : 'красная'}<br />
       Здоровье: {Math.round(unit.hp)} / {unit.maxHp}<br />
       {unit.stats !== undefined && <dl className="unit-stats">
+        {unit.stats.strength !== undefined && <><dt>Сила / ловкость / удача</dt><dd>{unit.stats.strength} / {unit.stats.agility} / {unit.stats.luck}</dd>
+          <dt>Точность / попадание</dt><dd>+{unit.stats.accuracyBonus} / +{unit.stats.hitChanceBonus}</dd>
+          <dt>Уклонение</dt><dd>{((unit.stats.evasionChance ?? 0) * 100).toFixed(0)}% + {((unit.stats.evasionBonus ?? 0) * 100).toFixed(0)}%</dd>
+          <dt>Блок / снижение</dt><dd>{((unit.stats.blockChance ?? 0) * 100).toFixed(0)}% / {((unit.stats.blockReduction ?? 0) * 100).toFixed(0)}%</dd>
+          <dt>Отражение / доля</dt><dd>{((unit.stats.reflectionChance ?? 0) * 100).toFixed(0)}% / {((unit.stats.reflectionRatio ?? 0) * 100).toFixed(0)}%</dd></>}
         <dt>Физ. / маг. урон</dt><dd>{unit.stats.dmg} / {unit.stats.magicDmg ?? 0}</dd>
         <dt>Броня / маг. защита</dt><dd>{unit.stats.armor ?? 0} / {unit.stats.magicResistance ?? 0}</dd>
         <dt>Пробивание физ. / маг.</dt><dd>{unit.stats.armorPenetration ?? 0} / {unit.stats.magicPenetration ?? 0}</dd>

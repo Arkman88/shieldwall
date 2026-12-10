@@ -12,9 +12,9 @@ import { type SimulationRenderView } from './simulationRenderView'
 
 const MIN_FIELD_ASPECT = 1.5
 
-export const createBattleRenderer = ({ container, simulationView, onUnitSelect, getVisualDefinition }: BattleRendererInput): BattleRenderer => {
+export const createBattleRenderer = ({ container, simulationView, onUnitSelect, getVisualDefinition, battlefieldArena }: BattleRendererInput): BattleRenderer => {
   const resources = createResourceManager()
-  const sceneOwner = createBattleScene({ container, resources })
+  const sceneOwner = createBattleScene({ container, resources, battlefieldArena })
   const { scene, camera, renderer } = sceneOwner
   const units = createUnitRenderer({ scene, resources, getVisualDefinition })
   const selectionRenderer = createSelectionRenderer({ scene, resources })

@@ -27,7 +27,7 @@ export type PreparedGroupSetup = {
 }
 export type PreparedArmySetup = {
   mode: 'prepared'
-  ruleset: 'legacy-prototype' | 'army-v1'
+  ruleset: 'legacy-prototype' | 'army-v1' | 'army-progression-v1'
   seed?: number
   sides: Record<Side, { groups: readonly PreparedGroupSetup[] }>
 }

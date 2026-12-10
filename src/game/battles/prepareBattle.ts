@@ -1,3 +1,4 @@
+import { resolveProgressionBase } from '../progression/resolveProgressionBase'
 import { armyV1Rules } from '../../simulation/rules/armyV1Rules'
 import { defaultSimulationConfig } from '../balance/defaultSimulationConfig'
 import { factions } from '../../data/factions/factions'
@@ -8,7 +9,7 @@ import { type UnitDefinition } from '../../simulation/definitions/unitDefinition
 
 export const prepareBattle = ({ profile, battleId, blueArmyId, redArmyId, arena, technical, playtest }: PrepareBattleInput): PreparationResult => {
   const issues: PreparationIssue[] = []
-  const battle: PreparedBattle = { battleId, setup: { mode: 'prepared', ruleset: playtest === undefined ? 'legacy-prototype' : 'army-v1', ...(playtest === undefined ? {} : { seed: playtest.seed }), sides: { blue: { groups: [] }, red: { groups: [] } } }, armyRevisions: [], participants: [], groups: [] }
+  const battle: PreparedBattle = { battleId, setup: { mode: 'prepared', ruleset: playtest === undefined ? 'legacy-prototype' : playtest.ruleset ?? 'army-v1', ...(playtest === undefined ? {} : { seed: playtest.seed }), sides: { blue: { groups: [] }, red: { groups: [] } } }, armyRevisions: [], participants: [], groups: [] }
   const positions: { armyId: string; unitInstanceId: string; x: number; z: number; radius: number }[] = []
   const persistentIds = new Set<string>()
 
@@ -59,7 +60,7 @@ export const prepareBattle = ({ profile, battleId, blueArmyId, redArmyId, arena,
                   }
                 }
                 for (const stat of ['evasionChance', 'blockChance', 'blessingPower', 'abilityCooldownSeconds'] as const) {
-                  if ((definition.baseStats[stat] ?? 0) > 0 || unit.individualModifiers.some(modifier => modifier.stat === stat && modifier.value !== 0)) {
+                  if ((playtest.ruleset !== 'army-progression-v1' || stat === 'blessingPower' || stat === 'abilityCooldownSeconds') && ((definition.baseStats[stat] ?? 0) > 0 || unit.individualModifiers.some(modifier => modifier.stat === stat && modifier.value !== 0))) {
                     issue('unsupported-capability', stat)
                   }
                 }
@@ -77,7 +78,7 @@ export const prepareBattle = ({ profile, battleId, blueArmyId, redArmyId, arena,
                 }
               }
               try {
-                stats = resolveEffectiveStats({ baseStats: definition.baseStats, factionModifiers: faction.combatModifiers, individualModifiers: unit.individualModifiers, technicalStats: technicalStats === undefined ? undefined : { radius: technicalStats.radius, vision: technicalStats.vision } })
+                stats = resolveEffectiveStats({ baseStats: playtest?.ruleset === 'army-progression-v1' ? resolveProgressionBase(definition) : definition.baseStats, factionModifiers: faction.combatModifiers, individualModifiers: unit.individualModifiers, talentModifiers: roster.talentModifiers, technicalStats: technicalStats === undefined ? undefined : { radius: technicalStats.radius, vision: technicalStats.vision } })
               } catch (error) {
                 issue('unresolved-stat', String(error))
               }

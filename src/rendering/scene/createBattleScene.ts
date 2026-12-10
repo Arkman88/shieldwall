@@ -2,9 +2,9 @@ import { Color, DirectionalLight, HemisphereLight, PCFSoftShadowMap, Perspective
 import { createBattlefield } from './createBattlefield'
 import { type ResourceManager } from '../resources/resourceManager'
 
-type BattleSceneInput = { container: HTMLElement; resources: ResourceManager }
+type BattleSceneInput = { container: HTMLElement; resources: ResourceManager; battlefieldArena?: { x: number; z: number } }
 
-export const createBattleScene = ({ container, resources }: BattleSceneInput) => {
+export const createBattleScene = ({ container, resources, battlefieldArena }: BattleSceneInput) => {
   const scene = new Scene()
   const camera = new PerspectiveCamera(43, 1, .1, 180)
   const renderer = new WebGLRenderer({ antialias: true })
@@ -22,7 +22,7 @@ export const createBattleScene = ({ container, resources }: BattleSceneInput) =>
   sun.position.set(-13, 28, 16)
   sun.castShadow = true
   scene.add(sun)
-  createBattlefield(scene)
+  createBattlefield(scene, battlefieldArena)
   environment.trackTree(scene)
   return { scene, camera, renderer, dispose: () => {
     // LightShadow owns lazily allocated shadow render targets.
