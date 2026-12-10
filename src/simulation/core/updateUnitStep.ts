@@ -1,3 +1,4 @@
+import { resolveUnitDefinition } from '../definitions/resolveUnitDefinition'
 import { type UnitState } from '../entities/units/unitState'
 import { type SimulationContext } from './simulationContext'
 import { resolveMovementTarget } from '../behavior/resolveMovementTarget'
@@ -14,18 +15,21 @@ import { type SimulationObserver } from '../observation/simulationObserver'
 
 export const updateUnitStep = (context: SimulationContext, u: UnitState, dt: number, observer?: SimulationObserver): void => {
   if (u.alive) {
-    const def = context.config.unitDefinitions[u.kind]!
+    const def = resolveUnitDefinition(u, context.config.unitDefinitions)
 
     u.diagnostic.stepX = u.x
     u.diagnostic.stepZ = u.z
     u.diagnostic.movementRequested = false
     u.diagnostic.movementBlockReason = 'none'
     u.diagnostic.decisionReason = 'idle'
+    if (u.healCooldown !== undefined) {
+      u.healCooldown = Math.max(0, u.healCooldown - dt)
+    }
     u.cooldown = Math.max(0, u.cooldown - dt)
     u.attackFlash = Math.max(0, u.attackFlash - dt)
     const target = resolveMovementTarget(context, u, observer)
 
-    if (target && Math.hypot(target.x - u.x, target.z - u.z) <= def.range + context.config.unitDefinitions[target.kind]!.radius * .45) {
+    if (target && Math.hypot(target.x - u.x, target.z - u.z) <= def.range + resolveUnitDefinition(target, context.config.unitDefinitions).radius * .45) {
       if (u.diagnostic.holdingAttackRange === false) {
         observer?.onAttackStop?.(u)
       }
@@ -63,7 +67,7 @@ export const updateUnitStep = (context: SimulationContext, u: UnitState, dt: num
         .filter(a => a.alive && a.side === u.side && a.id !== u.id && a.hp < a.max - 1)
         .sort((a, b) => Math.hypot(a.x - u.x, a.z - u.z) - Math.hypot(b.x - u.x, b.z - u.z))[0]
 
-      if (ally && Math.hypot(ally.x - u.x, ally.z - u.z) < 2.0 && u.cooldown <= 0) {
+      if (ally && Math.hypot(ally.x - u.x, ally.z - u.z) < (u.definition === undefined ? 2 : def.healRange ?? 2) && (u.healCooldown ?? u.cooldown) <= 0) {
         const amount = tryHeal(u, ally, def, observer)
 
         if (amount !== null) {

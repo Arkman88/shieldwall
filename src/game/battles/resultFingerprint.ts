@@ -1,0 +1,3 @@
+import { type BattleResult } from './battleTypes'
+
+export const resultFingerprint = ({ battleId, gameDataVersion, winner, reason, armyRevisions, participants }: BattleResult): string => JSON.stringify({ battleId, gameDataVersion, winner, reason, armyRevisions: [...armyRevisions].sort((a, b) => a.armyId.localeCompare(b.armyId)).map(({ armyId, rosterRevision, formationRevision }) => [armyId, rosterRevision, formationRevision]), participants: [...participants].sort((a, b) => a.runtimeId - b.runtimeId).map(({ armyId, unitInstanceId, side, runtimeId, alive, hp, maxHp }) => [armyId, unitInstanceId, side, runtimeId, alive, hp, maxHp]) })

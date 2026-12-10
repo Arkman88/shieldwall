@@ -1,3 +1,4 @@
+import { resolveUnitDefinition } from '../definitions/resolveUnitDefinition'
 import { type UnitState } from '../entities/units/unitState'
 import { type SimulationContext } from '../core/simulationContext'
 import { planMovementRoute } from '../movement/navigation/planMovementRoute'
@@ -37,7 +38,7 @@ export const decide = (context: SimulationContext, unit: UnitState, observer?: B
           const target = targetSelection(context, unit, enemies, groupCombatActive)
 
           if (target) {
-            unit.diagnostic.lastDecision = Math.hypot(target.x - unit.x, target.z - unit.z) <= context.config.unitDefinitions[unit.kind]!.range + context.config.unitDefinitions[target.kind]!.radius * .45
+            unit.diagnostic.lastDecision = Math.hypot(target.x - unit.x, target.z - unit.z) <= resolveUnitDefinition(unit, context.config.unitDefinitions).range + resolveUnitDefinition(target, context.config.unitDefinitions).radius * .45
               ? 'holding_attack_range' : 'approaching'
             unit.targetId = target.id
             targetMemory(context, unit, target)

@@ -1,3 +1,4 @@
+import { createArmyBattleController } from './createArmyBattleController'
 import { createBattleRenderer } from '../rendering/core/createBattleRenderer'
 import { createSimulation } from '../simulation/core/createSimulation'
 import { resetSimulation } from '../simulation/core/resetSimulation'
@@ -15,7 +16,14 @@ type BattleSessionInput = { container: HTMLElement; config?: BattleConfig }
 
 // The only composition root. React owns this session; the session owns all systems.
 export const createBattleSession = ({ container, config = { armySize: 20 } }: BattleSessionInput): BattleSession => {
-  const context = createSimulation({ ...defaultSimulationConfig, ...config })
+  const armyController = config.armyBattle === undefined ? undefined : createArmyBattleController(config.armyBattle)
+  const preparation = armyController?.prepare()
+  const context = (() => {
+    if (preparation !== undefined && preparation.ok === false) {
+      throw new Error(JSON.stringify(preparation.issues))
+    }
+    return armyController?.context ?? createSimulation({ ...defaultSimulationConfig, ...config })
+  })()
   const messages: { id: number; text: string }[] = []
   let messageId = 0
   let selectedId: number | null = null
@@ -31,9 +39,17 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
     messages.length = Math.min(messages.length, 16)
   }
   const diagnostics = createDiagnosticCollector({ context, getSpeed: () => runner.clock.simulationSpeed })
-  const snapshot = (): BattleSnapshot => createBattleSnapshot({
-    context, paused: runner.clock.paused, speed: runner.clock.simulationSpeed,
-    debug, selectedId, selectedGroupId, messages, counters: diagnostics.counters
+  const snapshot = (): BattleSnapshot => ({
+    ...createBattleSnapshot({
+      context, paused: runner.clock.paused, speed: runner.clock.simulationSpeed,
+      debug, selectedId, selectedGroupId, messages, counters: diagnostics.counters
+    }),
+    ...(armyController === undefined ? {} : {
+      armyBattle: {
+        battleId: armyController.battleId!, state: armyController.state,
+        result: armyController.result, technical: config.armyBattle?.technical !== undefined
+      }
+    })
   })
   const publish = (): void => {
     if (disposed === false) {
@@ -70,6 +86,9 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
       if (finishPending === false) {
         log(winner === 'blue' ? 'Победа синей армии' : 'Победа красной армии')
       }
+      if (armyController?.battleId !== undefined) {
+        armyController.requestFinish(armyController.battleId)
+      }
       finishPending = true
     },
     onStepCompleted: (_context, dt) => {
@@ -79,6 +98,7 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
     }
   }
   const runner = createSimulationRunner({ context, observer, onFrame: deltaSeconds => {
+    armyController?.synchronizeUpgrades()
     uiClock += deltaSeconds
     if (selectedId !== null && context.unitById.get(selectedId)?.alive !== true) {
       selectedId = null
@@ -93,12 +113,16 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
       }
     }
     if (finishPending) {
+      if (armyController?.battleId !== undefined) {
+        armyController.finalize(armyController.battleId)
+        runner.pause()
+      }
       finishPending = false
       publish()
     }
   } })
   const store = createBattleStore(snapshot())
-  const battleRenderer = createBattleRenderer({ container, simulationView: createSimulationRenderView(context), onUnitSelect: selectUnit })
+  const battleRenderer = createBattleRenderer({ container, simulationView: createSimulationRenderView(context), onUnitSelect: selectUnit, getVisualDefinition: armyController?.getVisualDefinition })
   const reset = (nextConfig: BattleConfig = { armySize: context.config.armySize }): void => {
     if (disposed === false) {
       selectedId = null
@@ -107,22 +131,66 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
       attackLogThrottle = 0
       messages.length = 0
       runner.reset()
-      resetSimulation(context, { ...context.config, ...nextConfig })
+      if (armyController !== undefined && config.armyBattle !== undefined) {
+        armyController.discard(armyController.battleId!)
+        const next = armyController.prepare({ ...config.armyBattle, battleId: `battle-${crypto.randomUUID()}` })
+
+        if (next.ok === false) {
+          runner.pause()
+          throw new Error(JSON.stringify(next.issues))
+        }
+        armyController.markRunning()
+      } else {
+        resetSimulation(context, { ...context.config, ...nextConfig })
+      }
       battleRenderer.setSelectedUnit(null)
       battleRenderer.reset()
       diagnostics.reset()
-      log(`Начался бой ${nextConfig.armySize} на ${nextConfig.armySize}. Групповое наступление + индивидуальный бой.`)
+      log(armyController === undefined ? `Начался бой ${nextConfig.armySize} на ${nextConfig.armySize}. Групповое наступление + индивидуальный бой.` : 'Начался следующий технический бой Руси против Орды.')
       publish()
     }
   }
 
   diagnostics.reset()
-  log(`Начался бой ${config.armySize} на ${config.armySize}. Групповое наступление + индивидуальный бой.`)
+  log(armyController === undefined ? `Начался бой ${config.armySize} на ${config.armySize}. Групповое наступление + индивидуальный бой.` : 'Русь против Орды: технический сценарий с нейтральными правилами.')
   publish()
   return {
     subscribe: store.subscribe, getSnapshot: store.getSnapshot,
+    ...(armyController === undefined ? {} : {
+      getArmyProfile: () => structuredClone(armyController.profile),
+      getBattleResult: () => armyController.result,
+      abandonArmyBattle: () => {
+        if (disposed === false && ['prepared', 'running', 'finish-requested'].includes(armyController.state)) {
+          armyController.finalize(armyController.battleId!, 'abandoned')
+          context.finished = true
+          context.winner = 'red'
+          runner.pause()
+          publish()
+        }
+      },
+      nextArmyBattle: (battleId: string) => {
+        if (config.armyBattle !== undefined && disposed === false) {
+          const next = armyController.prepare({ ...config.armyBattle, battleId })
+
+          if (next.ok) {
+            runner.reset()
+            selectedId = null
+            selectedGroupId = null
+            finishPending = false
+            battleRenderer.setSelectedUnit(null)
+            battleRenderer.reset()
+            diagnostics.reset()
+            armyController.markRunning()
+            publish()
+          } else {
+            throw new Error(JSON.stringify(next.issues))
+          }
+        }
+      }
+    }),
     start: () => {
       if (disposed === false) {
+        armyController?.markRunning()
         runner.start()
         battleRenderer.start()
       }
@@ -135,7 +203,9 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
     },
     resume: () => {
       if (disposed === false) {
-        runner.resume()
+        if (armyController === undefined || armyController.state === 'running' || armyController.state === 'prepared') {
+          runner.resume()
+        }
         publish()
       }
     },
@@ -172,6 +242,7 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
     },
     dispose: () => {
       if (disposed === false) {
+        armyController?.discard(armyController.battleId!)
         disposed = true
         runner.dispose()
         store.dispose()

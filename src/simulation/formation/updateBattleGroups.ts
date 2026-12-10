@@ -1,3 +1,4 @@
+import { resolveUnitDefinition } from '../definitions/resolveUnitDefinition'
 import { type UnitState } from '../entities/units/unitState'
 import { type SimulationContext } from '../core/simulationContext'
 import { buildSpatialIndex } from '../world/spatial/buildSpatialIndex'
@@ -29,14 +30,14 @@ export const updateBattleGroups = (context: SimulationContext, dt: number): void
           let approachReadyMembers = 0
 
           for (const member of members) {
-            const nearby = querySpatial(context, context.tacticalSpatialIndex, member.x, member.z, Math.max(8, context.config.unitDefinitions[member.kind]!.vision * .8))
+            const nearby = querySpatial(context, context.tacticalSpatialIndex, member.x, member.z, Math.max(8, resolveUnitDefinition(member, context.config.unitDefinitions).vision * .8))
             const enemies = nearby.filter(enemy => nearbyEnemyIds.has(enemy.id) && enemy.side !== group.side && enemy.alive)
 
             if (enemies.some(enemy => Math.hypot(enemy.x - member.x, enemy.z - member.z) < 4.6)) {
               engagedMembers++
             }
             // Approach range refreshes memory; only close contact of every member stops advance.
-            if (enemies.some(enemy => Math.hypot(enemy.x - member.x, enemy.z - member.z) <= Math.max(7.5, context.config.unitDefinitions[member.kind]!.vision * .8))) {
+            if (enemies.some(enemy => Math.hypot(enemy.x - member.x, enemy.z - member.z) <= Math.max(7.5, resolveUnitDefinition(member, context.config.unitDefinitions).vision * .8))) {
               approachReadyMembers++
             }
           }

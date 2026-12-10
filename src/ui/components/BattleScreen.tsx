@@ -10,14 +10,14 @@ type BattleScreenProps = { session: BattleSession }
 
 export const BattleScreen = ({ session }: BattleScreenProps) => {
   const snapshot = useBattleSnapshot(session)
-  const { paused, speed, debug, armySize, finished, winner, blue, red, selectedUnit, messages } = snapshot
+  const { paused, speed, debug, armySize, finished, winner, blue, red, selectedUnit, messages, armyBattle } = snapshot
   const status = finished ? (winner === 'blue' ? 'ПОБЕДА СИНИХ' : 'ПОБЕДА КРАСНЫХ') : paused ? 'ПАУЗА' : 'ИДЁТ СРАЖЕНИЕ'
 
   return <>
     <header>
-      <div className="brand"><b>SHIELDWALL</b><small>BATTLE ENGINE · DIAGNOSTICS 0.6.0</small></div>
+      <div className="brand"><b>SHIELDWALL</b><small>{armyBattle === undefined ? 'BATTLE ENGINE · DIAGNOSTICS 0.6.0' : 'РУСЬ ПРОТИВ ОРДЫ · ТЕХНИЧЕСКИЙ СЦЕНАРИЙ'}</small></div>
       <div className="status"><i /><span id="status" role="status">{status}</span></div>
-      <BattleControls session={session} paused={paused} speed={speed} debug={debug} armySize={armySize} />
+      <BattleControls session={session} paused={paused} speed={speed} debug={debug} armySize={armySize} armyMode={armyBattle !== undefined} />
     </header>
     <div className="team-tag blue">СИНЯЯ АРМИЯ <b id="blue-count">{blue.alive}</b></div>
     <div className="team-tag red">КРАСНАЯ АРМИЯ <b id="red-count">{red.alive}</b></div>

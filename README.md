@@ -146,3 +146,106 @@ Enable **Диагностика**, then click a living unit:
   любой атаки. `engaged` требует контакта всех живых участников и управляет остановкой
   якоря группы. Для дальнего боя используются отдельные `attacking` и
   `holdingAttackRange`; семантика и перемещение групп сохранены.
+
+## Постоянные армии Руси и Орды
+
+`npm run dev`, затем `/?scenario=army-technical` запускает две независимые постоянные
+армии через существующие BattleSession, Simulation Core, store и Renderer.
+Обычный URL сохраняет legacy-прототип. Это технический encounter, а не состав кампании:
+нейтральные бонусы, технические radius/vision из прототипа, существующий физический
+урон без расчёта защиты и критов. Лечение prepared-воинов использует отдельные 8 м / 1 с.
+
+`createArmyProfile` / `createArmyRoster` создают профиль и составы;
+`createArmyCommander` владеет наймом, группами, улучшениями и восстановлением.
+При найме вызывающая сторона передаёт генератор постоянных уникальных IDs.
+Новые группы и пополнения получают явное размещение: автоматическое распределение
+не вводится без согласованной формулы. Не назначенные в группы приобретения сохраняются
+в явной очереди размещения; подготовка требует разместить каждого из них. Неудачная подготовка возвращает все диагностики,
+не обрезает состав и не меняет roster.
+
+`createArmyBattleController` подготавливает обе стороны, связывает постоянные IDs с
+назначенными ядром runtime IDs, собирает результат после batch и применяет settlement
+с receipts обеих армий. `BattleSession.nextArmyBattle(battleId)` запускает следующий бой;
+`abandonArmyBattle()` применяет поражение. В техническом режиме существующий `reset()`
+делает discard. Результат доступен через `getBattleResult()` и snapshot/store;
+`getArmyProfile()` возвращает отдельную копию. Победа сохраняет погибших и восстанавливает
+выживших, поражение восстанавливает всех не retired. Повтор settlement не меняет армию.
+
+`serializeArmyProfile` и `parseArmyProfile` обеспечивают проверенный JSON round-trip
+вместе с receipts. Сохранение во время боя — межбоевой checkpoint с приобретениями,
+без потерь текущего runtime; точное продолжение незавершённого боя не поддерживается.
+Storage и localStorage не подключены.
+
+Каталог содержит все 20 строк Руси/Орды и 13 classId. Строки остаются `unmapped`,
+UNIT-001–007 — `approved`, UNIT-008 — `proposed`; бонусы фракций — `unconfirmed`.
+Полный игровой запуск возвращает `unapproved-content`, `unresolved-stat` и
+`unsupported-capability`: нужны утверждённые radius/vision, фракционные бонусы,
+формулы защиты, магии, критов/пробивания и параметры первого контакта конницы/пикинёров.
+Маги и классы с contact-knockback блокируются даже в техническом encounter.
+Live-изменение radius/vision пока возвращает отдельную ошибку.
+
+`npm run test:army` проверяет доменную модель, обе стороны, полный headless-бой,
+settlement, восстановление, следующие бои, DTO, отказы и существующую production-сессию
+с заглушённым GPU. Браузер, WebGL и FPS эта проверка не подтверждает.
+
+<details>
+<summary>Файлы реализации постоянных армий</summary>
+
+Изменены:
+
+- `README.md`
+- `package.json`
+- `src/app/App.tsx`
+- `src/diagnostics/createDiagnosticCollector.ts`
+- `src/integration/battleSessionTypes.ts`
+- `src/integration/createBattleSession.ts`
+- `src/simulation/behavior/decide.ts`
+- `src/simulation/behavior/targetApproachPoint.ts`
+- `src/simulation/behavior/targetSelection.ts`
+- `src/simulation/combat/tryAttack.ts`
+- `src/simulation/combat/tryHeal.ts`
+- `src/simulation/core/createSimulation.ts`
+- `src/simulation/core/resetSimulation.ts`
+- `src/simulation/core/updateUnitStep.ts`
+- `src/simulation/definitions/unitDefinition.ts`
+- `src/simulation/entities/units/unitState.ts`
+- `src/simulation/formation/updateBattleGroups.ts`
+- `src/simulation/movement/navigation/approachPoint.ts`
+- `src/simulation/movement/separate.ts`
+- `src/simulation/perception/collectVisible.ts`
+- `src/simulation/setup/armySetup.ts`
+- `src/simulation/setup/createArmyState.ts`
+- `src/ui/components/BattleControls.tsx`
+- `src/ui/components/BattleScreen.tsx`
+
+Добавлены:
+
+- `scripts/army/checkArmy.mjs`
+- `scripts/army/checkArmySession.mjs`
+- `scripts/army/loadSession.mjs`
+- `src/data/factions/factions.ts`
+- `src/game/army/applyStatModifiers.ts`
+- `src/game/army/armyTypes.ts`
+- `src/game/army/createArmyCommander.ts`
+- `src/game/army/createArmyProfile.ts`
+- `src/game/army/createArmyRoster.ts`
+- `src/game/army/isRecord.ts`
+- `src/game/army/parseArmyProfile.ts`
+- `src/game/army/resolveEffectiveStats.ts`
+- `src/game/army/serializeArmyProfile.ts`
+- `src/game/battles/battleTypes.ts`
+- `src/game/battles/collectBattleResult.ts`
+- `src/game/battles/createBattleBinding.ts`
+- `src/game/battles/prepareBattle.ts`
+- `src/game/battles/resultFingerprint.ts`
+- `src/game/battles/settleBattle.ts`
+- `src/game/units/unitClasses.ts`
+- `src/integration/createArmyBattleController.ts`
+- `src/integration/createArmyTechnicalScenario.ts`
+- `src/integration/resolveFactionVisual.ts`
+- `src/simulation/definitions/resolveUnitDefinition.ts`
+- `src/simulation/setup/cloneArmySetup.ts`
+- `src/simulation/setup/createPreparedArmyState.ts`
+- `src/simulation/setup/validatePreparedSetup.ts`
+
+</details>

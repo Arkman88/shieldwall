@@ -1,3 +1,4 @@
+import { resolveUnitDefinition } from '../definitions/resolveUnitDefinition'
 import { type UnitState } from '../entities/units/unitState'
 import { type SimulationContext } from '../core/simulationContext'
 import { hexDistance, key, worldToAxial } from '../world/hex/hex'
@@ -11,11 +12,11 @@ export type PerceptionResult = {
 
 export const collectVisible = (
   context: SimulationContext,
-  { id, kind, x, z, side, visibleHexes }: UnitState
+  { id, kind, x, z, side, visibleHexes, definition }: UnitState
 ): PerceptionResult => {
   const { config, tacticalSpatialIndex } = context
   const { hexSize, spatialCellSize, unitDefinitions } = config
-  const def = unitDefinitions[kind]!
+  const def = resolveUnitDefinition({ kind, definition }, unitDefinitions)
   const center = worldToAxial(x, z, config)
   const radius = Math.ceil(def.vision / (hexSize * 1.5))
   const enemies: UnitState[] = []

@@ -1,3 +1,4 @@
+import { createArmyTechnicalScenario } from '../integration/createArmyTechnicalScenario'
 import { useEffect, useRef, useState } from 'react'
 import { createBattleSession } from '../integration/createBattleSession'
 import { type BattleSession } from '../integration/battleSessionTypes'
@@ -9,7 +10,7 @@ export const App = () => {
 
   useEffect(() => {
     if (container.current !== null) {
-      const battle = createBattleSession({ container: container.current })
+      const battle = createBattleSession({ container: container.current, config: new URLSearchParams(window.location.search).get('scenario') === 'army-technical' ? { armySize: 0, armyBattle: createArmyTechnicalScenario() } : undefined })
       const dispose = (): void => { battle.dispose() }
 
       setSession(battle)

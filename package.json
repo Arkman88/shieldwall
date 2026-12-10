@@ -10,6 +10,7 @@
     "regression": "node scripts/regression/runRegression.mjs",
     "test:rendering": "node scripts/rendering/checkRenderer.mjs",
     "test:rendering:browser": "node scripts/integration/checkBrowser.mjs",
+    "test:army": "node scripts/army/checkArmy.mjs && node scripts/army/checkArmySession.mjs",
     "test:simulation": "node scripts/simulation/checkContextIndependence.mjs",
     "test:integration": "node scripts/integration/checkIntegration.mjs",
     "test:integration:browser": "node scripts/integration/checkBrowser.mjs",

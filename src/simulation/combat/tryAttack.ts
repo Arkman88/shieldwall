@@ -1,3 +1,4 @@
+import { resolveUnitDefinition } from '../definitions/resolveUnitDefinition'
 import { type UnitState } from '../entities/units/unitState'
 import { type SimulationContext } from '../core/simulationContext'
 import { applyDamage } from './applyDamage'
@@ -13,10 +14,10 @@ export const tryAttack = (
   target: UnitState | null | undefined,
   observer?: CombatObserver
 ): AttackResult => {
-  const def = unitDefinitions[unit.kind]!
+  const def = resolveUnitDefinition(unit, unitDefinitions)
 
   if (unit.alive && target && target.alive && target.side !== unit.side &&
-    Math.hypot(target.x - unit.x, target.z - unit.z) <= def.range + unitDefinitions[target.kind]!.radius * .45 && unit.cooldown <= 0) {
+    Math.hypot(target.x - unit.x, target.z - unit.z) <= def.range + resolveUnitDefinition(target, unitDefinitions).radius * .45 && unit.cooldown <= 0) {
     observer?.onAttack?.(unit, target)
     unit.cooldown = def.rate
     unit.attackFlash = .16

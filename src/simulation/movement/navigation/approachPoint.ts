@@ -1,3 +1,4 @@
+import { resolveUnitDefinition } from '../../definitions/resolveUnitDefinition'
 import { type UnitState } from '../../entities/units/unitState'
 import { type SimulationContext } from '../../core/simulationContext'
 import { querySpatial } from '../../world/spatial/querySpatial'
@@ -9,8 +10,8 @@ export const approachPoint = (context: SimulationContext, u: UnitState, target: 
   const same = querySpatial(context, context.tacticalSpatialIndex, target.x, target.z, 3.5)
     .filter(v => v.alive && v.side === u.side && v.targetId === target.id).sort((a, b) => a.id - b.id)
   const index = Math.max(0, same.findIndex(v => v.id === u.id))
-  const offset = ([-1, 0, 1][index % 3] ?? 0) * (context.config.unitDefinitions[target.kind]!.radius + context.config.unitDefinitions[u.kind]!.radius * .85)
-  const reach = Math.max(context.config.unitDefinitions[u.kind]!.range * .82, context.config.unitDefinitions[u.kind]!.radius + context.config.unitDefinitions[target.kind]!.radius + .12)
+  const offset = ([-1, 0, 1][index % 3] ?? 0) * (resolveUnitDefinition(target, context.config.unitDefinitions).radius + resolveUnitDefinition(u, context.config.unitDefinitions).radius * .85)
+  const reach = Math.max(resolveUnitDefinition(u, context.config.unitDefinitions).range * .82, resolveUnitDefinition(u, context.config.unitDefinitions).radius + resolveUnitDefinition(target, context.config.unitDefinitions).radius + .12)
 
   return { x: target.x - nx * reach + tangent.x * offset, z: target.z - nz * reach + tangent.z * offset }
 }

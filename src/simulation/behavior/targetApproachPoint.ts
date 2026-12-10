@@ -1,3 +1,4 @@
+import { resolveUnitDefinition } from '../definitions/resolveUnitDefinition'
 import { type UnitState } from '../entities/units/unitState'
 import { type SimulationContext } from '../core/simulationContext'
 import { approachPoint } from '../movement/navigation/approachPoint'
@@ -5,7 +6,7 @@ import { approachPoint } from '../movement/navigation/approachPoint'
 export const targetApproachPoint = (context: SimulationContext, unit: UnitState, target: UnitState): Pick<UnitState, 'x' | 'z'> => {
   if (context.config.behaviorDefinitions[unit.kind]!.targeting === 'standoff') {
     const dx = unit.x - target.x, dz = unit.z - target.z, d = Math.hypot(dx, dz) || 1
-    const range = Math.max(4.8, context.config.unitDefinitions[unit.kind]!.range * .72)
+    const range = Math.max(4.8, resolveUnitDefinition(unit, context.config.unitDefinitions).range * .72)
 
     return { x: target.x + dx / d * range, z: target.z + dz / d * range }
   }

@@ -1,9 +1,12 @@
+import { type UnitDefinition } from '../../definitions/unitDefinition'
 import { type PositionXZ } from '../../../core/types/positionXZ'
 import { type UnitDiagnosticState } from '../../observation/unitDiagnosticState'
 import { type Hex } from '../../world/hex/hex'
 import { type Kind, type Side } from './unitTypes'
 
 export type UnitState = {
+  definition?: UnitDefinition
+  healCooldown?: number
   diagnostic: UnitDiagnosticState
   id: number
   side: Side

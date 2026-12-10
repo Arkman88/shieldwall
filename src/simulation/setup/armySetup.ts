@@ -1,10 +1,36 @@
+import { type UnitDefinition } from '../definitions/unitDefinition'
+import { type Side } from '../entities/units/unitTypes'
 import { type Kind } from '../entities/units/unitTypes'
 
-export type ArmySetup = {
+export type LegacyArmySetup = {
+  mode?: 'legacy'
   kinds: readonly Kind[]
   columns: number
   blueOrigin: number
   redOrigin: number
   columnSpacing: number
   rowSpacing: number
+}
+
+export type PreparedUnitSetup = {
+  spawnKey: string
+  kind: Kind
+  definition: UnitDefinition
+  hp: number
+  formationOffset: { x: number; z: number }
+}
+export type PreparedGroupSetup = {
+  spawnKey: string
+  anchor: { x: number; z: number }
+  units: readonly PreparedUnitSetup[]
+}
+export type PreparedArmySetup = {
+  mode: 'prepared'
+  ruleset: 'legacy-prototype' | 'army-v1'
+  sides: Record<Side, { groups: readonly PreparedGroupSetup[] }>
+}
+export type ArmySetup = LegacyArmySetup | PreparedArmySetup
+export type SimulationSetupResult = {
+  units: { spawnKey: string; runtimeId: number }[]
+  groups: { spawnKey: string; runtimeGroupId: number }[]
 }

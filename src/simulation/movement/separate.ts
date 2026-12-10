@@ -1,3 +1,4 @@
+import { resolveUnitDefinition } from '../definitions/resolveUnitDefinition'
 import { type SimulationContext } from '../core/simulationContext'
 import { buildSpatialIndex } from '../world/spatial/buildSpatialIndex'
 import { querySpatial } from '../world/spatial/querySpatial'
@@ -15,7 +16,7 @@ export const separate = (context: SimulationContext): void => {
       for (const b of candidates) {
         if (b.id > a.id) {
           let dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz)
-          const min = context.config.unitDefinitions[a.kind]!.radius + context.config.unitDefinitions[b.kind]!.radius
+          const min = resolveUnitDefinition(a, context.config.unitDefinitions).radius + resolveUnitDefinition(b, context.config.unitDefinitions).radius
 
           if ((d >= min) === false) {
             if (d < .001) {
@@ -34,7 +35,7 @@ export const separate = (context: SimulationContext): void => {
     }
   }
   for (const u of alive) {
-    const r = context.config.unitDefinitions[u.kind]!.radius
+    const r = resolveUnitDefinition(u, context.config.unitDefinitions).radius
 
     u.x = clamp(u.x, -context.config.arena.x + r, context.config.arena.x - r)
     u.z = clamp(u.z, -context.config.arena.z + r, context.config.arena.z - r)

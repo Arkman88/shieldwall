@@ -1,5 +1,7 @@
+import { type PrepareBattleInput, type BattleResult } from '../game/battles/battleTypes'
+import { type ArmyProfile } from '../game/army/armyTypes'
 export type BattleSpeed = 1 | 2 | 4
-export type BattleConfig = { armySize: number }
+export type BattleConfig = { armySize: number; armyBattle?: PrepareBattleInput }
 export type ArmySnapshot = { alive: number; total: number; hp: number; maxHp: number }
 export type UnitSnapshot = {
   id: number; kind: string; side: string; hp: number; maxHp: number
@@ -15,6 +17,7 @@ export type GroupSnapshot = {
   members: readonly { id: number; kind: string; alive: boolean }[]
 }
 export type BattleSnapshot = {
+  armyBattle?: { battleId: string; state: string; result?: BattleResult; technical: boolean }
   elapsed: number; paused: boolean; speed: BattleSpeed; finished: boolean
   winner: string | null; armySize: number; debug: boolean
   blue: ArmySnapshot; red: ArmySnapshot
@@ -28,6 +31,10 @@ export type BattleStore = {
   getSnapshot: () => BattleSnapshot
 }
 export type BattleSession = BattleStore & {
+  getArmyProfile?: () => ArmyProfile
+  getBattleResult?: () => BattleResult | undefined
+  nextArmyBattle?: (battleId: string) => void
+  abandonArmyBattle?: () => void
   start: () => void
   pause: () => void
   resume: () => void

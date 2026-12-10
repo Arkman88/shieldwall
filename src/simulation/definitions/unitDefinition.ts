@@ -8,5 +8,19 @@ export type UnitDefinition = {
   radius: number
   vision: number
   heal?: number
+  magicDmg?: number
+  armor?: number
+  magicResistance?: number
+  critChance?: number
+  critMultiplier?: number
+  evasionChance?: number
+  blockChance?: number
+  armorPenetration?: number
+  magicPenetration?: number
+  healRange?: number
+  healRate?: number
+  blessingPower?: number
+  abilityCooldownSeconds?: number
+  pushResistance?: number
   push?: number
 }

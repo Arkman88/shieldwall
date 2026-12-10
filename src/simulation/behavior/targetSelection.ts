@@ -1,12 +1,13 @@
+import { resolveUnitDefinition } from '../definitions/resolveUnitDefinition'
 import { type UnitState } from '../entities/units/unitState'
 import { type SimulationContext } from '../core/simulationContext'
 
-export const targetSelection = ({ unitById, config: { unitDefinitions, behaviorDefinitions } }: SimulationContext, { targetId, side, kind, x, z }: UnitState, enemies: UnitState[], groupCombatActive: boolean): UnitState | null => {
+export const targetSelection = ({ unitById, config: { unitDefinitions, behaviorDefinitions } }: SimulationContext, { targetId, side, kind, x, z, definition }: UnitState, enemies: UnitState[], groupCombatActive: boolean): UnitState | null => {
   const currentCandidate = targetId === null ? null : unitById.get(targetId)
   const current = currentCandidate && currentCandidate.alive && currentCandidate.side !== side ? currentCandidate : null
   const acquireDistance = behaviorDefinitions[kind]!.targeting === 'standoff'
-    ? unitDefinitions[kind]!.range + 1.5
-    : (groupCombatActive ? unitDefinitions[kind]!.vision : 5.2)
+    ? resolveUnitDefinition({ kind, definition }, unitDefinitions).range + 1.5
+    : (groupCombatActive ? resolveUnitDefinition({ kind, definition }, unitDefinitions).vision : 5.2)
   const visibleCandidates = enemies.filter(e => Math.hypot(e.x - x, e.z - z) <= acquireDistance)
 
   // A living assigned enemy takes precedence even outside visibility; equal distances retain candidate order.

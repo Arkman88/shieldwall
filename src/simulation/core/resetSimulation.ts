@@ -1,19 +1,24 @@
+import { cloneArmySetup } from '../setup/cloneArmySetup'
+import { validatePreparedSetup } from '../setup/validatePreparedSetup'
+import { type SimulationSetupResult } from '../setup/armySetup'
+import { updateGroupBounds } from '../formation/updateGroupBounds'
 import { type SimulationConfig, type SimulationContext } from './simulationContext'
 import { createArmyState } from '../setup/createArmyState'
 import { buildSpatialIndex } from '../world/spatial/buildSpatialIndex'
 
-export const resetSimulation = (context: SimulationContext, { behaviorDefinitions, armySetup, armySize, hexSize, fixedStep, arena: { x, z }, spatialCellSize, separationCellSize, unitDefinitions }: SimulationConfig): void => {
+export const resetSimulation = (context: SimulationContext, { behaviorDefinitions, armySetup, armySize, hexSize, fixedStep, arena: { x, z }, spatialCellSize, separationCellSize, unitDefinitions }: SimulationConfig): SimulationSetupResult => {
+  const result: SimulationSetupResult = { units: [], groups: [] }
   const definitions = { ...unitDefinitions }
+  const behaviors = { ...behaviorDefinitions }
 
+  validatePreparedSetup({ armySetup, behaviorDefinitions, armySize, hexSize, fixedStep, arena: { x, z }, spatialCellSize, separationCellSize, unitDefinitions })
   for (const kind of Object.keys(definitions) as (keyof typeof definitions)[]) {
     definitions[kind] = { ...unitDefinitions[kind]! }
   }
-  const behaviors = { ...behaviorDefinitions }
-
   for (const kind of Object.keys(behaviors) as (keyof typeof behaviors)[]) {
     behaviors[kind] = { ...behaviorDefinitions[kind]!, rules: [...behaviorDefinitions[kind]!.rules] }
   }
-  context.config = { behaviorDefinitions: behaviors, armySetup: { ...armySetup, kinds: [...armySetup.kinds] }, armySize, hexSize, fixedStep, arena: { x, z }, spatialCellSize, separationCellSize, unitDefinitions: definitions }
+  context.config = { behaviorDefinitions: behaviors, armySetup: cloneArmySetup(armySetup), armySize, hexSize, fixedStep, arena: { x, z }, spatialCellSize, separationCellSize, unitDefinitions: definitions }
   context.units = []
   context.battleGroups = []
   context.nextId = 1
@@ -22,8 +27,15 @@ export const resetSimulation = (context: SimulationContext, { behaviorDefinition
   context.finished = false
   context.winner = null
   // Legacy occupancy survives reset and is rebuilt by the first tactical tick.
-  createArmyState(context, 'blue', armySize)
-  createArmyState(context, 'red', armySize)
+  createArmyState(context, 'blue', armySize, result)
+  createArmyState(context, 'red', armySize, result)
   context.unitById = new Map(context.units.map(u => [u.id, u]))
   context.tacticalSpatialIndex = buildSpatialIndex(context.units, spatialCellSize)
+  if (armySetup.mode === 'prepared') {
+    context.occupancyCosts = new Map()
+    for (const group of context.battleGroups) {
+      updateGroupBounds(group, context.units.filter(unit => unit.groupId === group.id))
+    }
+  }
+  return result
 }

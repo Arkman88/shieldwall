@@ -1,0 +1,128 @@
+import { factions } from '../../data/factions/factions'
+import { unitClasses } from '../units/unitClasses'
+import { resolveEffectiveStats } from '../army/resolveEffectiveStats'
+import { type PrepareBattleInput, type PreparationResult, type PreparationIssue, type PreparedBattle } from './battleTypes'
+import { type UnitDefinition } from '../../simulation/definitions/unitDefinition'
+
+export const prepareBattle = ({ profile, battleId, blueArmyId, redArmyId, arena, technical }: PrepareBattleInput): PreparationResult => {
+  const issues: PreparationIssue[] = []
+  const battle: PreparedBattle = { battleId, setup: { mode: 'prepared', ruleset: 'legacy-prototype', sides: { blue: { groups: [] }, red: { groups: [] } } }, armyRevisions: [], participants: [], groups: [] }
+  const positions: { armyId: string; unitInstanceId: string; x: number; z: number; radius: number }[] = []
+  const persistentIds = new Set<string>()
+
+  if (blueArmyId === redArmyId || battleId.length === 0 || profile.receipts.some(receipt => receipt.battleId === battleId)) {
+    issues.push({ code: 'invalid-roster', armyId: blueArmyId, detail: 'Distinct armies and a new battleId required' })
+  }
+  for (const [side, armyId] of [['blue', blueArmyId], ['red', redArmyId]] as const) {
+    const roster = profile.armies[armyId]
+
+    if (roster !== undefined && roster.id === armyId && roster.activeBattleId === null) {
+      const faction = factions[roster.factionId]
+      const members = new Set<string>()
+      const groupIds = new Set<string>()
+      let participantCount = 0
+
+      battle.armyRevisions.push({ armyId, rosterRevision: roster.revision, formationRevision: roster.formationRevision })
+      for (const group of roster.groups) {
+        const { id, classId, placement, memberIds } = group
+        const { anchor, columns, gapMeters } = placement
+        const preparedUnits = []
+        const layoutValid = Number.isSafeInteger(columns) && columns > 0 && Number.isFinite(gapMeters) && gapMeters >= 0 && Number.isFinite(anchor.x) && Number.isFinite(anchor.z)
+        let slot = 0
+
+        if (groupIds.has(id) || layoutValid === false) {
+          issues.push({ code: 'invalid-roster', armyId, detail: `Invalid group/layout: ${id}` })
+        }
+        groupIds.add(id)
+        for (const unitInstanceId of memberIds) {
+          const unit = roster.units[unitInstanceId]
+
+          if (unit !== undefined && unit.classId === classId && unit.id === unitInstanceId && unit.factionId === roster.factionId && unit.factionUnitId === faction.units[classId]?.id && unit.life !== 'retired' && members.has(unitInstanceId) === false) {
+            const definition = faction.units[classId]
+            const unitClass = unitClasses[classId]
+
+            members.add(unitInstanceId)
+            if (unit.life === 'alive' && definition !== undefined) {
+              const issue = (code: PreparationIssue['code'], detail: string): void => { issues.push({ code, armyId, unitInstanceId, detail }) }
+              const technicalStats = technical?.technicalStats[unitClass.technicalKind]
+              let stats: UnitDefinition | undefined
+
+              if (technical === undefined) {
+                if (definition.source.approval !== 'approved' || faction.modifierValuesStatus !== 'approved') {
+                  issue('unapproved-content', `${definition.id}: approval=${definition.source.approval}; faction modifiers=${faction.modifierValuesStatus}`)
+                }
+                for (const capability of ['armor', 'critical-strikes', ...unitClass.requiredCapabilities.filter(capability => capability !== 'physical-damage')]) {
+                  issue('unsupported-capability', capability)
+                }
+              } else {
+                // A fixture explicitly exercises existing rules; magic/contact classes still cannot masquerade as supported.
+                for (const capability of unitClass.requiredCapabilities.filter(capability => ['magic-damage', 'contact-knockback'].includes(capability))) {
+                  issue('unsupported-capability', capability)
+                }
+              }
+              try {
+                stats = resolveEffectiveStats({ baseStats: definition.baseStats, factionModifiers: faction.combatModifiers, individualModifiers: unit.individualModifiers, technicalStats })
+              } catch (error) {
+                issue('unresolved-stat', String(error))
+              }
+              if (stats !== undefined && layoutValid) {
+                const spacing = stats.radius * 2 + gapMeters
+                const formationOffset = { x: Math.floor(slot / columns) * spacing * (side === 'blue' ? 1 : -1), z: (slot % columns - (columns - 1) / 2) * spacing }
+                const runtimeAnchor = { x: side === 'blue' ? anchor.x : -anchor.x, z: anchor.z }
+                const x = runtimeAnchor.x + formationOffset.x
+                const z = runtimeAnchor.z + formationOffset.z
+                const hp = unit.healthCheckpoint.hp / unit.healthCheckpoint.maxHp * stats.hp
+
+                if (Number.isFinite(hp) === false || hp <= 0 || hp > stats.hp || unit.healthCheckpoint.maxHp <= 0) {
+                  issue('invalid-roster', 'Invalid health checkpoint')
+                }
+                positions.push({ armyId, unitInstanceId, x, z, radius: stats.radius })
+                if (Math.abs(x) + stats.radius > arena.x || Math.abs(z) + stats.radius > arena.z) {
+                  issue('placement-unresolved', JSON.stringify({ reason: 'outside-zone', placement, arena, radius: stats.radius, x, z }))
+                }
+                preparedUnits.push({ spawnKey: JSON.stringify([armyId, unitInstanceId]), kind: unitClass.technicalKind, definition: { ...stats }, hp, formationOffset })
+                battle.participants.push({ armyId, unitInstanceId, factionId: unit.factionId, classId, side })
+                participantCount++
+                slot++
+              }
+            }
+          } else {
+            issues.push({ code: 'invalid-roster', armyId, unitInstanceId, detail: `Invalid membership in ${id}` })
+          }
+        }
+        if (preparedUnits.length > 0) {
+          battle.setup.sides[side].groups = [...battle.setup.sides[side].groups, { spawnKey: JSON.stringify([armyId, id]), anchor: { x: side === 'blue' ? anchor.x : -anchor.x, z: anchor.z }, units: preparedUnits }]
+          battle.groups.push({ armyId, groupId: id, side })
+        }
+      }
+      for (const unit of Object.values(roster.units)) {
+        if (persistentIds.has(unit.id)) {
+          issues.push({ code: 'invalid-roster', armyId, unitInstanceId: unit.id, detail: 'Duplicate persistent ID across armies' })
+        }
+        persistentIds.add(unit.id)
+        if (unit.life !== 'retired' && members.has(unit.id) === false) {
+          issues.push({ code: 'placement-unresolved', armyId, unitInstanceId: unit.id, detail: JSON.stringify({ reason: 'explicit-group-placement-required', arena, groups: roster.groups }) })
+        }
+      }
+      if (participantCount === 0) {
+        issues.push({ code: 'invalid-roster', armyId, detail: 'Empty or unresolved side' })
+      }
+    } else {
+      issues.push({ code: 'invalid-roster', armyId, detail: 'Unknown or active army' })
+    }
+  }
+  for (let index = 0; index < positions.length; index++) {
+    const current = positions[index]!
+
+    for (let otherIndex = index + 1; otherIndex < positions.length; otherIndex++) {
+      const other = positions[otherIndex]!
+
+      if (Math.hypot(current.x - other.x, current.z - other.z) < current.radius + other.radius - 1e-9) {
+        for (const position of [current, other]) {
+          issues.push({ code: 'placement-unresolved', armyId: position.armyId, unitInstanceId: position.unitInstanceId, detail: JSON.stringify({ reason: 'overlap', current, other, arena }) })
+        }
+      }
+    }
+  }
+  return issues.length === 0 ? { ok: true, battle } : { ok: false, issues }
+}
