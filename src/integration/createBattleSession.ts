@@ -1,3 +1,5 @@
+import { factions } from '../data/factions/factions'
+import { unitClasses } from '../game/units/unitClasses'
 import { createArmyBattleController } from './createArmyBattleController'
 import { createBattleRenderer } from '../rendering/core/createBattleRenderer'
 import { createSimulation } from '../simulation/core/createSimulation'
@@ -25,6 +27,7 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
     return armyController?.context ?? createSimulation({ ...defaultSimulationConfig, ...config })
   })()
   const messages: { id: number; text: string }[] = []
+  const combat = { damage: 0, critical: 0, heals: 0, pushes: 0 }
   let messageId = 0
   let selectedId: number | null = null
   let selectedGroupId: number | null = null
@@ -32,6 +35,7 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
   let disposed = false
   let logThrottle = 0
   let attackLogThrottle = 0
+  let damageLogThrottle = 0
   let uiClock = 0
   let finishPending = false
   const log = (text: string): void => {
@@ -39,18 +43,24 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
     messages.length = Math.min(messages.length, 16)
   }
   const diagnostics = createDiagnosticCollector({ context, getSpeed: () => runner.clock.simulationSpeed })
-  const snapshot = (): BattleSnapshot => ({
-    ...createBattleSnapshot({
-      context, paused: runner.clock.paused, speed: runner.clock.simulationSpeed,
-      debug, selectedId, selectedGroupId, messages, counters: diagnostics.counters
-    }),
-    ...(armyController === undefined ? {} : {
-      armyBattle: {
-        battleId: armyController.battleId!, state: armyController.state,
-        result: armyController.result, technical: config.armyBattle?.technical !== undefined
-      }
-    })
-  })
+  const snapshot = (): BattleSnapshot => {
+    const base = createBattleSnapshot({ context, paused: runner.clock.paused, speed: runner.clock.simulationSpeed, debug, selectedId, selectedGroupId, messages, counters: diagnostics.counters })
+    const participant = selectedId === null ? undefined : armyController?.getParticipant(armyController.battleId!, selectedId)
+    const unit = selectedId === null ? undefined : context.unitById.get(selectedId)
+
+    if (base.selectedUnit !== null && participant !== undefined && unit?.definition !== undefined) {
+      base.selectedUnit = { ...base.selectedUnit, faction: factions[participant.factionId].name, className: unitClasses[participant.classId].name, persistentId: participant.unitInstanceId, stats: { ...unit.definition } }
+    }
+    return {
+      ...base,
+      ...(armyController === undefined ? {} : {
+        armyBattle: {
+          battleId: armyController.battleId!, state: armyController.state,
+          result: armyController.result, technical: config.armyBattle?.technical !== undefined, combat: { ...combat }
+        }
+      })
+    }
+  }
   const publish = (): void => {
     if (disposed === false) {
       store.publish(snapshot())
@@ -68,6 +78,18 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
   }
   const observer: SimulationObserver = {
     ...diagnostics.observer,
+    onDamage: (unit, target, outcome) => {
+      combat.damage += outcome.actual
+      combat.critical += Number(outcome.critical)
+      if (damageLogThrottle <= 0 || outcome.critical) {
+        log(`${outcome.critical ? 'КРИТ · ' : ''}#${unit.id} → #${target.id}: ${outcome.actual.toFixed(1)} урона`)
+        damageLogThrottle = .3
+      }
+    },
+    onPush: (unit, target) => {
+      diagnostics.observer.onPush?.(unit, target)
+      combat.pushes++
+    },
     onAttack: (unit, target) => {
       diagnostics.observer.onAttack?.(unit, target)
       if (attackLogThrottle <= 0) {
@@ -77,6 +99,7 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
     },
     onDeath: () => { log('Подразделение уничтожено.') },
     onHealed: (_unit, _target, amount) => {
+      combat.heals++
       if (logThrottle <= 0) {
         log(`Лекарь восстановил ${Math.round(amount)} HP.`)
         logThrottle = .3
@@ -93,6 +116,7 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
     },
     onStepCompleted: (_context, dt) => {
       diagnostics.observer.onStepCompleted?.(context, dt)
+      damageLogThrottle = Math.max(0, damageLogThrottle - dt)
       logThrottle = Math.max(0, logThrottle - dt)
       attackLogThrottle = Math.max(0, attackLogThrottle - dt)
     }
@@ -131,8 +155,13 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
       attackLogThrottle = 0
       messages.length = 0
       runner.reset()
+      Object.assign(combat, { damage: 0, critical: 0, heals: 0, pushes: 0 })
       if (armyController !== undefined && config.armyBattle !== undefined) {
-        armyController.discard(armyController.battleId!)
+        if (config.armyBattle.playtest === undefined) {
+          armyController.discard(armyController.battleId!)
+        } else if (armyController.state !== 'settled') {
+          armyController.finalize(armyController.battleId!, 'abandoned')
+        }
         const next = armyController.prepare({ ...config.armyBattle, battleId: `battle-${crypto.randomUUID()}` })
 
         if (next.ok === false) {
@@ -152,7 +181,10 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
   }
 
   diagnostics.reset()
-  log(armyController === undefined ? `Начался бой ${config.armySize} на ${config.armySize}. Групповое наступление + индивидуальный бой.` : 'Русь против Орды: технический сценарий с нейтральными правилами.')
+  log(armyController === undefined ? `Начался бой ${config.armySize} на ${config.armySize}. Групповое наступление + индивидуальный бой.` : config.armyBattle?.playtest === undefined ? 'Русь против Орды: технический сценарий с нейтральными правилами.' : 'Русь против Орды: внутренний плейтест army-v1, нейтральные фракционные бонусы.')
+  if (config.armyBattle?.playtest !== undefined) {
+    runner.pause()
+  }
   publish()
   return {
     subscribe: store.subscribe, getSnapshot: store.getSnapshot,
@@ -174,6 +206,7 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
 
           if (next.ok) {
             runner.reset()
+            Object.assign(combat, { damage: 0, critical: 0, heals: 0, pushes: 0 })
             selectedId = null
             selectedGroupId = null
             finishPending = false
@@ -211,7 +244,7 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
     },
     reset,
     setSpeed: speed => {
-      if (disposed === false) {
+      if (disposed === false && config.armyBattle?.playtest === undefined) {
         runner.setSpeed(speed)
         log(`Скорость симуляции: ${speed}×`)
         publish()

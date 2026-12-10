@@ -178,74 +178,108 @@ Storage и localStorage не подключены.
 
 Каталог содержит все 20 строк Руси/Орды и 13 classId. Строки остаются `unmapped`,
 UNIT-001–007 — `approved`, UNIT-008 — `proposed`; бонусы фракций — `unconfirmed`.
-Полный игровой запуск возвращает `unapproved-content`, `unresolved-stat` и
-`unsupported-capability`: нужны утверждённые radius/vision, фракционные бонусы,
-формулы защиты, магии, критов/пробивания и параметры первого контакта конницы/пикинёров.
-Маги и классы с contact-knockback блокируются даже в техническом encounter.
+Без явного playtest-режима неутверждённый контент по-прежнему отклоняется.
+`/?scenario=army-v1` разрешает внутренний плейтест всех 20 записей без изменения
+их статусов: по 100 воинов Руси и Орды, нейтральные стартовые фракционные бонусы,
+технические radius/vision из существующего каталога движка.
+`/?scenario=army-technical` сохраняет прежний ограниченный технический encounter.
 Live-изменение radius/vision пока возвращает отдельную ошибку.
 
 `npm run test:army` проверяет доменную модель, обе стороны, полный headless-бой,
 settlement, восстановление, следующие бои, DTO, отказы и существующую production-сессию
 с заглушённым GPU. Браузер, WebGL и FPS эта проверка не подтверждает.
 
+### Внутренний плейтест army-v1
+
+Бой запускается кнопкой «Начать бой». Доступны пауза, продолжение, завершение попытки
+как поражение и следующий бой после settlement. Ручного ускорения в этом режиме нет.
+Выбор бойца показывает фракцию, класс, постоянный ID и индивидуальные характеристики.
+Процедурные модели различаются оружием, головными уборами и конницей. Круги под бойцами:
+красный — урон, зелёный — лечение, золотой — крит, синий — отталкивание.
+
+`simulation/rules/armyV1Rules.ts` хранит общий стартовый ruleset. Физический и магический
+каналы независимы; каждый рассчитывается как `raw * 100 / (100 + max(0, defense - penetration))`.
+Один seeded RNG-бросок на атаку; крит применяется до защиты. Первый физический контакт
+пикинёра/конницы — отдельное событие до атак, с прерыванием атаки и сбросом цели жертвы,
+без повторного импульса той же пары. Ordinary spearman не наследует его от technical kind.
+Legacy-прототип сохраняет прежние правила и baseline. Army-v1 останавливается
+на точном терминальном шаге; BattleResult и RNG-state совпадают при 30/60/144 Гц.
+
+`npm run test:army-v1` проверяет формулы, RNG, первый контакт, сопротивление,
+наблюдателей фактического урона, визуальные сигналы, смешанные/магические/лечащие/стрелковые
+составы и полный бой 200 воинов. `npm run test:army-v1:browser` проверяет именно production
+на `http://127.0.0.1:4173/?scenario=army-v1`; перед ним нужны `npm run build` и
+`npx vite preview --host 127.0.0.1 --port 4173`. Как и штатный browser runner, он поддерживает
+`PLAYWRIGHT_MODULE` и `CHROME_EXECUTABLE`. Отчёт и изображения записываются в
+`diagnostics/army-v1/` (локальные артефакты, исключены из Git).
+
+Утверждённый баланс лекарей Руси и Орды: 10 ОЗ за действие, дальность 8 м,
+интервал 1 с; остальные характеристики сохранены. Для состава «2 копейщика + 2 лекаря»
+с каждой стороны зафиксирован baseline: seed 1 — 26,65 с / победа Орды,
+seed 77 — 26,75 с / победа Орды, seed 20261210 — 39,6 с / победа Руси.
+Изменение не доказывает завершение при любом количестве лекарей; остальные составы
+требуют собственных проверок баланса. Таймер и дополнительные механики не добавлены.
+Live-изменение radius/vision и постоянное хранилище остаются вне текущей реализации.
+
+Приложение загружается лениво; React и Three.js выделены в отдельные кешируемые chunks.
+Суммарная загрузка игровой сцены всё равно включает Three.js; его chunk превышает
+500 КБ без сжатия, поэтому предупреждение Vite сохраняется. Ускорение полной загрузки
+от одного только разделения bundle не заявляется.
+
 <details>
-<summary>Файлы реализации постоянных армий</summary>
+<summary>Файлы завершения army-v1</summary>
 
 Изменены:
 
 - `README.md`
+- `docs/UNITS.md`
 - `package.json`
+- `scripts/army/checkArmy.mjs`
 - `src/app/App.tsx`
-- `src/diagnostics/createDiagnosticCollector.ts`
+- `src/app/main.tsx`
+- `src/app/style.css`
+- `src/data/factions/factions.ts`
+- `src/game/battles/battleTypes.ts`
+- `src/game/battles/prepareBattle.ts`
 - `src/integration/battleSessionTypes.ts`
+- `src/integration/createArmyBattleController.ts`
 - `src/integration/createBattleSession.ts`
-- `src/simulation/behavior/decide.ts`
+- `src/integration/resolveFactionVisual.ts`
+- `src/integration/simulationRunner.ts`
+- `src/rendering/animation/animationController.ts`
+- `src/rendering/units/createUnitVisual.ts`
+- `src/rendering/units/unitVisualDefinition.ts`
+- `src/rendering/units/unitVisualState.ts`
 - `src/simulation/behavior/targetApproachPoint.ts`
 - `src/simulation/behavior/targetSelection.ts`
+- `src/simulation/combat/applyDamage.ts`
 - `src/simulation/combat/tryAttack.ts`
 - `src/simulation/combat/tryHeal.ts`
-- `src/simulation/core/createSimulation.ts`
 - `src/simulation/core/resetSimulation.ts`
+- `src/simulation/core/simulationContext.ts`
+- `src/simulation/core/simulationStep.ts`
 - `src/simulation/core/updateUnitStep.ts`
-- `src/simulation/definitions/unitDefinition.ts`
 - `src/simulation/entities/units/unitState.ts`
-- `src/simulation/formation/updateBattleGroups.ts`
 - `src/simulation/movement/navigation/approachPoint.ts`
-- `src/simulation/movement/separate.ts`
+- `src/simulation/observation/combatObserver.ts`
 - `src/simulation/perception/collectVisible.ts`
 - `src/simulation/setup/armySetup.ts`
-- `src/simulation/setup/createArmyState.ts`
-- `src/ui/components/BattleControls.tsx`
-- `src/ui/components/BattleScreen.tsx`
-
-Добавлены:
-
-- `scripts/army/checkArmy.mjs`
-- `scripts/army/checkArmySession.mjs`
-- `scripts/army/loadSession.mjs`
-- `src/data/factions/factions.ts`
-- `src/game/army/applyStatModifiers.ts`
-- `src/game/army/armyTypes.ts`
-- `src/game/army/createArmyCommander.ts`
-- `src/game/army/createArmyProfile.ts`
-- `src/game/army/createArmyRoster.ts`
-- `src/game/army/isRecord.ts`
-- `src/game/army/parseArmyProfile.ts`
-- `src/game/army/resolveEffectiveStats.ts`
-- `src/game/army/serializeArmyProfile.ts`
-- `src/game/battles/battleTypes.ts`
-- `src/game/battles/collectBattleResult.ts`
-- `src/game/battles/createBattleBinding.ts`
-- `src/game/battles/prepareBattle.ts`
-- `src/game/battles/resultFingerprint.ts`
-- `src/game/battles/settleBattle.ts`
-- `src/game/units/unitClasses.ts`
-- `src/integration/createArmyBattleController.ts`
-- `src/integration/createArmyTechnicalScenario.ts`
-- `src/integration/resolveFactionVisual.ts`
-- `src/simulation/definitions/resolveUnitDefinition.ts`
 - `src/simulation/setup/cloneArmySetup.ts`
 - `src/simulation/setup/createPreparedArmyState.ts`
 - `src/simulation/setup/validatePreparedSetup.ts`
+- `src/ui/components/BattleControls.tsx`
+- `src/ui/components/BattleScreen.tsx`
+- `src/ui/components/UnitInspector.tsx`
+
+Добавлены:
+
+- `scripts/army/checkArmyBrowser.mjs`
+- `scripts/army/checkArmyV1.mjs`
+- `src/integration/createArmyV1Scenario.ts`
+- `src/simulation/combat/calculateArmyDamage.ts`
+- `src/simulation/combat/updateContactKnockback.ts`
+- `src/simulation/rules/armyV1Rules.ts`
+- `src/simulation/rules/nextBattleRandom.ts`
+- `vite.config.ts`
 
 </details>

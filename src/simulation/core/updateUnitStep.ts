@@ -17,6 +17,11 @@ export const updateUnitStep = (context: SimulationContext, u: UnitState, dt: num
   if (u.alive) {
     const def = resolveUnitDefinition(u, context.config.unitDefinitions)
 
+    if (u.damageFlash !== undefined) {
+      u.damageFlash = Math.max(0, u.damageFlash - dt)
+      u.criticalFlash = Math.max(0, (u.criticalFlash ?? 0) - dt)
+      u.healFlash = Math.max(0, (u.healFlash ?? 0) - dt)
+    }
     u.diagnostic.stepX = u.x
     u.diagnostic.stepZ = u.z
     u.diagnostic.movementRequested = false
@@ -27,9 +32,9 @@ export const updateUnitStep = (context: SimulationContext, u: UnitState, dt: num
     }
     u.cooldown = Math.max(0, u.cooldown - dt)
     u.attackFlash = Math.max(0, u.attackFlash - dt)
-    const target = resolveMovementTarget(context, u, observer)
+    const target = (u.interruptedUntil !== undefined && u.interruptedUntil >= context.elapsed) ? null : resolveMovementTarget(context, u, observer)
 
-    if (target && Math.hypot(target.x - u.x, target.z - u.z) <= def.range + resolveUnitDefinition(target, context.config.unitDefinitions).radius * .45) {
+    if (target && (u.contactPush === undefined || u.knocked.has(target.id)) && Math.hypot(target.x - u.x, target.z - u.z) <= def.range + resolveUnitDefinition(target, context.config.unitDefinitions).radius * .45) {
       if (u.diagnostic.holdingAttackRange === false) {
         observer?.onAttackStop?.(u)
       }
@@ -61,7 +66,7 @@ export const updateUnitStep = (context: SimulationContext, u: UnitState, dt: num
       if (followRoute(context, u, def.speed, dt) === false) {
         followFormationSlot(u, u.lastKnownTarget, def.speed, dt)
       }
-    } else if (context.config.behaviorDefinitions[u.kind]!.support && u.targetId === null) {
+    } else if (context.config.behaviorDefinitions[u.kind]!.support && u.targetId === null && (u.interruptedUntil === undefined || u.interruptedUntil < context.elapsed)) {
       // This support search remains independent from the visible-allies search in decide.
       const ally = querySpatial(context, context.tacticalSpatialIndex, u.x, u.z, 40)
         .filter(a => a.alive && a.side === u.side && a.id !== u.id && a.hp < a.max - 1)

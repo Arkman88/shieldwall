@@ -18,7 +18,9 @@ export const collectVisible = (
   const { hexSize, spatialCellSize, unitDefinitions } = config
   const def = resolveUnitDefinition({ kind, definition }, unitDefinitions)
   const center = worldToAxial(x, z, config)
-  const radius = Math.ceil(def.vision / (hexSize * 1.5))
+  const armyV1 = config.armySetup.mode === 'prepared' && config.armySetup.ruleset === 'army-v1'
+  const vision = armyV1 ? Math.max(def.vision, def.range + (context.maximumUnitRadius ?? 0) * .45, def.healRange ?? 0) : def.vision
+  const radius = Math.ceil(vision / (hexSize * 1.5))
   const enemies: UnitState[] = []
   const allies: UnitState[] = []
 
@@ -27,13 +29,13 @@ export const collectVisible = (
     for (let dr = -radius; dr <= radius; dr++) {
       const h = { q: center.q + dq, r: center.r + dr }
 
-      if (hexDistance(center, h) * hexSize * 1.5 <= def.vision + hexSize) {
+      if (hexDistance(center, h) * hexSize * 1.5 <= vision + hexSize) {
         visibleHexes.add(key(h))
       }
     }
   }
   // Candidates retain spatial traversal order; visibility is hex-based, without line-of-sight.
-  for (const other of querySpatial(context, tacticalSpatialIndex, x, z, def.vision + spatialCellSize)) {
+  for (const other of querySpatial(context, tacticalSpatialIndex, x, z, vision + spatialCellSize)) {
     if (other.alive && other.id !== id) {
       const h = worldToAxial(other.x, other.z, config)
 

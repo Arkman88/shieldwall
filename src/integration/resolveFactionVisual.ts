@@ -12,5 +12,7 @@ export const resolveFactionVisual = ({ factionId, classId, radius }: FactionVisu
   }
   const { role } = unitClasses[classId]
 
-  return { radius, color: factionId === 'rus' ? palette[classId] : palette[classId] ^ 0x352b18, mounted: role === 'mounted-melee' || role === 'mounted-ranged' }
+  const weapon = classId === 'mage' || classId === 'priest' || classId === 'healer' ? 'staff' : classId.includes('archer') || classId === 'thrower' ? 'bow' : classId === 'pikeman' || classId === 'spearman' ? 'polearm' : classId === 'axeman' ? 'axe' : classId === 'maceman' ? 'mace' : 'blade'
+
+  return { radius, weapon, factionStyle: factionId === 'rus' ? 'rus' : 'horde', color: factionId === 'rus' ? palette[classId] : palette[classId] ^ 0x352b18, mounted: role === 'mounted-melee' || role === 'mounted-ranged' }
 }

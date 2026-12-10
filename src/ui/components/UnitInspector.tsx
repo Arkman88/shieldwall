@@ -5,9 +5,21 @@ type UnitInspectorProps = { unit: UnitSnapshot | null; session: BattleSession }
 export const UnitInspector = ({ unit, session }: UnitInspectorProps) => (
   <section className="panel"><h3>ВЫБРАННЫЙ БОЕЦ</h3><div id="inspect" className="inspect">
     {unit === null ? 'Выбери бойца на поле' : <>
-      <b>#{unit.id} · {unit.kind}</b><br />
+      <b>#{unit.id} · {unit.className ?? unit.kind}</b>
+      {unit.faction !== undefined && <p>{unit.faction} · {unit.persistentId}</p>}<br />
       Команда: {unit.side === 'blue' ? 'синяя' : 'красная'}<br />
       Здоровье: {Math.round(unit.hp)} / {unit.maxHp}<br />
+      {unit.stats !== undefined && <dl className="unit-stats">
+        <dt>Физ. / маг. урон</dt><dd>{unit.stats.dmg} / {unit.stats.magicDmg ?? 0}</dd>
+        <dt>Броня / маг. защита</dt><dd>{unit.stats.armor ?? 0} / {unit.stats.magicResistance ?? 0}</dd>
+        <dt>Пробивание физ. / маг.</dt><dd>{unit.stats.armorPenetration ?? 0} / {unit.stats.magicPenetration ?? 0}</dd>
+        <dt>Атак в секунду</dt><dd>{(1 / unit.stats.rate).toFixed(2)}</dd>
+        <dt>Дальность / скорость</dt><dd>{unit.stats.range} м / {unit.stats.speed} м/с</dd>
+        <dt>Крит / множитель</dt><dd>{((unit.stats.critChance ?? 0) * 100).toFixed(0)}% / {unit.stats.critMultiplier ?? 1}</dd>
+        <dt>Лечение / дальность</dt><dd>{unit.stats.heal ?? 0} / {unit.stats.healRange ?? 0} м</dd>
+        <dt>Радиус / обзор</dt><dd>{unit.stats.radius} / {unit.stats.vision}</dd>
+        <dt>Сопротивление толчку</dt><dd>{unit.stats.pushResistance ?? 0}</dd>
+      </dl>}
       Координаты: {unit.x.toFixed(2)}, {unit.z.toFixed(2)}<br />
       Цель: {unit.targetId ?? 'нет'}<br />
       Состояние: {unit.decision}<br />

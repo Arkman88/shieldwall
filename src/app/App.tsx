@@ -1,3 +1,4 @@
+import { createArmyV1Scenario } from '../integration/createArmyV1Scenario'
 import { createArmyTechnicalScenario } from '../integration/createArmyTechnicalScenario'
 import { useEffect, useRef, useState } from 'react'
 import { createBattleSession } from '../integration/createBattleSession'
@@ -10,7 +11,7 @@ export const App = () => {
 
   useEffect(() => {
     if (container.current !== null) {
-      const battle = createBattleSession({ container: container.current, config: new URLSearchParams(window.location.search).get('scenario') === 'army-technical' ? { armySize: 0, armyBattle: createArmyTechnicalScenario() } : undefined })
+      const battle = createBattleSession({ container: container.current, config: new URLSearchParams(window.location.search).get('scenario') === 'army-v1' ? { armySize: 0, armyBattle: createArmyV1Scenario() } : new URLSearchParams(window.location.search).get('scenario') === 'army-technical' ? { armySize: 0, armyBattle: createArmyTechnicalScenario() } : undefined })
       const dispose = (): void => { battle.dispose() }
 
       setSession(battle)

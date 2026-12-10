@@ -11,18 +11,26 @@ type BattleScreenProps = { session: BattleSession }
 export const BattleScreen = ({ session }: BattleScreenProps) => {
   const snapshot = useBattleSnapshot(session)
   const { paused, speed, debug, armySize, finished, winner, blue, red, selectedUnit, messages, armyBattle } = snapshot
+  const playtest = armyBattle !== undefined && armyBattle.technical === false
   const status = finished ? (winner === 'blue' ? 'ПОБЕДА СИНИХ' : 'ПОБЕДА КРАСНЫХ') : paused ? 'ПАУЗА' : 'ИДЁТ СРАЖЕНИЕ'
 
   return <>
     <header>
-      <div className="brand"><b>SHIELDWALL</b><small>{armyBattle === undefined ? 'BATTLE ENGINE · DIAGNOSTICS 0.6.0' : 'РУСЬ ПРОТИВ ОРДЫ · ТЕХНИЧЕСКИЙ СЦЕНАРИЙ'}</small></div>
+      <div className="brand"><b>SHIELDWALL</b><small>{armyBattle === undefined ? 'BATTLE ENGINE · DIAGNOSTICS 0.6.0' : armyBattle.technical ? 'РУСЬ ПРОТИВ ОРДЫ · ТЕХНИЧЕСКИЙ СЦЕНАРИЙ' : 'РУСЬ ПРОТИВ ОРДЫ · ВНУТРЕННИЙ ПЛЕЙТЕСТ · НЕЙТРАЛЬНЫЕ БОНУСЫ'}</small></div>
       <div className="status"><i /><span id="status" role="status">{status}</span></div>
-      <BattleControls session={session} paused={paused} speed={speed} debug={debug} armySize={armySize} armyMode={armyBattle !== undefined} />
+      <BattleControls session={session} paused={paused} speed={speed} debug={debug} armySize={armySize} armyMode={armyBattle !== undefined} playtest={playtest} finished={finished} elapsed={playtest && snapshot.elapsed > 0 ? 1 : 0} />
     </header>
-    <div className="team-tag blue">СИНЯЯ АРМИЯ <b id="blue-count">{blue.alive}</b></div>
-    <div className="team-tag red">КРАСНАЯ АРМИЯ <b id="red-count">{red.alive}</b></div>
+    <div className="team-tag blue">{playtest ? 'РУСЬ' : 'СИНЯЯ АРМИЯ'} <b id="blue-count">{blue.alive}</b></div>
+    <div className="team-tag red">{playtest ? 'МОНГОЛЬСКАЯ ОРДА' : 'КРАСНАЯ АРМИЯ'} <b id="red-count">{red.alive}</b></div>
     <aside>
       <BattleHud snapshot={snapshot} />
+      {playtest && <section className="panel"><h3>{finished ? 'ИТОГ БОЯ' : 'СОБЫТИЯ БОЯ'}</h3>
+        {finished && <p role="status">{winner === 'blue' ? 'Победа Руси' : 'Победа Орды'}. Результат сохранён в армиях.</p>}
+        <p>Погибшие: Русь {blue.total - blue.alive}, Орда {red.total - red.alive}</p>
+        <p>Урон: {armyBattle.combat.damage.toFixed(1)} · Криты: {armyBattle.combat.critical}</p>
+        <p>Лечение: {armyBattle.combat.heals} · Отталкивания: {armyBattle.combat.pushes}</p>
+        <small>Красный круг — урон, зелёный — лечение, золотой — крит, синий — отталкивание.</small>
+      </section>}
       <UnitInspector unit={selectedUnit} session={session} />
       <GroupInspector snapshot={snapshot} session={session} />
       <BattleLog messages={messages} />

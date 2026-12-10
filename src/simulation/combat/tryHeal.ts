@@ -10,6 +10,9 @@ export const tryHeal = (unit: UnitState, target: UnitState | null | undefined, {
     const amount = Math.min(heal ?? 18, target.max - target.hp)
 
     target.hp += amount
+    if (target.healFlash !== undefined) {
+      target.healFlash = .35
+    }
     if (unit.healCooldown !== undefined) {
       unit.healCooldown = healRate ?? rate
     } else {

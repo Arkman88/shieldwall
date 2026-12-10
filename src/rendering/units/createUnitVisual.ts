@@ -1,4 +1,4 @@
-import { BoxGeometry, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SphereGeometry, type Scene } from 'three'
+import { BoxGeometry, ConeGeometry, RingGeometry, TorusGeometry, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SphereGeometry, type Scene } from 'three'
 import { type ObservedUnit } from '../../simulation/observation/simulationView'
 import { type ResourceScope } from '../resources/resourceManager'
 import { type UnitVisualDefinition } from './unitVisualDefinition'
@@ -11,7 +11,7 @@ type CreateUnitVisualInput = {
   resources: ResourceScope
 }
 
-export const createUnitVisual = ({ unit: { side, id }, visualDefinition: { radius, color, mounted, scale = 1, heightOffset = 0 }, scene, resources }: CreateUnitVisualInput): UnitVisualState => {
+export const createUnitVisual = ({ unit: { side, id, damageFlash }, visualDefinition: { radius, color, mounted, scale = 1, heightOffset = 0, weapon, factionStyle }, scene, resources }: CreateUnitVisualInput): UnitVisualState => {
   const mesh = new Group()
   const model = new Group()
   const team = side === 'blue' ? 0x4f99d0 : 0xc45c54
@@ -20,6 +20,8 @@ export const createUnitVisual = ({ unit: { side, id }, visualDefinition: { radiu
   const badge = new Mesh(resources.share('badge', () => new BoxGeometry(.13, .62, .13)), resources.share(`badge:${color}`, () => new MeshStandardMaterial({ color, emissive: color, emissiveIntensity: .12 })))
   const bg = new Mesh(resources.share('hp-background', () => new PlaneGeometry(.82, .065)), resources.share('hp-background-material', () => new MeshBasicMaterial({ color: 0x211d19, side: DoubleSide })))
   const bar = new Mesh(resources.share('hp-bar', () => new PlaneGeometry(.82, .05)), resources.own(new MeshBasicMaterial({ color: 0x7dc77a, side: DoubleSide })))
+
+  const effect = damageFlash === undefined ? undefined : new Mesh(resources.share(`combat-ring:${radius}`, () => new RingGeometry(radius + .05, radius + .2, 16)), resources.own(new MeshBasicMaterial({ color: 0xffffff, side: DoubleSide, depthWrite: false })))
 
   mesh.userData.unitId = id
   model.scale.setScalar(scale)
@@ -37,6 +39,26 @@ export const createUnitVisual = ({ unit: { side, id }, visualDefinition: { radiu
     horse.position.y = .35
     model.add(horse)
   }
+  if (weapon !== undefined) {
+    const length = weapon === 'polearm' ? 1.9 : weapon === 'staff' ? 1.35 : .8
+    const tool = new Mesh(resources.share(`weapon:${weapon}`, () => weapon === 'bow' ? new TorusGeometry(.3, .04, 4, 12, Math.PI) : new BoxGeometry(weapon === 'axe' || weapon === 'mace' ? .23 : .07, length, .08)), resources.share(`weapon-material:${color}`, () => new MeshStandardMaterial({ color, roughness: .55 })))
+
+    tool.position.set(radius, .65, .1)
+    model.add(tool)
+  }
+  if (factionStyle !== undefined) {
+    const helmet = new Mesh(resources.share(`helmet:${factionStyle}:${radius}`, () => new ConeGeometry(radius * .4, factionStyle === 'horde' ? .38 : .2, factionStyle === 'horde' ? 5 : 8)), resources.share(`helmet-material:${factionStyle}`, () => new MeshStandardMaterial({ color: factionStyle === 'horde' ? 0x8a6442 : 0x9aa8b0 })))
+
+    helmet.position.y = 1.04
+    model.add(helmet)
+  }
+  if (effect !== undefined) {
+    effect.name = 'combat-feedback'
+    effect.rotation.x = -Math.PI / 2
+    effect.position.y = .04
+    effect.visible = false
+    mesh.add(effect)
+  }
   mesh.add(model)
   bg.rotation.x = -Math.PI / 2
   bg.position.set(0, 1.2 * scale + heightOffset, 0)
@@ -45,5 +67,5 @@ export const createUnitVisual = ({ unit: { side, id }, visualDefinition: { radiu
   bar.position.set(0, 1.21 * scale + heightOffset, 0)
   mesh.add(bar)
   scene.add(mesh)
-  return { mesh, model, bar, resources }
+  return { mesh, model, bar, effect, resources }
 }

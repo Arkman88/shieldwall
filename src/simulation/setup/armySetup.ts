@@ -17,6 +17,7 @@ export type PreparedUnitSetup = {
   kind: Kind
   definition: UnitDefinition
   hp: number
+  contactPush?: number
   formationOffset: { x: number; z: number }
 }
 export type PreparedGroupSetup = {
@@ -27,6 +28,7 @@ export type PreparedGroupSetup = {
 export type PreparedArmySetup = {
   mode: 'prepared'
   ruleset: 'legacy-prototype' | 'army-v1'
+  seed?: number
   sides: Record<Side, { groups: readonly PreparedGroupSetup[] }>
 }
 export type ArmySetup = LegacyArmySetup | PreparedArmySetup

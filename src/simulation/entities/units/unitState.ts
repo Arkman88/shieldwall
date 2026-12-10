@@ -7,6 +7,11 @@ import { type Kind, type Side } from './unitTypes'
 export type UnitState = {
   definition?: UnitDefinition
   healCooldown?: number
+  contactPush?: number
+  interruptedUntil?: number
+  criticalFlash?: number
+  damageFlash?: number
+  healFlash?: number
   diagnostic: UnitDiagnosticState
   id: number
   side: Side

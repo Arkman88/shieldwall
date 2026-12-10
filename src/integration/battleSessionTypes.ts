@@ -1,9 +1,11 @@
 import { type PrepareBattleInput, type BattleResult } from '../game/battles/battleTypes'
+import { type UnitDefinition } from '../simulation/definitions/unitDefinition'
 import { type ArmyProfile } from '../game/army/armyTypes'
 export type BattleSpeed = 1 | 2 | 4
 export type BattleConfig = { armySize: number; armyBattle?: PrepareBattleInput }
 export type ArmySnapshot = { alive: number; total: number; hp: number; maxHp: number }
 export type UnitSnapshot = {
+  faction?: string; className?: string; persistentId?: string; stats?: Readonly<UnitDefinition>
   id: number; kind: string; side: string; hp: number; maxHp: number
   x: number; z: number; alive: boolean; targetId: number | null; groupId: number
   routeRemaining: number; visibleHexes: number; nextThinkIn: number
@@ -17,7 +19,7 @@ export type GroupSnapshot = {
   members: readonly { id: number; kind: string; alive: boolean }[]
 }
 export type BattleSnapshot = {
-  armyBattle?: { battleId: string; state: string; result?: BattleResult; technical: boolean }
+  armyBattle?: { battleId: string; state: string; result?: BattleResult; technical: boolean; combat: { damage: number; critical: number; heals: number; pushes: number } }
   elapsed: number; paused: boolean; speed: BattleSpeed; finished: boolean
   winner: string | null; armySize: number; debug: boolean
   blue: ArmySnapshot; red: ArmySnapshot

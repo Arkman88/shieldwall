@@ -9,16 +9,20 @@ export type SimulationRunner = {
  last: number
 }
 
-// Caller supplies wall time. Preserve the original finished-batch semantics.
+// Caller supplies wall time. Legacy preserves finished batches; army-v1 stops at the exact terminal step.
 export const advanceSimulationRunner = (runner: SimulationRunner, context: SimulationContext, now: number, observer?: SimulationObserver): number => {
+ const armyV1 = context.config.armySetup.mode === 'prepared' && context.config.armySetup.ruleset === 'army-v1'
  const dt = Math.min((now - runner.last) / 1000, .1)
 
  runner.last = now
  if (runner.paused === false && context.finished === false) {
   runner.accumulator += dt * runner.simulationSpeed
-  while (runner.accumulator >= context.config.fixedStep) {
+  while (runner.accumulator >= context.config.fixedStep && (armyV1 === false || context.finished === false)) {
    simulationStep(context, context.config.fixedStep, observer)
    runner.accumulator -= context.config.fixedStep
+  }
+  if (armyV1 && context.finished) {
+   runner.accumulator = 0
   }
  }
  return dt

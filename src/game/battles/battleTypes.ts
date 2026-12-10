@@ -22,7 +22,7 @@ export type TechnicalBattleOptions = {
 }
 export type PrepareBattleInput = {
   profile: ArmyProfile; battleId: string; blueArmyId: string; redArmyId: string
-  arena: { x: number; z: number }; technical?: TechnicalBattleOptions
+  arena: { x: number; z: number }; playtest?: { seed: number; factionModifiers: 'neutral-baseline' }; technical?: TechnicalBattleOptions
 }
 export type PreparedBattle = {
   battleId: string; setup: PreparedArmySetup; armyRevisions: BattleArmyRevision[]

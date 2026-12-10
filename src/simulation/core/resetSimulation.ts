@@ -26,12 +26,23 @@ export const resetSimulation = (context: SimulationContext, { behaviorDefinition
   context.elapsed = 0
   context.finished = false
   context.winner = null
+  if (armySetup.mode === undefined || armySetup.mode === 'legacy') {
+    delete context.randomState
+    delete context.maximumUnitRadius
+  }
   // Legacy occupancy survives reset and is rebuilt by the first tactical tick.
   createArmyState(context, 'blue', armySize, result)
   createArmyState(context, 'red', armySize, result)
   context.unitById = new Map(context.units.map(u => [u.id, u]))
   context.tacticalSpatialIndex = buildSpatialIndex(context.units, spatialCellSize)
   if (armySetup.mode === 'prepared') {
+    if (armySetup.ruleset === 'army-v1') {
+      context.randomState = armySetup.seed! >>> 0
+      context.maximumUnitRadius = context.units.reduce((maximum, unit) => Math.max(maximum, unit.definition!.radius), 0)
+    } else {
+      delete context.randomState
+      delete context.maximumUnitRadius
+    }
     context.occupancyCosts = new Map()
     for (const group of context.battleGroups) {
       updateGroupBounds(group, context.units.filter(unit => unit.groupId === group.id))

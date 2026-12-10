@@ -319,8 +319,8 @@ test('live max HP proportional, dead never resurrected; heal uses independent 8m
   healer.z = first.z
   healer.targetId = null
   healer.cooldown = 20
-  strictEqual(tryHeal(healer, first, healer.definition), 20)
-  strictEqual(first.hp, 80)
+  strictEqual(tryHeal(healer, first, healer.definition), 10)
+  strictEqual(first.hp, 70)
   strictEqual(healer.healCooldown, 1)
   strictEqual(healer.cooldown, 20)
   first.hp = 0

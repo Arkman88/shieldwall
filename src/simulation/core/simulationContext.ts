@@ -22,6 +22,8 @@ export type SimulationConfig = {
 export type SpatialIndex = Map<string, UnitState[]>
 
 export type SimulationContext = {
+  randomState?: number
+  maximumUnitRadius?: number
   config: SimulationConfig
   units: UnitState[]
   unitById: Map<number, UnitState>

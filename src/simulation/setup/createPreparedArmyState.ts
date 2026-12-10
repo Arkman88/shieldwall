@@ -14,9 +14,15 @@ export const createPreparedArmyState = (context: SimulationContext, side: Side, 
       context.battleGroups.push({ id: groupId, side, anchor: { ...anchor }, pos: { ...anchor, y: 0 }, size: { x: 1, y: 1, z: 1 }, memberIds, engaged: false, contactRatio: 0, combatUntil: 0 })
       result.groups.push({ spawnKey, runtimeGroupId: groupId })
       for (const setup of units) {
-        const { kind, definition, hp, formationOffset, spawnKey } = setup
+        const { kind, definition, hp, formationOffset, spawnKey, contactPush } = setup
         const unit = createUnitState({ id: context.nextId++, side, kind, definition, x: anchor.x + formationOffset.x, z: anchor.z + formationOffset.z, groupId, formationOffset: { ...formationOffset } })
 
+        if (armySetup.ruleset === 'army-v1') {
+          unit.contactPush = contactPush
+          unit.criticalFlash = 0
+          unit.damageFlash = 0
+          unit.healFlash = 0
+        }
         unit.healCooldown = 0
         unit.definition = { ...definition }
         unit.hp = hp

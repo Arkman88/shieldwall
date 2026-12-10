@@ -1,15 +1,20 @@
+import { armyV1Rules } from '../../simulation/rules/armyV1Rules'
+import { defaultSimulationConfig } from '../balance/defaultSimulationConfig'
 import { factions } from '../../data/factions/factions'
 import { unitClasses } from '../units/unitClasses'
 import { resolveEffectiveStats } from '../army/resolveEffectiveStats'
 import { type PrepareBattleInput, type PreparationResult, type PreparationIssue, type PreparedBattle } from './battleTypes'
 import { type UnitDefinition } from '../../simulation/definitions/unitDefinition'
 
-export const prepareBattle = ({ profile, battleId, blueArmyId, redArmyId, arena, technical }: PrepareBattleInput): PreparationResult => {
+export const prepareBattle = ({ profile, battleId, blueArmyId, redArmyId, arena, technical, playtest }: PrepareBattleInput): PreparationResult => {
   const issues: PreparationIssue[] = []
-  const battle: PreparedBattle = { battleId, setup: { mode: 'prepared', ruleset: 'legacy-prototype', sides: { blue: { groups: [] }, red: { groups: [] } } }, armyRevisions: [], participants: [], groups: [] }
+  const battle: PreparedBattle = { battleId, setup: { mode: 'prepared', ruleset: playtest === undefined ? 'legacy-prototype' : 'army-v1', ...(playtest === undefined ? {} : { seed: playtest.seed }), sides: { blue: { groups: [] }, red: { groups: [] } } }, armyRevisions: [], participants: [], groups: [] }
   const positions: { armyId: string; unitInstanceId: string; x: number; z: number; radius: number }[] = []
   const persistentIds = new Set<string>()
 
+  if (playtest !== undefined && (Number.isSafeInteger(playtest.seed) === false || technical !== undefined)) {
+    issues.push({ code: 'invalid-roster', armyId: blueArmyId, detail: 'Invalid playtest seed or incompatible technical mode' })
+  }
   if (blueArmyId === redArmyId || battleId.length === 0 || profile.receipts.some(receipt => receipt.battleId === battleId)) {
     issues.push({ code: 'invalid-roster', armyId: blueArmyId, detail: 'Distinct armies and a new battleId required' })
   }
@@ -44,10 +49,21 @@ export const prepareBattle = ({ profile, battleId, blueArmyId, redArmyId, arena,
             members.add(unitInstanceId)
             if (unit.life === 'alive' && definition !== undefined) {
               const issue = (code: PreparationIssue['code'], detail: string): void => { issues.push({ code, armyId, unitInstanceId, detail }) }
-              const technicalStats = technical?.technicalStats[unitClass.technicalKind]
+              const technicalStats = playtest === undefined ? technical?.technicalStats[unitClass.technicalKind] : defaultSimulationConfig.unitDefinitions[unitClass.technicalKind as keyof typeof defaultSimulationConfig.unitDefinitions]
               let stats: UnitDefinition | undefined
 
-              if (technical === undefined) {
+              if (playtest !== undefined) {
+                for (const capability of unitClass.requiredCapabilities) {
+                  if (armyV1Rules.capabilities.includes(capability) === false) {
+                    issue('unsupported-capability', capability)
+                  }
+                }
+                for (const stat of ['evasionChance', 'blockChance', 'blessingPower', 'abilityCooldownSeconds'] as const) {
+                  if ((definition.baseStats[stat] ?? 0) > 0 || unit.individualModifiers.some(modifier => modifier.stat === stat && modifier.value !== 0)) {
+                    issue('unsupported-capability', stat)
+                  }
+                }
+              } else if (technical === undefined) {
                 if (definition.source.approval !== 'approved' || faction.modifierValuesStatus !== 'approved') {
                   issue('unapproved-content', `${definition.id}: approval=${definition.source.approval}; faction modifiers=${faction.modifierValuesStatus}`)
                 }
@@ -61,7 +77,7 @@ export const prepareBattle = ({ profile, battleId, blueArmyId, redArmyId, arena,
                 }
               }
               try {
-                stats = resolveEffectiveStats({ baseStats: definition.baseStats, factionModifiers: faction.combatModifiers, individualModifiers: unit.individualModifiers, technicalStats })
+                stats = resolveEffectiveStats({ baseStats: definition.baseStats, factionModifiers: faction.combatModifiers, individualModifiers: unit.individualModifiers, technicalStats: technicalStats === undefined ? undefined : { radius: technicalStats.radius, vision: technicalStats.vision } })
               } catch (error) {
                 issue('unresolved-stat', String(error))
               }
@@ -80,7 +96,7 @@ export const prepareBattle = ({ profile, battleId, blueArmyId, redArmyId, arena,
                 if (Math.abs(x) + stats.radius > arena.x || Math.abs(z) + stats.radius > arena.z) {
                   issue('placement-unresolved', JSON.stringify({ reason: 'outside-zone', placement, arena, radius: stats.radius, x, z }))
                 }
-                preparedUnits.push({ spawnKey: JSON.stringify([armyId, unitInstanceId]), kind: unitClass.technicalKind, definition: { ...stats }, hp, formationOffset })
+                preparedUnits.push({ spawnKey: JSON.stringify([armyId, unitInstanceId]), kind: unitClass.technicalKind, definition: { ...stats }, hp, formationOffset, ...(playtest !== undefined && classId in armyV1Rules.contactPush ? { contactPush: armyV1Rules.contactPush[classId as keyof typeof armyV1Rules.contactPush] } : {}) })
                 battle.participants.push({ armyId, unitInstanceId, factionId: unit.factionId, classId, side })
                 participantCount++
                 slot++
