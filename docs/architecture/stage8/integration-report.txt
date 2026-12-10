@@ -1,8 +1,0 @@
-
-> shieldwall-battle-prototype@0.6.0 test:integration
-> node scripts/integration/checkIntegration.mjs
-
-PASS: runner accumulator/fixed step, one RAF, pause/resume wall clock, ×1/×2/×4, .1 lag clamp, reset, idempotent dispose; exact direct-core twin
-PASS: stable snapshot identity, detached nested data, event publication/unsubscribe, disposed store stops publication and subscriptions
-PASS: reentrant runner disposal cannot schedule another frame
-PASS: 30/60/144 Hz × speeds 1/2/4; at least 300 exact per-step state comparisons in each of nine production scheduler runs
