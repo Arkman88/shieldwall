@@ -50,7 +50,7 @@ export const ProgressionBattle = ({ input, game, onChange, onResult, active }: P
 
   return <section className="campaign-field">
     <div className="campaign-canvas" ref={container} />
-    <small>Выбор бойца — клик · Камера — перетаскивание · Масштаб — колесо</small>
+    <small>Выбор машину — клик · Камера — перетаскивание · Масштаб — колесо</small>
     {session !== null && <ProgressionBattleHud session={session} onSpeedChange={onSpeedChange} />}
   </section>
 }

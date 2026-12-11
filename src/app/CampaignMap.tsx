@@ -24,9 +24,9 @@ export const CampaignMap = ({ definition, progress, factionName, onBack, onProce
       <div><small>КАРТА КАМПАНИИ · {factionName}</small><h2>{definition.name}</h2></div>
       <button onClick={onBack}>Назад</button>
     </div>
-    <p>Путь армии от первых стычек до взятия главного города. Выберите точку, чтобы узнать задачу похода.</p>
+    <p>Путь боевого парка от первых стычек до захвата центрального дата-центра. Выберите точку, чтобы узнать задачу операции.</p>
     <div className="campaign-map-viewport">
-      <svg className="campaign-route-map" viewBox={`0 0 ${map.width} ${map.height}`} aria-label="Маршрут армии">
+      <svg className="campaign-route-map" viewBox={`0 0 ${map.width} ${map.height}`} aria-label="Маршрут боевого парка">
         {map.regions.map(({ id, name, objective, y }, index) => <g key={id}>
           <rect className="map-region" x="20" y={y - 25} width={map.width - 40} height="280" rx="35" />
           <text className="map-chapter" x="55" y={y + 10}>Глава {index + 1} · {name}</text>
@@ -51,20 +51,20 @@ export const CampaignMap = ({ definition, progress, factionName, onBack, onProce
           {city ? <path className="map-city" d="M -18 15 V -17 H -10 V -9 H -4 V -17 H 4 V -9 H 10 V -17 H 18 V 15 Z M -4 15 V 3 H 4 V 15" />
             : <text className="map-number" textAnchor="middle" y="7">{index + 1}</text>}
           <text className="map-name" textAnchor="middle" y="55">{name}</text>
-          <text className="map-status" textAnchor="middle" y="75">{STATUS_LABELS[status]}{city ? ' · Город' : ''}</text>
+          <text className="map-status" textAnchor="middle" y="75">{STATUS_LABELS[status]}{city ? ' · Узел' : ''}</text>
           {id === map.armyId && <g className="map-army" transform="translate(0,-65)">
-            <path d="M -9 17 V -18 L 19 -10 L -9 -1" /><text x="26" y="-4">Ваша армия</text>
+            <path d="M -9 17 V -18 L 19 -10 L -9 -1" /><text x="26" y="-4">Ваш боевой парк</text>
           </g>}
         </g>)}
       </svg>
     </div>
     {selected !== undefined && <div className="campaign-map-details">
-      <div><small>{STATUS_LABELS[selected.status]} · {selected.waveCount} волн · Босс в конце похода</small>
+      <div><small>{STATUS_LABELS[selected.status]} · {selected.waveCount} волн · Босс в конце операции</small>
         <h2>{selected.name}</h2><p>{selected.objective}</p><p>Босс: {selected.boss}</p>
       </div>
       {canProceed ? <button className="primary" onClick={onProceed}>
-        {progress === undefined ? 'Начать кампанию' : progress.campaignStatus === 'completed' ? 'Итоги кампании' : 'К армии →'}
-      </button> : <button onClick={() => setSelectedId(map.armyId)}>К текущей позиции армии</button>}
+        {progress === undefined ? 'Начать кампанию' : progress.campaignStatus === 'completed' ? 'Итоги кампании' : 'К боевому парку →'}
+      </button> : <button onClick={() => setSelectedId(map.armyId)}>К текущей позиции боевого парка</button>}
     </div>}
   </section>
 }

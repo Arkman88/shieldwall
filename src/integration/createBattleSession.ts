@@ -119,7 +119,7 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
       armyController?.observer?.onHealed?.(unit, target, amount)
       combat.heals++
       if (logThrottle <= 0) {
-        log(`Лекарь восстановил ${Math.round(amount)} HP.`)
+        log(`Ремонтный дрон восстановил ${Math.round(amount)} ед. целостности корпуса.`)
         logThrottle = .3
       }
     },
@@ -207,7 +207,7 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
   }
 
   diagnostics.reset()
-  log(armyController === undefined ? `Начался бой ${config.armySize} на ${config.armySize}. Групповое наступление + индивидуальный бой.` : config.armyBattle?.playtest === undefined ? 'Русь против Орды: технический сценарий с нейтральными правилами.' : 'Русь против Орды: внутренний плейтест army-v1, нейтральные фракционные бонусы.')
+  log(armyController === undefined ? `Начался бой ${config.armySize} на ${config.armySize}. Групповое наступление + индивидуальный бой.` : config.armyBattle?.playtest === undefined ? 'NVIDRA против AMAZEON: технический сценарий с нейтральными правилами.' : 'NVIDRA против AMAZEON: внутренний плейтест army-v1, нейтральные фракционные бонусы.')
   if (config.armyBattle?.playtest !== undefined) {
     runner.pause()
   }

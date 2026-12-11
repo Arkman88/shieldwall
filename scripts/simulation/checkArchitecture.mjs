@@ -1,5 +1,5 @@
 import { strictEqual, ok } from 'node:assert'
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, existsSync } from 'node:fs'
 import { posix } from 'node:path'
 import { createSourceFile, isImportDeclaration, isExportDeclaration, ScriptTarget, ScriptKind } from 'typescript'
 
@@ -35,10 +35,10 @@ for (const path of files) {
 
       if (specifier.startsWith('.') && specifier.endsWith('.css') === false) {
         const base = posix.normalize(posix.join(posix.dirname(path), specifier))
-        const target = files.includes(`${base}.ts`) ? `${base}.ts` : `${base}.tsx`
+        const target = specifier.endsWith('.json') ? base : files.includes(`${base}.ts`) ? `${base}.ts` : `${base}.tsx`
         const targetDomain = target.split('/')[1]
 
-        ok(files.includes(target), `Unresolved direct import: ${path} -> ${target}`)
+        ok(files.includes(target) || (target.endsWith('.json') && existsSync(target)), `Unresolved direct import: ${path} -> ${target}`)
         if (domain === 'simulation') {
           ok(['simulation', 'core'].includes(targetDomain), `Simulation boundary: ${path} -> ${target}`)
         }

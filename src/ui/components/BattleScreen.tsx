@@ -25,17 +25,17 @@ export const BattleScreen = ({ session }: BattleScreenProps) => {
     <aside>
       <BattleHud snapshot={snapshot} />
       {playtest && <section className="panel"><h3>{finished ? 'ИТОГ БОЯ' : 'СОБЫТИЯ БОЯ'}</h3>
-        {finished && <p role="status">{winner === 'blue' ? 'Победа Руси' : 'Победа Орды'}. Результат сохранён в армиях.</p>}
-        <p>Погибшие: Русь {blue.total - blue.alive}, Орда {red.total - red.alive}</p>
+        {finished && <p role="status">{winner === 'blue' ? 'Победа Руси' : 'Победа Орды'}. Результат сохранён в боевой паркх.</p>}
+        <p>Отключённые машины: синие {blue.total - blue.alive}, красные {red.total - red.alive}</p>
         <p>Урон: {armyBattle.combat.damage.toFixed(1)} · Криты: {armyBattle.combat.critical}</p>
-        <p>Лечение: {armyBattle.combat.heals} · Отталкивания: {armyBattle.combat.pushes}</p>
-        <small>Красный круг — урон, зелёный — лечение, золотой — крит, синий — отталкивание.</small>
+        <p>Ремонт: {armyBattle.combat.heals} · Отталкивания: {armyBattle.combat.pushes}</p>
+        <small>Красный круг — урон, зелёный — ремонт, золотой — крит, синий — отталкивание.</small>
       </section>}
       <UnitInspector unit={selectedUnit} session={session} />
       <GroupInspector snapshot={snapshot} session={session} />
       <BattleLog messages={messages} />
       <section className="panel"><h3>ТАКТИЧЕСКАЯ СИСТЕМА</h3><ul>
-        <li>Каждый боец анализирует окружение раз в секунду.</li>
+        <li>Каждый модуль анализирует окружение раз в секунду.</li>
         <li>Внеочередная реакция на гибель цели и контакт.</li>
         <li>Гексы — внутренний слой навигации, бойцы двигаются свободно.</li>
         <li>Маршруты обходят занятые участки с мягким штрафом.</li>

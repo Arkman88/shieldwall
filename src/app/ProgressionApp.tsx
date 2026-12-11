@@ -142,14 +142,14 @@ export const ProgressionApp = () => {
     const completedBattle = input !== null && save.activeAttempt === null && lastBattle?.id === input.battleId
 
     return <div className="campaign-app">
-      {screen === 'menu' && <header className="campaign-header"><div><small>СОЗДАВАЙ РАЗВИВАЙ ВОРУЙ УБИВАЙ</small><h1>SHIELDWALL</h1></div><span className="playtest-label">Баланс: playtest</span></header>}
+      {screen === 'menu' && <header className="campaign-header"><div><small>КОРПОРАТИВНЫЕ ИИ · ЗЕМЛЯ ПОСЛЕ ЛЮДЕЙ</small><h1>SHIELDWALL</h1></div><span className="playtest-label">Баланс: playtest</span></header>}
       {error.length > 0 && <p role="alert" className="campaign-error">{error}</p>}
       {screen === 'menu' && <CampaignMenu openMap={openCampaignMap} game={game} onStart={startCampaign} onContinue={() => setScreen('battle')} />}
       {current !== null && <div className="campaign-game" hidden={screen !== 'battle'}>
         <button className="campaign-menu-button" onClick={() => { setTab(''); setOpenCampaignMap(false); setScreen('menu') }}>Главное меню</button>
-        <div className="campaign-banner"><small>ЗНАМЯ</small><b>{factions[save.selectedFactionId].name}</b></div>
-        <button className="campaign-progress" onClick={() => setTab('history')} aria-label={`Глава ${campaignMission?.chapterNumber ?? 1}. Миссия ${campaignMission?.missionNumber ?? 1}. Пройдено волн: ${campaignProgress?.completed ?? 0} из ${campaignProgress?.total ?? 0}. Открыть летопись`}>
-          <small>{campaignMission?.chapter === undefined ? `ПОХОД ${current.campaign + 1}` : `ГЛАВА ${campaignMission.chapterNumber}/${current.campaignDefinition.chapters?.length ?? 1} · МИССИЯ ${campaignMission.missionNumber}/${campaignMission.chapter.missions.length}`}</small>
+        <div className="campaign-banner"><small>КОРПОРАЦИЯ</small><b>{factions[save.selectedFactionId].name}</b><small>Роботизированные ассеты в производстве · временно показаны прежние модели</small></div>
+        <button className="campaign-progress" onClick={() => setTab('history')} aria-label={`Глава ${campaignMission?.chapterNumber ?? 1}. Миссия ${campaignMission?.missionNumber ?? 1}. Пройдено волн: ${campaignProgress?.completed ?? 0} из ${campaignProgress?.total ?? 0}. Открыть журнал операций`}>
+          <small>{campaignMission?.chapter === undefined ? `ОПЕРАЦИЯ ${current.campaign + 1}` : `ГЛАВА ${campaignMission.chapterNumber}/${current.campaignDefinition.chapters?.length ?? 1} · МИССИЯ ${campaignMission.missionNumber}/${campaignMission.chapter.missions.length}`}</small>
           <small>{campaignMission?.completed === true ? 'КАМПАНИЯ ПРОЙДЕНА' : `ВОЛНА ${Math.min((campaignProgress?.completed ?? 0) + 1, campaignProgress?.total ?? 1)} / ${campaignProgress?.total ?? 0}`}</small>
           {(campaignProgress?.total ?? 0) > 8 ? <progress className="campaign-progress-meter" aria-label="Пройдено волн миссии" value={campaignProgress?.completed ?? 0} max={campaignProgress?.total ?? 20} /> : <span className="campaign-progress-dots" aria-hidden="true">{Array.from({ length: campaignProgress?.total ?? 0 }, (_, index) => <span key={index} className={index < (campaignProgress?.completed ?? 0) ? 'completed' : ''} />)}</span>}
         </button>
@@ -165,7 +165,7 @@ export const ProgressionApp = () => {
             : input === null && campaignMission?.completed === true ? <section className="campaign-briefing campaign-victory" aria-label="Кампания завершена">
               <small>{current.campaignDefinition.name}</small><h2>Кампания завершена</h2>
               <p>{campaignMission.chapter?.objective ?? 'Все миссии завершены.'}</p>
-              <p>Пройдено миссий: {current.completedMissionIds?.length ?? current.campaign}. Армия, таланты и награды сохранены.</p>
+              <p>Пройдено миссий: {current.completedMissionIds?.length ?? current.campaign}. Боевой парк, протоколы и награды сохранены.</p>
               <button className="primary campaign-start" onClick={() => setScreen('menu')}>Главное меню</button>
             </section> : input === null ? <section className="campaign-briefing">
               <small>{current.campaignDefinition.name} · {campaignMission?.chapter?.name ?? 'Подготовка к сражению'}</small>
@@ -178,43 +178,43 @@ export const ProgressionApp = () => {
                 })}
               </div> : <>
                 {current.campaignDefinition.encounters[current.encounter] !== undefined && <EncounterBriefing playerFactionId={save.selectedFactionId} campaign={current.campaign} encounter={current.campaignDefinition.encounters[current.encounter]!} />}
-                <p>{units.length === 0 ? 'Откройте стартовые сундуки, чтобы собрать войско.' : current.campaignDefinition.allowReformation === true ? 'Перед стартом можно пополнить армию и изменить построение. Дальше волны идут автоматически.' : 'Перед первой попыткой и после поражения можно менять построение.'}</p>
+                <p>{units.length === 0 ? 'Откройте стартовые контейнеры, чтобы собрать боевой парк.' : current.campaignDefinition.allowReformation === true ? 'Перед стартом можно пополнить боевой парк и изменить построение. Дальше волны идут автоматически.' : 'Перед первой попыткой и после поражения можно менять построение.'}</p>
                 <button className="primary campaign-start" disabled={units.filter(({ life }) => life === 'alive').length === 0} onClick={() => command(() => setInput(game.prepare()))}>Старт</button>
               </>}
             </section> : <ProgressionBattle key={input.battleId} input={input} game={game} onChange={onChange} onResult={onBattleResult} active={screen === 'battle'} />}
         </div></div>
-        <nav className="campaign-dock" aria-label="Управление походом">
+        <nav className="campaign-dock" aria-label="Управление операцией">
           <button className="talent-progress-button" onClick={() => setTab('hero')}>
-            <progress aria-label="Опыт до следующего уровня героя" value={current.hero.xp} max={xpForLevel(current.hero.level, current.xpCurve)} />
-            <span>Таланты <b>{current.hero.talentPoints}</b></span>
+            <progress aria-label="Опыт до следующего уровня ИИ" value={current.hero.xp} max={xpForLevel(current.hero.level, current.xpCurve)} />
+            <span>Протоколы <b>{current.hero.talentPoints}</b></span>
             <small>Ур. {current.hero.level} · {current.hero.xp} / {xpForLevel(current.hero.level, current.xpCurve)} опыта</small>
           </button>
           <button className="primary chest-progress-button" onClick={() => setTab('chests')}>
-            <progress aria-label="Золото до следующего сундука" value={current.wallet.gold} max={game.chestThreshold} />
-            <span>Сундуки <b>{current.chests.filter(({ chosen }) => chosen === null).length}</b></span>
-            <small>{current.wallet.gold} / {game.chestThreshold} золота</small>
+            <progress aria-label="Ресурс до следующего контейнера" value={current.wallet.gold} max={game.chestThreshold} />
+            <span>Контейнеры <b>{current.chests.filter(({ chosen }) => chosen === null).length}</b></span>
+            <small>{current.wallet.gold} / {game.chestThreshold} ресурса</small>
           </button>
-          <button onClick={() => setTab('army')}>Армия<small>Состав и построение</small></button>
+          <button onClick={() => setTab('army')}>Боевой парк<small>Состав и построение</small></button>
         </nav>
         {tab === 'hero' && <TalentTree game={game} command={command} onClose={() => setTab('')} />}
-        {tab.length > 0 && tab !== 'hero' && <section className="campaign-development" role="dialog" aria-modal="true" aria-label="Управление армией">
-          <div className="campaign-panel-header"><h2>{tab === 'chests' ? 'Обоз и пополнение' : tab === 'army' ? 'Ваша армия' : 'Летопись похода'}</h2><button onClick={() => setTab('')}>Закрыть ×</button></div>
-          {tab === 'chests' && <div><h2>Обоз</h2><p>Пополнение поступит в следующий бой. Сражение продолжается, пока вы выбираете награду.</p><p>Не открыто: {current.chests.filter(({ chosen }) => chosen === null).length}</p>
-            {pendingChest === undefined && <p>Следующий сундук появится автоматически при накоплении золота.</p>}
-            {pendingChest !== undefined && <div className="reward-cards"><h3>Выберите одну награду</h3>{pendingChest.cards.map(card => <button key={card.id} className={`reward-card ${card.rarity}`} onClick={() => command(() => game.chooseCard(pendingChest.id, card.id))}><small>{card.rarity}</small><b>{factions[save.selectedFactionId].units[card.classId]!.name}</b><span>+{card.count} воинов</span></button>)}</div>}
+        {tab.length > 0 && tab !== 'hero' && <section className="campaign-development" role="dialog" aria-modal="true" aria-label="Управление боевым парком">
+          <div className="campaign-panel-header"><h2>{tab === 'chests' ? 'Производство и поставки' : tab === 'army' ? 'Ваш боевой парк' : 'Журнал операций'}</h2><button onClick={() => setTab('')}>Закрыть ×</button></div>
+          {tab === 'chests' && <div><h2>Поставки</h2><p>Пополнение поступит в следующий бой. Сражение продолжается, пока вы выбираете награду.</p><p>Не открыто: {current.chests.filter(({ chosen }) => chosen === null).length}</p>
+            {pendingChest === undefined && <p>Следующий контейнер появится автоматически при накоплении ресурса.</p>}
+            {pendingChest !== undefined && <div className="reward-cards"><h3>Выберите одну награду</h3>{pendingChest.cards.map(card => <button key={card.id} className={`reward-card ${card.rarity}`} onClick={() => command(() => game.chooseCard(pendingChest.id, card.id))}><small>{card.rarity}</small><b>{factions[save.selectedFactionId].units[card.classId]!.name}</b><span>+{card.count} машин</span></button>)}</div>}
           </div>}
-          {tab === 'army' && <div className="army-content"><nav>{([['formation', 'Построение'], ['roster', 'Воины']] as const).map(([id, label]) => <button key={id} aria-pressed={armyTab === id} onClick={() => setArmyTab(id)}>{label}</button>)}</nav>{armyTab === 'formation' && <ArmyFormation game={game} command={command} />}{armyTab === 'roster' && <><p>Погибшие вернутся после поражения или завершения похода.</p><div className="army-roster">{units.slice(unitPage * 4, unitPage * 4 + 4).map(unit => {
+          {tab === 'army' && <div className="army-content"><nav>{([['formation', 'Построение'], ['roster', 'Машины']] as const).map(([id, label]) => <button key={id} aria-pressed={armyTab === id} onClick={() => setArmyTab(id)}>{label}</button>)}</nav>{armyTab === 'formation' && <ArmyFormation game={game} command={command} />}{armyTab === 'roster' && <><p>Отключённые машины вернутся после поражения или завершения операции.</p><div className="army-roster">{units.slice(unitPage * 4, unitPage * 4 + 4).map(unit => {
             const definition = factions[save.selectedFactionId].units[unit.classId]!
             const technical = defaultSimulationConfig.unitDefinitions[unitClasses[unit.classId].technicalKind as Kind]
             const stats = resolveEffectiveStats({ baseStats: resolveProgressionBase(definition), factionModifiers: factions[save.selectedFactionId].combatModifiers, individualModifiers: unit.individualModifiers, evolutionModifiers: resolveEvolutionModifiers(unit), talentModifiers: [...(army?.talentModifiers ?? []), ...resolveTalentModifiers({ learnedIds: current.talents, classId: unit.classId })], technicalStats: { radius: technical.radius, vision: technical.vision } })
 
-            return <section key={unit.id} className="campaign-unit"><h3>{definition.name} · {unit.admission === 'pending-next-battle' ? 'следующий бой' : unit.life === 'alive' ? 'в строю' : 'погиб'} · {definition.rarity}</h3><p>Сила {stats.strength} · Ловкость {stats.agility} · Удача {stats.luck}</p><p>ОЗ {stats.hp} · Урон {stats.dmg} · Магия {stats.magicDmg} · Броня {stats.armor}</p><p>Блок {((stats.blockChance ?? 0) * 100).toFixed(0)}% · Снижение {((stats.blockReduction ?? 0) * 100).toFixed(0)}% · Отражение {((stats.reflectionChance ?? 0) * 100).toFixed(0)}%</p><p>Крит {((stats.critChance ?? 0) * 100).toFixed(0)}% + удача · Точность +{stats.accuracyBonus} · Уклонение +{stats.evasionBonus}</p></section>
+            return <section key={unit.id} className="campaign-unit"><h3>{definition.name} · {unit.admission === 'pending-next-battle' ? 'следующий бой' : unit.life === 'alive' ? 'в строю' : 'отключён'} · {definition.rarity}</h3><p>{definition.description}</p><p>Сила {stats.strength} · Ловкость {stats.agility} · Удача {stats.luck}</p><p>Корпус {stats.hp} · Урон {stats.dmg} · Энергия {stats.magicDmg} · Броня {stats.armor}</p><p>Блок {((stats.blockChance ?? 0) * 100).toFixed(0)}% · Снижение {((stats.blockReduction ?? 0) * 100).toFixed(0)}% · Отражение {((stats.reflectionChance ?? 0) * 100).toFixed(0)}%</p><p>Крит {((stats.critChance ?? 0) * 100).toFixed(0)}% + удача · Точность +{stats.accuracyBonus} · Уклонение +{stats.evasionBonus}</p></section>
           })}</div><div className="page-controls"><button disabled={unitPage === 0} onClick={() => setUnitPage(value => value - 1)}>←</button><span>{unitPage + 1} / {Math.max(1, Math.ceil(units.length / 4))}</span><button disabled={(unitPage + 1) * 4 >= units.length} onClick={() => setUnitPage(value => value + 1)}>→</button></div></>}
           </div>}
-          {tab === 'history' && <>          <section className="campaign-history">{army?.formationEditable === false && save.activeAttempt === null && <button onClick={() => command(() => { game.endCampaignAttempt(); setInput(null); setTab('army') })}>Завершить поход и перестроить</button>}<h3>Летопись похода</h3>{current.battles.slice(-5).reverse().map(({ id, winner, reason, report, encounterName, milestone }) => <details key={id}><summary>{winner === 'blue' ? 'Победа' : 'Поражение'} · {encounterName ?? 'Сражение'}</summary><BattleReportPanel report={report} encounterName={encounterName} winner={winner} reason={reason} milestone={milestone} /></details>)}{current.battles.length === 0 && <p>Первые победы ещё впереди.</p>}</section><div className="campaign-save"><small>Прогресс сохраняется автоматически. Прерванная попытка считается поражением; награды за уничтоженных врагов сохраняются.</small></div></>}
+          {tab === 'history' && <>          <section className="campaign-history">{army?.formationEditable === false && save.activeAttempt === null && <button onClick={() => command(() => { game.endCampaignAttempt(); setInput(null); setTab('army') })}>Завершить операцию и перестроить</button>}<h3>Журнал операций</h3>{current.battles.slice(-5).reverse().map(({ id, winner, reason, report, encounterName, milestone }) => <details key={id}><summary>{winner === 'blue' ? 'Победа' : 'Поражение'} · {encounterName ?? 'Сражение'}</summary><BattleReportPanel report={report} encounterName={encounterName} winner={winner} reason={reason} milestone={milestone} /></details>)}{current.battles.length === 0 && <p>Первые победы ещё впереди.</p>}</section><div className="campaign-save"><small>Прогресс сохраняется автоматически. Прерванная попытка считается поражением; награды за уничтоженных врагов сохраняются.</small></div></>}
         </section>}
       </div>}
     </div>
   }
-  return <div className="campaign-app"><h1>SHIELDWALL</h1><p role="alert">{error || 'Загрузка хроники…'}</p></div>
+  return <div className="campaign-app"><h1>SHIELDWALL</h1><p role="alert">{error || 'Загрузка журнала операций…'}</p></div>
 }

@@ -2,7 +2,7 @@ import { type CampaignDefinition } from '../../game/campaigns/campaignTypes'
 
 // Most expeditions are linear. Only the choice variant exposes a fork; every route has five battles.
 export const legacyTacticalCampaign: CampaignDefinition = {
-    id: 'borderlands', version: 3, name: 'Хроники пограничья', allowReformation: true,
+    id: 'borderlands', version: 3, name: 'Наследие человечества', allowReformation: true,
     routeVariants: [
       { id: 'archers-road', nextEncounterOverrides: { vanguard: ['archers-first'] } },
       { id: 'crossroads', nextEncounterOverrides: {} },
@@ -10,8 +10,8 @@ export const legacyTacticalCampaign: CampaignDefinition = {
     ],
     encounters: [
       {
-        id: 'vanguard', name: 'Пехотный заслон', kind: 'battle', enemyFaction: 'opponent', nextEncounterIds: ['archers-first', 'cavalry-first'],
-        description: 'Копейщики держат центр, топорники наступают с правого края.',
+        id: 'vanguard', name: 'Охрана периметра', kind: 'battle', enemyFaction: 'opponent', nextEncounterIds: ['archers-first', 'cavalry-first'],
+        description: 'Импульсные перехватчики держат центр, тяжёлые штурмовики наступают справа.',
         tacticalHint: 'Сравните плотный фронт с широким строем. Стрелкам нужна защита до сближения.',
         groups: [
           { classId: 'spearman', count: 3, growthPerCampaign: 1, placement: { anchor: { x: -10, z: 0 }, columns: 3, gapMeters: .4 } },
@@ -21,8 +21,8 @@ export const legacyTacticalCampaign: CampaignDefinition = {
       },
       {
         id: 'archers-first', name: 'Стрелковый заслон', kind: 'battle', enemyFaction: 'opponent', nextEncounterIds: ['cavalry-second'],
-        description: 'Лучники стоят за небольшим отрядом копейщиков.',
-        tacticalHint: 'Фронт связывает прикрытие, быстрый отряд заходит с края. Проверьте, кто доберётся до лучников первым.',
+        description: 'Дальнобойные платформы прикрыты импульсными перехватчиками.',
+        tacticalHint: 'Фронт связывает прикрытие, быстрый отряд заходит с края. Проверьте, кто доберётся до дальнобойных платформ первым.',
         groups: [
           { classId: 'spearman', count: 3, growthPerCampaign: 1, placement: { anchor: { x: -9, z: 0 }, columns: 3, gapMeters: .5 } },
           { classId: 'archer', count: 5, growthPerCampaign: 1, placement: { anchor: { x: -17, z: 0 }, columns: 5, gapMeters: .5 } }
@@ -30,9 +30,9 @@ export const legacyTacticalCampaign: CampaignDefinition = {
         arena: { x: 52, z: 25 }, reward: { gold: 20, firstVictoryGold: 30 }
       },
       {
-        id: 'cavalry-first', name: 'Кавалерийский натиск', kind: 'battle', enemyFaction: 'opponent', nextEncounterIds: ['archers-second'],
-        description: 'Два крыла лёгкой конницы сближаются быстрее пехоты.',
-        tacticalHint: 'Защитите края и отодвиньте уязвимые отряды от направления удара. Копья и плотный строй могут принять первый контакт.',
+        id: 'cavalry-first', name: 'Прорыв мобильных мехов', kind: 'battle', enemyFaction: 'opponent', nextEncounterIds: ['archers-second'],
+        description: 'Две группы мобильных мехов сближаются быстрее контактных платформ.',
+        tacticalHint: 'Защитите фланги и отведите уязвимые машины от направления удара. Перехватчики и плотный строй могут принять первый контакт.',
         groups: [
           { classId: 'light-cavalry', count: 2, growthPerCampaign: 1, placement: { anchor: { x: -12, z: -8 }, columns: 2, gapMeters: .5 } },
           { classId: 'light-cavalry', count: 2, growthPerCampaign: 1, placement: { anchor: { x: -12, z: 8 }, columns: 2, gapMeters: .5 } },
@@ -41,9 +41,9 @@ export const legacyTacticalCampaign: CampaignDefinition = {
         arena: { x: 52, z: 25 }, reward: { gold: 20, firstVictoryGold: 30 }
       },
       {
-        id: 'cavalry-second', name: 'Кавалерийский натиск', kind: 'battle', enemyFaction: 'opponent', nextEncounterIds: ['support'],
-        description: 'Выносливые конные налётчики атакуют двумя крыльями. Они быстрее обычной конницы и наносят усиленный первый удар; пехота прикрывает центр.',
-        tacticalHint: 'Следите за временем жизни стрелков. Перенос прикрытия на края может быть полезнее ещё одного отряда урона.',
+        id: 'cavalry-second', name: 'Прорыв мобильных мехов', kind: 'battle', enemyFaction: 'opponent', nextEncounterIds: ['support'],
+        description: 'Усиленные рейдовые мехи атакуют с двух флангов. Их шасси быстрее штатных, первый удар усилен; контактные платформы прикрывают центр.',
+        tacticalHint: 'Следите за временем жизни огневых платформ. Перенос прикрытия на края может быть полезнее ещё одного отряда урона.',
         groups: [
           { classId: 'light-cavalry', count: 4, growthPerCampaign: 1, modifiers: [{ id: 'raider-health', stat: 'hp', operation: 'multiply', value: 2.2 }, { id: 'raider-speed', stat: 'speed', operation: 'multiply', value: 1.2 }, { id: 'raider-charge', stat: 'firstAttackBonus', operation: 'add', value: .5 }], placement: { anchor: { x: -12, z: -8 }, columns: 3, gapMeters: .5 } },
           { classId: 'light-cavalry', count: 4, growthPerCampaign: 1, modifiers: [{ id: 'raider-health', stat: 'hp', operation: 'multiply', value: 2.2 }, { id: 'raider-speed', stat: 'speed', operation: 'multiply', value: 1.2 }, { id: 'raider-charge', stat: 'firstAttackBonus', operation: 'add', value: .5 }], placement: { anchor: { x: -12, z: 8 }, columns: 3, gapMeters: .5 } },
@@ -53,8 +53,8 @@ export const legacyTacticalCampaign: CampaignDefinition = {
       },
       {
         id: 'archers-second', name: 'Стрелковый заслон', kind: 'battle', enemyFaction: 'opponent', nextEncounterIds: ['support'],
-        description: 'Усиленная стрелковая линия за копейщиками.',
-        tacticalHint: 'Распределите угрозу между фронтом и краем. Сравните потери при сближении с результатом стрелковой дуэли.',
+        description: 'Усиленная огневая линия за импульсными перехватчиками.',
+        tacticalHint: 'Распределите угрозу между фронтом и краем. Сравните потери при сближении с результатом огневых платформой дуэли.',
         groups: [
           { classId: 'spearman', count: 4, growthPerCampaign: 1, placement: { anchor: { x: -9, z: 0 }, columns: 4, gapMeters: .5 } },
           { classId: 'archer', count: 6, growthPerCampaign: 1, placement: { anchor: { x: -17, z: 0 }, columns: 6, gapMeters: .5 } }
@@ -63,7 +63,7 @@ export const legacyTacticalCampaign: CampaignDefinition = {
       },
       {
         id: 'support', name: 'Отряд поддержки', kind: 'elite', enemyFaction: 'opponent', nextEncounterIds: ['warlord'],
-        description: 'Два лекаря восстанавливают здоровье пехотного заслона.',
+        description: 'Два ремонтных дрона восстанавливают корпуса контактных платформ.',
         tacticalHint: 'Затяжной обмен выгоден противнику. Попробуйте обойти фронт или быстро сосредоточить урон на одном участке.',
         groups: [
           { classId: 'spearman', count: 5, growthPerCampaign: 1, placement: { anchor: { x: -10, z: 0 }, columns: 5, gapMeters: .5 } },
@@ -73,9 +73,9 @@ export const legacyTacticalCampaign: CampaignDefinition = {
         arena: { x: 52, z: 25 }, reward: { gold: 30, firstVictoryGold: 35 }
       },
       {
-        id: 'warlord', name: 'Предводитель пограничья', kind: 'boss', enemyFaction: 'opponent', nextEncounterIds: [],
-        description: 'Предводитель ведёт смешанную армию. При половине здоровья он один раз усиливает свой урон и на пять секунд повышает броню ближайших союзников.',
-        tacticalHint: 'Решите, кого устранить первым: предводителя, стрелков или лекаря. Защитная фаза короткая — подготовьте прикрытие для затяжного боя.',
+        id: 'warlord', name: 'Автономный контроллер', kind: 'boss', enemyFaction: 'opponent', nextEncounterIds: [],
+        description: 'Контроллер ведёт смешанный боевой парк. При половине целостности корпуса он один раз усиливает свой урон и на пять секунд повышает броню ближайших союзников.',
+        tacticalHint: 'Решите, кого устранить первым: контроллер, огневые платформы или ремонтный дрон. Защитная фаза короткая — подготовьте прикрытие для затяжного боя.',
         groups: [
           {
             classId: 'spearman', count: 1, growthPerCampaign: 0,

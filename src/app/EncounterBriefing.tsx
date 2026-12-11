@@ -11,7 +11,7 @@ export const EncounterBriefing = ({ playerFactionId, campaign, encounter }: Brie
     <small>{encounter.kind === 'boss' ? 'БОСС МИССИИ' : encounter.kind === 'elite' ? 'ЭЛИТНЫЙ ОТРЯД' : 'РАЗВЕДКА'} · {factionName}</small>
     <h2>{encounter.name}</h2>
     {encounter.description !== undefined && <p>{encounter.description}</p>}
-    <h3>Состав противника · {total} воинов</h3>
+    <h3>Состав противника · {total} машин</h3>
     <ul>{groups.map(({ name, count, placement, leader }, index) => <li key={index}>
       <b>{name} × {count}</b>
       <span>{leader ? 'Предводитель · ' : ''}{placement === undefined ? 'Походный строй' : `Позиция: ${placement.anchor.z < -3 ? 'левый край' : placement.anchor.z > 3 ? 'правый край' : 'центр'} · ${Math.abs(placement.anchor.x) <= 12 ? 'передняя линия' : 'тыл'}`}</span>

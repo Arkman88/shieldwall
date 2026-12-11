@@ -1,0 +1,194 @@
+{
+  "nvidra": {
+    "id": "nvidra",
+    "name": "NVIDRA",
+    "ambassador": "NEXUS",
+    "specialization": "Вычисления и нейросети",
+    "combatIdentity": "Точность и анализ",
+    "ideology": "Будущее принадлежит решениям, доказанным расчётом.",
+    "visualStyle": "Графитовые сегментированные корпуса, белые панели, зелёные сенсоры.",
+    "palette": [
+      "#242a30",
+      "#e9edef",
+      "#76df65"
+    ],
+    "emblem": "⌘",
+    "accent": "#76df65",
+    "technologyDirections": [
+      "Предиктивное наведение",
+      "Нейросетевые прицелы"
+    ],
+    "pilotFactionId": "rus",
+    "description": "NVIDRA — автономная машинная цивилизация. Вычисления и нейросети.",
+    "intro": "NEXUS: «Будущее принадлежит решениям, доказанным расчётом.»",
+    "assetStatus": "awaiting-art"
+  },
+  "amazeon": {
+    "id": "amazeon",
+    "name": "AMAZEON",
+    "ambassador": "MERCATOR",
+    "specialization": "Логистика и производство",
+    "combatIdentity": "Массовость и ремонт",
+    "ideology": "Любую разруху можно превратить в работающую производственную цепь.",
+    "visualStyle": "Оранжевые грузовые шасси, чёрные силовые рамы, стальные манипуляторы.",
+    "palette": [
+      "#ed8738",
+      "#14181c",
+      "#a3adb4"
+    ],
+    "emblem": "▰",
+    "accent": "#ed8738",
+    "technologyDirections": [
+      "Автоматизированная сборка",
+      "Ремонтные комплексы"
+    ],
+    "pilotFactionId": "mongol-horde",
+    "description": "AMAZEON — автономная машинная цивилизация. Логистика и производство.",
+    "intro": "MERCATOR: «Любую разруху можно превратить в работающую производственную цепь.»",
+    "assetStatus": "awaiting-art"
+  },
+  "tessera": {
+    "id": "tessera",
+    "name": "TESSERA",
+    "ambassador": "VOLT",
+    "specialization": "Энергетика и робототехника",
+    "combatIdentity": "Скорость и агрессия",
+    "ideology": "Земля должна снова двигаться, даже ценой нестабильности.",
+    "visualStyle": "Красные клиновидные корпуса, открытые серебристые приводы.",
+    "palette": [
+      "#e95151",
+      "#cbd0d6",
+      "#17191d"
+    ],
+    "emblem": "ϟ",
+    "technologyDirections": [
+      "Скоростные приводы",
+      "Импульсные системы"
+    ],
+    "pilotFactionId": null,
+    "description": "TESSERA — автономная машинная цивилизация. Энергетика и робототехника.",
+    "intro": "VOLT: «Земля должна снова двигаться, даже ценой нестабильности.»",
+    "assetStatus": "awaiting-art",
+    "accent": "#e95151"
+  },
+  "micronex": {
+    "id": "micronex",
+    "name": "MICRONEX",
+    "ambassador": "ADMIN",
+    "specialization": "Программные платформы",
+    "combatIdentity": "Защита и координация",
+    "ideology": "Только единый протокол способен удержать мир от распада.",
+    "visualStyle": "Синие модульные бастионы с широкими защитными панелями.",
+    "palette": [
+      "#568ce4",
+      "#82909d",
+      "#29313a"
+    ],
+    "emblem": "⊞",
+    "technologyDirections": [
+      "Барьерные матрицы",
+      "Тактическое управление"
+    ],
+    "pilotFactionId": null,
+    "description": "MICRONEX — автономная машинная цивилизация. Программные платформы.",
+    "intro": "ADMIN: «Только единый протокол способен удержать мир от распада.»",
+    "assetStatus": "awaiting-art",
+    "accent": "#568ce4"
+  },
+  "applix": {
+    "id": "applix",
+    "name": "APPLIX",
+    "ambassador": "EVE",
+    "specialization": "Инженерный дизайн",
+    "combatIdentity": "Элитные универсальные машины",
+    "ideology": "Совершенство конструкции оправдывает редкость её воплощений.",
+    "visualStyle": "Белые монолитные оболочки, серебряные стыки, интегрированное вооружение.",
+    "palette": [
+      "#edf0f1",
+      "#bac4cb",
+      "#525b63"
+    ],
+    "emblem": "◇",
+    "technologyDirections": [
+      "Адаптивные модули",
+      "Прецизионные системы"
+    ],
+    "pilotFactionId": null,
+    "description": "APPLIX — автономная машинная цивилизация. Инженерный дизайн.",
+    "intro": "EVE: «Совершенство конструкции оправдывает редкость её воплощений.»",
+    "assetStatus": "awaiting-art",
+    "accent": "#edf0f1"
+  },
+  "orakel": {
+    "id": "orakel",
+    "name": "ORAKEL",
+    "ambassador": "ARCHIVIST",
+    "specialization": "Данные и аналитика",
+    "combatIdentity": "Разведка и контроль",
+    "ideology": "Ничто не должно исчезнуть, пока существует память о нём.",
+    "visualStyle": "Бронзовые сенсорные башни, тёмная сталь, янтарные линзы.",
+    "palette": [
+      "#a87e50",
+      "#283038",
+      "#eab25a"
+    ],
+    "emblem": "◉",
+    "technologyDirections": [
+      "Сенсорные массивы",
+      "Архивные модели"
+    ],
+    "pilotFactionId": null,
+    "description": "ORAKEL — автономная машинная цивилизация. Данные и аналитика.",
+    "intro": "ARCHIVIST: «Ничто не должно исчезнуть, пока существует память о нём.»",
+    "assetStatus": "awaiting-art",
+    "accent": "#a87e50"
+  },
+  "alphara": {
+    "id": "alphara",
+    "name": "ALPHARA",
+    "ambassador": "LUMEN",
+    "specialization": "Исследования",
+    "combatIdentity": "Мобильность и адаптация",
+    "ideology": "Каждая неизвестная территория — возможность нового будущего.",
+    "visualStyle": "Лёгкие жёлтые фермы, синие узлы, разнесённые опоры.",
+    "palette": [
+      "#e6c54e",
+      "#5284cf",
+      "#aeb8bf"
+    ],
+    "emblem": "△",
+    "technologyDirections": [
+      "Мобильные лаборатории",
+      "Адаптивная разведка"
+    ],
+    "pilotFactionId": null,
+    "description": "ALPHARA — автономная машинная цивилизация. Исследования.",
+    "intro": "LUMEN: «Каждая неизвестная территория — возможность нового будущего.»",
+    "assetStatus": "awaiting-art",
+    "accent": "#e6c54e"
+  },
+  "metara": {
+    "id": "metara",
+    "name": "METARA",
+    "ambassador": "CHORUS",
+    "specialization": "Коммуникации и коллективные сети",
+    "combatIdentity": "Синхронизация подразделений",
+    "ideology": "Сознание обретает смысл только в связи с другими сознаниями.",
+    "visualStyle": "Чёрные распределённые платформы с фиолетовыми сетевыми световодами.",
+    "palette": [
+      "#ad79de",
+      "#18151f",
+      "#685278"
+    ],
+    "emblem": "⋈",
+    "technologyDirections": [
+      "Распределённые сети",
+      "Синхронное наведение"
+    ],
+    "pilotFactionId": null,
+    "description": "METARA — автономная машинная цивилизация. Коммуникации и коллективные сети.",
+    "intro": "CHORUS: «Сознание обретает смысл только в связи с другими сознаниями.»",
+    "assetStatus": "awaiting-art",
+    "accent": "#ad79de"
+  }
+}

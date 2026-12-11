@@ -1,6 +1,7 @@
 import { type Object3D, type Scene } from 'three'
 import { type SimulationRenderView } from '../core/simulationRenderView'
 import { type ResourceManager } from '../resources/resourceManager'
+import { updateUnitSprite } from '../animation/updateUnitSprite'
 import { createAnimationController } from '../animation/animationController'
 import { createUnitVisual } from './createUnitVisual'
 import { disposeUnitVisual } from './disposeUnitVisual'
@@ -66,6 +67,11 @@ export const createUnitRenderer = ({ scene, resources, getVisualDefinition = ({ 
         hpBarUpdates++
       }
       animation.update({ unit, visual, deltaSeconds, elapsed })
+      if (visual.spriteAnimation !== undefined) {
+        const target = unit.targetId === null ? undefined : unitById.get(unit.targetId)
+
+        updateUnitSprite({ unit, spriteAnimation: visual.spriteAnimation, elapsed, targetX: target?.x })
+      }
     }
   }
   const pickable = ({ units }: SimulationRenderView): Object3D[] => {

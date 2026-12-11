@@ -7,8 +7,9 @@ type AnimationInput = { unit: ObservedUnit; visual: UnitVisualState; deltaSecond
 // Only presentation history is stored here. No callbacks enter combat or movement.
 export const createAnimationController = () => {
   const history = new Map<number, { hp: number; pulse: number; state: AnimationState; deathAge: number; height: number }>()
-  const update = ({ unit: { id, hp, vx, vz, attackFlash, knockVx, knockVz, alive, criticalFlash, damageFlash, healFlash, defenseFlash, defenseEvent }, visual: { mesh, model, bar, effect }, deltaSeconds, elapsed }: AnimationInput): AnimationState => {
+  const update = ({ unit: { id, hp, vx, vz, attackFlash, knockVx, knockVz, alive, criticalFlash, damageFlash, healFlash, defenseFlash, defenseEvent }, visual: { mesh, model, bar, effect, spriteAnimation }, deltaSeconds, elapsed }: AnimationInput): AnimationState => {
     const previous = history.get(id) ?? { hp: hp, pulse: 0, state: 'idle' as AnimationState, deathAge: 0, height: model.position.y }
+    const deathDuration = spriteAnimation?.spriteDefinition.death === undefined ? .35 : spriteAnimation.spriteDefinition.death.frames.length * spriteAnimation.spriteDefinition.death.frameSeconds
     const moving = Math.hypot(vx, vz) > .05
     let state: AnimationState = moving ? 'movement' : 'idle'
 
@@ -30,13 +31,13 @@ export const createAnimationController = () => {
       state = 'death'
       previous.deathAge += deltaSeconds
     }
-    if (moving) {
+    if (moving && spriteAnimation === undefined) {
       model.rotation.y = Math.atan2(vx, vz)
     }
-    model.rotation.x = state === 'attack' ? -.2 * attackFlash / .16 : state === 'knockback' ? -.15 : 0
-    model.rotation.z = state === 'hit' ? Math.sin(previous.pulse * 45) * .12 : state === 'death' ? Math.min(1, previous.deathAge / .3) * Math.PI / 2 : 0
-    model.position.y = previous.height + (state === 'movement' ? Math.sin(elapsed * 14 + id) * .025 : state === 'healing' ? .08 * previous.pulse / .22 : 0)
-    mesh.visible = alive || previous.deathAge < .35
+    model.rotation.x = spriteAnimation !== undefined ? 0 : state === 'attack' ? -.2 * attackFlash / .16 : state === 'knockback' ? -.15 : 0
+    model.rotation.z = spriteAnimation !== undefined && (alive || spriteAnimation.spriteDefinition.death !== undefined) ? 0 : state === 'hit' ? Math.sin(previous.pulse * 45) * .12 : state === 'death' ? Math.min(1, previous.deathAge / .3) * Math.PI / 2 : 0
+    model.position.y = previous.height + (state === 'movement' && spriteAnimation === undefined ? Math.sin(elapsed * 14 + id) * .025 : state === 'healing' ? .08 * previous.pulse / .22 : 0)
+    mesh.visible = alive || previous.deathAge < deathDuration
     bar.visible = alive
     if (effect !== undefined) {
       effect.visible = alive && ((defenseFlash ?? 0) > 0 || (criticalFlash ?? 0) > 0 || (damageFlash ?? 0) > 0 || (healFlash ?? 0) > 0 || state === 'knockback')

@@ -76,10 +76,9 @@ test('catalog: all 20 source rows, 13 classes, exact numbers/rarities, approval 
   strictEqual(Object.keys(unitClasses).length, 13)
   strictEqual(new Set(definitions.map(({ classId }) => classId)).size, 13)
   for (const faction of Object.values(factions)) {
-    const section = text.split(`## ${faction.name}\n`)[1].split('\n## ')[0]
-
     for (const definition of Object.values(faction.units)) {
-      const row = section.split('\n').find(line => line.startsWith(`| ${definition.name} |`))
+      const section = text.split(`## ${definition.source.section}\n`)[1].split('\n## ')[0]
+      const row = section.split('\n').find(line => line.startsWith(`| ${definition.source.row} |`))
       const [, rarity, ...values] = row.split('|').slice(1, -1).map(value => value.trim())
       const [hp, dmg, magicDmg, armor, magicResistance, attacks, range, speed] = values.map(Number)
       const stats = definition.baseStats

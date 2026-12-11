@@ -1,0 +1,179 @@
+{
+  "asset_id": "shieldwall_rus_swordsman_v1",
+  "source_image": "image(8).png",
+  "source_size": [
+    1536,
+    1024
+  ],
+  "render_type": "individual transparent RGBA PNG frames",
+  "frame_size": [
+    512,
+    512
+  ],
+  "facing": "right",
+  "view": "side",
+  "style": "illustrated enhanced, Heroes III-inspired original character",
+  "fps_reference": 12,
+  "animations": {
+    "idle": [
+      0
+    ],
+    "attack": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "hit": [
+      6
+    ],
+    "block": [
+      7
+    ]
+  },
+  "notes": [
+    "Frames are extracted from one generated sprite sheet; no new poses were invented.",
+    "The attack sequence is a rough pose sequence, not yet a verified seamless animation.",
+    "Feet are aligned to a common baseline; character scale is normalized.",
+    "Inspect the extracted PNGs before production use."
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "name": "idle",
+      "file": "01_idle.png",
+      "canvas": [
+        512,
+        512
+      ],
+      "feet_baseline_y": 500,
+      "source_bbox": [
+        46,
+        13,
+        307,
+        482
+      ],
+      "source_component_area": 70399
+    },
+    {
+      "index": 1,
+      "name": "ready",
+      "file": "02_ready.png",
+      "canvas": [
+        512,
+        512
+      ],
+      "feet_baseline_y": 500,
+      "source_bbox": [
+        416,
+        30,
+        283,
+        459
+      ],
+      "source_component_area": 73139
+    },
+    {
+      "index": 2,
+      "name": "attack_windup",
+      "file": "03_attack_windup.png",
+      "canvas": [
+        512,
+        512
+      ],
+      "feet_baseline_y": 500,
+      "source_bbox": [
+        795,
+        26,
+        296,
+        467
+      ],
+      "source_component_area": 82105
+    },
+    {
+      "index": 3,
+      "name": "attack_strike",
+      "file": "04_attack_strike.png",
+      "canvas": [
+        512,
+        512
+      ],
+      "feet_baseline_y": 500,
+      "source_bbox": [
+        1153,
+        54,
+        364,
+        440
+      ],
+      "source_component_area": 68073
+    },
+    {
+      "index": 4,
+      "name": "attack_followthrough",
+      "file": "05_attack_followthrough.png",
+      "canvas": [
+        512,
+        512
+      ],
+      "feet_baseline_y": 500,
+      "source_bbox": [
+        31,
+        536,
+        438,
+        461
+      ],
+      "source_component_area": 70414
+    },
+    {
+      "index": 5,
+      "name": "recover",
+      "file": "06_recover.png",
+      "canvas": [
+        512,
+        512
+      ],
+      "feet_baseline_y": 500,
+      "source_bbox": [
+        438,
+        526,
+        315,
+        470
+      ],
+      "source_component_area": 72633
+    },
+    {
+      "index": 6,
+      "name": "hit_reaction",
+      "file": "07_hit_reaction.png",
+      "canvas": [
+        512,
+        512
+      ],
+      "feet_baseline_y": 500,
+      "source_bbox": [
+        791,
+        559,
+        286,
+        441
+      ],
+      "source_component_area": 79115
+    },
+    {
+      "index": 7,
+      "name": "block",
+      "file": "08_block.png",
+      "canvas": [
+        512,
+        512
+      ],
+      "feet_baseline_y": 500,
+      "source_bbox": [
+        1170,
+        555,
+        275,
+        443
+      ],
+      "source_component_area": 74142
+    }
+  ]
+}

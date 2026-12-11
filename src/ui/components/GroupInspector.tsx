@@ -8,7 +8,7 @@ export const GroupInspector = ({ snapshot: { groups, selectedGroup }, session }:
       <option value="">Не выбрана</option>
       {groups.map(({ id, side }) => <option key={id} value={id}>#{id} · {side === 'blue' ? 'синие' : 'красные'}</option>)}
     </select></label>
-    <div id="group-inspect" className="inspect">{selectedGroup === null ? 'Выбери группу или бойца' : <>
+    <div id="group-inspect" className="inspect">{selectedGroup === null ? 'Выбери группу или машину' : <>
       <b>#{selectedGroup.id} · {selectedGroup.side}</b><br />
       Участники: {selectedGroup.alive} / {selectedGroup.total}<br />
       Anchor: {selectedGroup.anchor.x.toFixed(1)}, {selectedGroup.anchor.z.toFixed(1)}<br />

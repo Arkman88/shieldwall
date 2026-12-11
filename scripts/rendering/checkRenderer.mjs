@@ -192,3 +192,147 @@ strictEqual(selectionScene.children.length, 0)
 strictEqual(selectionResources.stats().geometries, 0)
 strictEqual(selectionResources.stats().materials, 0)
 console.log('PASS: debug-independent selection marker follows unit without mutating simulation, clears invalid selection and releases resources')
+
+// Sprite poses follow simulation time and share textures across units.
+const spriteResources = createResourceManager()
+const spriteScene = new Scene()
+const spriteDefinition = { radius: .43, color: 0xb9c4ce, model: 'rus-swordsman-sprite' }
+const spriteUnit = { ...unit, alive: true, hp: 100, max: 100, cooldown: 0, attackFlash: 0, vx: 0, vz: 0, defenseFlash: 0 }
+const originalDocument = globalThis.document
+
+globalThis.document = { createElementNS: () => ({ addEventListener: () => {}, removeEventListener: () => {}, set src(value) {} }) }
+const spriteVisual = createUnitVisual({ unit: spriteUnit, scene: spriteScene, resources: spriteResources.createScope(), visualDefinition: spriteDefinition })
+const secondSpriteVisual = createUnitVisual({ unit: spriteUnit, scene: spriteScene, resources: spriteResources.createScope(), visualDefinition: spriteDefinition })
+const { updateUnitSprite } = load('src/rendering/animation/updateUnitSprite.ts')
+const spriteBefore = snapshot(spriteUnit)
+const updatePose = elapsed => updateUnitSprite({ unit: spriteUnit, spriteAnimation: spriteVisual.spriteAnimation, elapsed, targetX: spriteUnit.x - 2 })
+
+strictEqual(spriteResources.stats().textures, 16)
+strictEqual(spriteVisual.spriteAnimation.materials[0], secondSpriteVisual.spriteAnimation.materials[0])
+updatePose(0)
+strictEqual(snapshot(spriteUnit), spriteBefore, 'sprite animation cannot mutate combat state')
+strictEqual(spriteVisual.spriteAnimation.sprite.geometry, spriteVisual.spriteAnimation.leftGeometry, 'sprite faces its target')
+strictEqual(spriteVisual.spriteAnimation.leftGeometry.getAttribute('uv').getX(0), 1 - spriteVisual.spriteAnimation.rightGeometry.getAttribute('uv').getX(0), 'left facing mirrors texture coordinates')
+spriteUnit.cooldown = 1
+spriteUnit.attackFlash = .16
+updatePose(1)
+strictEqual(spriteVisual.spriteAnimation.sprite.material, spriteVisual.spriteAnimation.materials[1])
+updatePose(1.2)
+const pausedMaterial = spriteVisual.spriteAnimation.sprite.material
+
+for (let index = 0; index < 60; index++) {
+  updatePose(1.2)
+}
+strictEqual(spriteVisual.spriteAnimation.sprite.material, pausedMaterial, 'paused simulation cannot advance sprite frames')
+updatePose(1.6)
+strictEqual(spriteVisual.spriteAnimation.sprite.material, spriteVisual.spriteAnimation.materials[0], 'attack finishes after its flash expires')
+spriteUnit.hp = 90
+updatePose(1.7)
+strictEqual(spriteVisual.spriteAnimation.sprite.material, spriteVisual.spriteAnimation.materials[6])
+spriteUnit.defenseFlash = .3
+spriteUnit.defenseEvent = 'block'
+updatePose(1.71)
+strictEqual(spriteVisual.spriteAnimation.sprite.material, spriteVisual.spriteAnimation.materials[7])
+spriteUnit.defenseFlash = 0
+spriteUnit.vx = 1
+updatePose(2.1)
+strictEqual(spriteVisual.spriteAnimation.sprite.material, spriteVisual.spriteAnimation.materials[8], 'movement starts at the first walk pose')
+updatePose(2.35)
+const pausedWalkMaterial = spriteVisual.spriteAnimation.sprite.material
+
+ok(pausedWalkMaterial !== spriteVisual.spriteAnimation.materials[8], 'walking advances through the supplied poses')
+for (let index = 0; index < 60; index++) {
+  updatePose(2.35)
+}
+strictEqual(spriteVisual.spriteAnimation.sprite.material, pausedWalkMaterial, 'walk playback freezes with simulation time')
+updatePose(2.91)
+strictEqual(spriteVisual.spriteAnimation.sprite.material, spriteVisual.spriteAnimation.materials[8], 'walk cycle loops')
+spriteUnit.cooldown = 2
+updatePose(3)
+strictEqual(spriteVisual.spriteAnimation.sprite.material, spriteVisual.spriteAnimation.materials[1], 'attack overrides walking')
+spriteUnit.vx = 0
+updatePose(4)
+strictEqual(spriteVisual.spriteAnimation.sprite.material, spriteVisual.spriteAnimation.materials[0], 'stopping returns to idle')
+spriteUnit.vx = 1
+updatePose(5)
+strictEqual(spriteVisual.spriteAnimation.sprite.material, spriteVisual.spriteAnimation.materials[8], 'new movement restarts the walk cycle')
+spriteVisual.resources.dispose()
+strictEqual(spriteResources.stats().textures, 16, 'second unit retains shared textures')
+secondSpriteVisual.resources.dispose()
+strictEqual(spriteResources.stats().textures, 0)
+strictEqual(spriteResources.stats().materials, 0)
+strictEqual(spriteResources.stats().geometries, 0)
+// Archer uses the same playback owner with its own eight-shot and six-hit frames.
+const archerUnit = { ...spriteUnit, hp: 100, cooldown: 0, attackFlash: 0, vx: 0, vz: 0, defenseFlash: 0 }
+const archerVisual = createUnitVisual({ unit: archerUnit, scene: spriteScene, resources: spriteResources.createScope(), visualDefinition: { radius: .38, color: 0x83b77b, model: 'rus-archer-sprite' } })
+const archerState = archerVisual.spriteAnimation
+const updateArcher = elapsed => updateUnitSprite({ unit: archerUnit, spriteAnimation: archerState, elapsed, targetX: archerUnit.x + 2 })
+const archerBefore = snapshot(archerUnit)
+
+strictEqual(spriteResources.stats().textures, 22)
+updateArcher(0)
+strictEqual(snapshot(archerUnit), archerBefore, 'archer poses cannot mutate simulation state')
+archerUnit.vx = 1
+updateArcher(.1)
+updateArcher(.35)
+strictEqual(archerState.sprite.material, archerState.materials[2], 'archer walks through its own frames')
+archerUnit.vx = 0
+archerUnit.cooldown = 1
+archerUnit.attackFlash = .16
+updateArcher(1)
+strictEqual(archerState.sprite.material, archerState.materials[8])
+archerUnit.attackFlash = 0
+updateArcher(1.32)
+strictEqual(archerState.sprite.material, archerState.materials[12], 'archer keeps drawing after attackFlash expires')
+updateArcher(1.32)
+strictEqual(archerState.sprite.material, archerState.materials[12], 'archer shooting freezes while paused')
+updateArcher(1.61)
+strictEqual(archerState.sprite.material, archerState.materials[0], 'archer recovers after the full shot sequence')
+archerUnit.hp = 90
+updateArcher(2)
+strictEqual(archerState.sprite.material, archerState.materials[16])
+updateArcher(2.15)
+strictEqual(archerState.sprite.material, archerState.materials[18], 'archer plays multiple hit poses')
+updateArcher(2.37)
+strictEqual(archerState.sprite.material, archerState.materials[0], 'archer recovers after hit reaction')
+archerVisual.resources.dispose()
+strictEqual(spriteResources.stats().textures, 0)
+strictEqual(spriteResources.stats().materials, 0)
+strictEqual(spriteResources.stats().geometries, 0)
+console.log('PASS: archer walk/shot/hit sequences, paused shot, idle recovery, simulation independence and texture cleanup')
+const healerUnit = { ...archerUnit, hp: 100, max: 120, cooldown: 0, attackFlash: 0, healCooldown: 0 }
+const healerVisual = createUnitVisual({ unit: healerUnit, scene: spriteScene, resources: spriteResources.createScope(), visualDefinition: { radius: .38, color: 0x58b8a6, model: 'rus-healer-sprite' } })
+const healerState = healerVisual.spriteAnimation
+const updateHealer = elapsed => updateUnitSprite({ unit: healerUnit, spriteAnimation: healerState, elapsed })
+
+updateHealer(0)
+healerUnit.hp = 110
+updateHealer(.1)
+strictEqual(healerState.sprite.material, healerState.materials[0], 'receiving healing cannot start a healer cast')
+healerUnit.healCooldown = 1
+const healerBefore = snapshot(healerUnit)
+
+updateHealer(1)
+strictEqual(snapshot(healerUnit), healerBefore, 'healer cast presentation cannot mutate combat state')
+strictEqual(healerState.sprite.material, healerState.materials[8], 'healer cast starts from its own heal cooldown')
+healerUnit.healCooldown = .73
+updateHealer(1.27)
+strictEqual(healerState.sprite.material, healerState.materials[11], 'decreasing cooldown advances rather than restarts the cast')
+updateHealer(1.27)
+strictEqual(healerState.sprite.material, healerState.materials[11], 'healing animation freezes while paused')
+updateHealer(1.7)
+strictEqual(healerState.sprite.material, healerState.materials[0], 'healer returns to idle after casting')
+healerUnit.healCooldown = 1
+updateHealer(2)
+strictEqual(healerState.sprite.material, healerState.materials[8], 'another heal restarts the cast')
+healerUnit.hp = 95
+updateHealer(2.1)
+strictEqual(healerState.sprite.material, healerState.materials[16], 'damage reaction overrides healing poses')
+healerVisual.resources.dispose()
+strictEqual(spriteResources.stats().textures, 0)
+strictEqual(spriteResources.stats().materials, 0)
+strictEqual(spriteResources.stats().geometries, 0)
+console.log('PASS: healer casts from own cooldown; receiving healing, pause, repeated casts, damage priority and resource cleanup')
+spriteResources.dispose()
+globalThis.document = originalDocument
+console.log('PASS: swordsman target facing; attack completion; paused playback; hit/block poses; walk/stop/loop/pause and attack priority; shared textures released after last unit')

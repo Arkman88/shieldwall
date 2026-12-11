@@ -1,0 +1,350 @@
+{
+  "source": "\u0421\u043f\u0440\u0430\u0438\u0306\u0442\u044b \u0440\u0443\u0441\u0441\u043a\u043e\u0433\u043e \u043a\u043e\u043f\u0435\u0438\u0306\u0449\u0438\u043a\u0430_ \u0445\u043e\u0434\u044c\u0431\u0430, \u0430\u0442\u0430\u043a\u0430 \u0438 \u0443\u0440\u043e\u043d.png",
+  "sha256": "20847ba54f1fab1056a6ed9654283300f582977e577df750fcc00f92bbd975ee",
+  "frame_size": [
+    512,
+    512
+  ],
+  "notes": [
+    "Original poses and alpha retained; complete connected spear silhouettes extracted.",
+    "Body normalized to 220px with padding for the long pike; in-game height matches the 320px pedestrian baseline."
+  ],
+  "frames": [
+    {
+      "file": "walk_01.png",
+      "source_bbox": [
+        24,
+        9,
+        157,
+        319
+      ],
+      "scale": 1.0576923076923077,
+      "offset": [
+        130,
+        168
+      ]
+    },
+    {
+      "file": "walk_02.png",
+      "source_bbox": [
+        214,
+        8,
+        358,
+        319
+      ],
+      "scale": 1.0576923076923077,
+      "offset": [
+        128,
+        167
+      ]
+    },
+    {
+      "file": "walk_03.png",
+      "source_bbox": [
+        404,
+        10,
+        555,
+        319
+      ],
+      "scale": 1.0576923076923077,
+      "offset": [
+        130,
+        169
+      ]
+    },
+    {
+      "file": "walk_04.png",
+      "source_bbox": [
+        600,
+        10,
+        748,
+        319
+      ],
+      "scale": 1.0576923076923077,
+      "offset": [
+        130,
+        169
+      ]
+    },
+    {
+      "file": "walk_05.png",
+      "source_bbox": [
+        795,
+        11,
+        949,
+        319
+      ],
+      "scale": 1.0576923076923077,
+      "offset": [
+        130,
+        170
+      ]
+    },
+    {
+      "file": "walk_06.png",
+      "source_bbox": [
+        987,
+        11,
+        1149,
+        319
+      ],
+      "scale": 1.0576923076923077,
+      "offset": [
+        130,
+        170
+      ]
+    },
+    {
+      "file": "walk_07.png",
+      "source_bbox": [
+        1186,
+        11,
+        1342,
+        319
+      ],
+      "scale": 1.0576923076923077,
+      "offset": [
+        129,
+        170
+      ]
+    },
+    {
+      "file": "walk_08.png",
+      "source_bbox": [
+        1384,
+        9,
+        1515,
+        319
+      ],
+      "scale": 1.0576923076923077,
+      "offset": [
+        132,
+        168
+      ]
+    },
+    {
+      "file": "attack_01.png",
+      "source_bbox": [
+        11,
+        342,
+        148,
+        642
+      ],
+      "scale": 1.1111111111111112,
+      "offset": [
+        133,
+        163
+      ]
+    },
+    {
+      "file": "attack_02.png",
+      "source_bbox": [
+        148,
+        343,
+        314,
+        642
+      ],
+      "scale": 1.1111111111111112,
+      "offset": [
+        128,
+        164
+      ]
+    },
+    {
+      "file": "attack_03.png",
+      "source_bbox": [
+        294,
+        353,
+        492,
+        642
+      ],
+      "scale": 1.1111111111111112,
+      "offset": [
+        127,
+        175
+      ]
+    },
+    {
+      "file": "attack_04.png",
+      "source_bbox": [
+        448,
+        376,
+        693,
+        641
+      ],
+      "scale": 1.1111111111111112,
+      "offset": [
+        121,
+        201
+      ]
+    },
+    {
+      "file": "attack_05.png",
+      "source_bbox": [
+        622,
+        438,
+        905,
+        640
+      ],
+      "scale": 1.1111111111111112,
+      "offset": [
+        116,
+        270
+      ]
+    },
+    {
+      "file": "attack_06.png",
+      "source_bbox": [
+        808,
+        479,
+        1106,
+        640
+      ],
+      "scale": 1.1111111111111112,
+      "offset": [
+        115,
+        315
+      ]
+    },
+    {
+      "file": "attack_07.png",
+      "source_bbox": [
+        994,
+        488,
+        1297,
+        640
+      ],
+      "scale": 1.1111111111111112,
+      "offset": [
+        116,
+        325
+      ]
+    },
+    {
+      "file": "attack_08.png",
+      "source_bbox": [
+        1191,
+        487,
+        1531,
+        640
+      ],
+      "scale": 1.1111111111111112,
+      "offset": [
+        118,
+        324
+      ]
+    },
+    {
+      "file": "hit_01.png",
+      "source_bbox": [
+        25,
+        676,
+        157,
+        992
+      ],
+      "scale": 1.02803738317757,
+      "offset": [
+        136,
+        172
+      ]
+    },
+    {
+      "file": "hit_02.png",
+      "source_bbox": [
+        211,
+        687,
+        366,
+        990
+      ],
+      "scale": 1.02803738317757,
+      "offset": [
+        133,
+        184
+      ]
+    },
+    {
+      "file": "hit_03.png",
+      "source_bbox": [
+        391,
+        704,
+        578,
+        990
+      ],
+      "scale": 1.02803738317757,
+      "offset": [
+        134,
+        201
+      ]
+    },
+    {
+      "file": "hit_04.png",
+      "source_bbox": [
+        575,
+        733,
+        782,
+        990
+      ],
+      "scale": 1.02803738317757,
+      "offset": [
+        129,
+        231
+      ]
+    },
+    {
+      "file": "hit_05.png",
+      "source_bbox": [
+        758,
+        784,
+        981,
+        989
+      ],
+      "scale": 1.02803738317757,
+      "offset": [
+        129,
+        283
+      ]
+    },
+    {
+      "file": "hit_06.png",
+      "source_bbox": [
+        959,
+        826,
+        1168,
+        989
+      ],
+      "scale": 1.02803738317757,
+      "offset": [
+        131,
+        326
+      ]
+    },
+    {
+      "file": "hit_07.png",
+      "source_bbox": [
+        1151,
+        844,
+        1346,
+        989
+      ],
+      "scale": 1.02803738317757,
+      "offset": [
+        133,
+        345
+      ]
+    },
+    {
+      "file": "hit_08.png",
+      "source_bbox": [
+        1358,
+        682,
+        1489,
+        991
+      ],
+      "scale": 1.02803738317757,
+      "offset": [
+        138,
+        178
+      ]
+    }
+  ]
+}

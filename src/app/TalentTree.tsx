@@ -46,11 +46,11 @@ export const TalentTree = ({ game, command, onClose }: TalentTreeProps) => {
     }
   }
 
-  return <section className="talent-screen" role="dialog" aria-modal="true" aria-label="Древо дружины">
+  return <section className="talent-screen" role="dialog" aria-modal="true" aria-label="Технологические протоколы">
     <header>
-      <h2>Древо дружины</h2>
+      <h2>Технологические протоколы</h2>
       <p>Свободно <b>{progress.hero.talentPoints}</b> · Потрачено <b>{progress.talents.length}</b> · Уровень {progress.hero.level}</p>
-      <button disabled={progress.talents.length === 0} onClick={() => setConfirmReset(true)}>Сбросить таланты</button>
+      <button disabled={progress.talents.length === 0} onClick={() => setConfirmReset(true)}>Сбросить протоколы</button>
       <button onClick={onClose}>Закрыть ×</button>
     </header>
     {confirmReset && <div role="alertdialog" aria-modal="true" aria-label="Подтверждение сброса">
@@ -58,7 +58,7 @@ export const TalentTree = ({ game, command, onClose }: TalentTreeProps) => {
       <button onClick={() => { command(commands.reset); setConfirmReset(false) }}>Вернуть очки</button>
       <button onClick={() => setConfirmReset(false)}>Отмена</button>
     </div>}
-    <svg aria-label="Карта талантов" viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
+    <svg aria-label="Карта протоколов" viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
       onWheel={event => {
         const { left, top, width, height } = event.currentTarget.getBoundingClientRect()
         const scale = Math.min(width / VIEW_WIDTH, height / VIEW_HEIGHT)
@@ -130,9 +130,9 @@ export const TalentTree = ({ game, command, onClose }: TalentTreeProps) => {
       <strong>{hovered.name}</strong>
       {hovered.direction !== null && <small>{hovered.direction}{hovered.specialization === null ? '' : ` · ${hovered.specialization}`}</small>}
       <p>{hovered.description}</p>
-      <b>{hovered.id === 'hero' || progress.talents.includes(hovered.id) ? 'Изучен' : commands.available(hovered.id) ? `Стоимость: 1 очко${progress.hero.talentPoints === 0 ? ' · Нет свободных очков' : ''}` : 'Сначала изучите связанный талант'}</b>
+      <b>{hovered.id === 'hero' || progress.talents.includes(hovered.id) ? 'Изучен' : commands.available(hovered.id) ? `Стоимость: 1 очко${progress.hero.talentPoints === 0 ? ' · Нет свободных очков' : ''}` : 'Сначала изучите связанный протокол'}</b>
       <small>Изменения вступят в силу в следующем бою.</small>
     </aside>}
-    <div className="talent-hint" aria-live="polite">{hovered === undefined ? 'Клик — изучить · Перетаскивание — перемещение · Колесо — масштаб. Изменения вступят в силу в следующем бою.' : `${hovered.name} · ${hovered.description} · ${hovered.id === 'hero' || progress.talents.includes(hovered.id) ? 'Изучен' : commands.available(hovered.id) ? 'Стоимость: 1 очко' : 'Сначала изучите связанный талант'}`}</div>
+    <div className="talent-hint" aria-live="polite">{hovered === undefined ? 'Клик — изучить · Перетаскивание — перемещение · Колесо — масштаб. Изменения вступят в силу в следующем бою.' : `${hovered.name} · ${hovered.description} · ${hovered.id === 'hero' || progress.talents.includes(hovered.id) ? 'Изучен' : commands.available(hovered.id) ? 'Стоимость: 1 очко' : 'Сначала изучите связанный протокол'}`}</div>
   </section>
 }

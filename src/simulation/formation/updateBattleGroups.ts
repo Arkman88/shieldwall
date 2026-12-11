@@ -5,8 +5,12 @@ import { buildSpatialIndex } from '../world/spatial/buildSpatialIndex'
 import { querySpatial } from '../world/spatial/querySpatial'
 import { groupBoundsNear } from './groupBoundsNear'
 import { updateGroupBounds } from './updateGroupBounds'
+import { usesArmyRules } from '../rules/usesArmyRules'
 
 export const updateBattleGroups = (context: SimulationContext, dt: number): void => {
+  const { armySetup } = context.config
+  const armyRules = armySetup.mode === 'prepared' && usesArmyRules(armySetup.ruleset)
+
   context.tacticalSpatialIndex = buildSpatialIndex(context.units, context.config.spatialCellSize)
   for (const group of context.battleGroups) {
     const members = group.memberIds.map(id => context.unitById.get(id)).filter((u): u is UnitState => !!u && u.alive)
@@ -46,17 +50,27 @@ export const updateBattleGroups = (context: SimulationContext, dt: number): void
             group.combatUntil = context.elapsed + 3.5
           }
           group.engaged = engagedMembers >= members.length
-          if (group.engaged === false) {
-            const dx = enemyFrontX - group.anchor.x, speed = 1.75
-
-            group.anchor.x += Math.sign(dx) * Math.min(Math.abs(dx), speed * dt)
-          }
         } else {
-          const dx = enemyFrontX - group.anchor.x, speed = 1.75
-
           group.contactRatio = 0
           group.engaged = false
-          group.anchor.x += Math.sign(dx) * Math.min(Math.abs(dx), speed * dt)
+        }
+        if (group.engaged === false) {
+          const nearest = armyRules ? opposingGroups.reduce((best, candidate) => {
+            const candidateDistance = Math.hypot(candidate.pos.x - group.pos.x, candidate.pos.z - group.pos.z)
+            const bestDistance = Math.hypot(best.pos.x - group.pos.x, best.pos.z - group.pos.z)
+
+            return candidateDistance < bestDistance ? candidate : best
+          }) : undefined
+          const dx = (nearest?.pos.x ?? enemyFrontX) - group.anchor.x
+          const dz = nearest === undefined ? 0 : nearest.pos.z - group.anchor.z
+          const distance = Math.hypot(dx, dz)
+          const step = Math.min(distance, 1.75 * dt)
+
+          // Army formations must turn toward flank enemies so the leash does not pull fighters away.
+          if (distance > 0) {
+            group.anchor.x += dx / distance * step
+            group.anchor.z += dz / distance * step
+          }
         }
       }
     }

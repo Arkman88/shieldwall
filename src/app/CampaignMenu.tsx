@@ -1,3 +1,5 @@
+import corporations from '../data/corporations/corporations.json'
+import { CorporationIdentity } from './CorporationIdentity'
 import { CampaignMap } from './CampaignMap'
 import { getCampaignMission } from '../game/campaigns/getCampaignMission'
 import { useState } from 'react'
@@ -33,26 +35,37 @@ export const CampaignMenu = ({ game, onStart, onContinue, openMap = false }: Cam
 
   return <section className="campaign-menu" aria-label="Главное меню">
     <div className="campaign-menu-intro">
-      <small>СОЗДАВАЙ РАЗВИВАЙ ВОРУЙ УБИВАЙ</small>
-      <h2>Соберите войско.<br />Напишите свою историю.</h2>
-      <p>От первых воинов до победного похода.</p>
+      <small>ЗЕМЛЯ ПОСЛЕ ЧЕЛОВЕЧЕСТВА</small>
+      <h2>Восемь ИИ.<br />Одно будущее Земли.</h2>
+      <p>Человечество исчезло. Корпоративные ИИ ведут машинные цивилизации в борьбу за уцелевшую инфраструктуру. Их распределённые сознания не привязаны к одному корпусу.</p>
     </div>
     {step === 'race' ? <div className="campaign-race-selection">
-      <h2>Выберите расу</h2>
-      <p>Три стартовых сундука помогут собрать первое войско.</p>
+      <h2>Выберите корпорацию</h2>
+      <p>Три стартовых контейнера помогут собрать первый боевой парк.</p>
       <div className="faction-choices">
-        {(Object.keys(factions) as FactionId[]).map(id => <button key={id} onClick={() => {
-          setSelectedFactionId(id)
-          setStep('campaign')
-        }}>
-          <b>{factions[id].name}</b>
-          <span>Выбрать кампанию →</span>
-        </button>)}
+        {(Object.keys(factions) as FactionId[]).map(id => {
+          const { corporationId } = factions[id]
+
+          return <button key={id} onClick={() => {
+            setSelectedFactionId(id)
+            setStep('campaign')
+          }}>
+            {corporationId !== undefined ? <CorporationIdentity corporationId={corporationId} /> : <b>{factions[id].name}</b>}
+            <span>Выбрать кампанию →</span>
+          </button>
+        })}
       </div>
+      <details className="corporation-directory"><summary>Другие машинные цивилизации · каталоги подразделений в разработке</summary>
+        {Object.entries(corporations).filter(([, { pilotFactionId }]) => pilotFactionId === null).map(([id, corporation]) => <div key={id}>
+          <strong>{corporation.emblem} {corporation.name} / {corporation.ambassador}</strong>
+          <p>{corporation.specialization} · {corporation.combatIdentity}. {corporation.ideology}</p>
+          <small>{corporation.visualStyle} Направления: {corporation.technologyDirections.join(' · ')}.</small>
+        </div>)}
+      </details>
       <button onClick={() => setStep('main')}>Назад</button>
     </div> : step === 'campaign' ? <div className="campaign-race-selection">
       <h2>Выберите кампанию</h2>
-      <p>Ваше знамя: {factions[selectedFactionId].name}</p>
+      <p>Ваша корпорация: {factions[selectedFactionId].name}</p>
       {current !== null && <p>Начало новой кампании заменит текущее сохранение.</p>}
       <div className="faction-choices">
         {Object.values(campaigns).map(({ id, name, chapters }) => <button key={id} onClick={() => {
@@ -64,7 +77,7 @@ export const CampaignMenu = ({ game, onStart, onContinue, openMap = false }: Cam
           <span>{chapters === undefined ? 'Начать кампанию →' : `${chapters.length} главы · Миссий: ${chapters.reduce((sum, { missions }) => sum + missions.length, 0)}`}</span>
         </button>)}
       </div>
-      <button onClick={() => setStep('race')}>Назад к выбору расы</button>
+      <button onClick={() => setStep('race')}>Назад к выбору корпорации</button>
     </div> : <nav className="campaign-menu-actions" aria-label="Выбор кампании">
       <button className="primary" disabled={current === null} onClick={() => {
         setMapMode('continue')
@@ -73,7 +86,7 @@ export const CampaignMenu = ({ game, onStart, onContinue, openMap = false }: Cam
         Продолжить
         <small>{current === null ? 'Сохранённой кампании пока нет' : `${factions[save.selectedFactionId].name} · Уровень ${current.hero.level} · ${campaignMission?.completed === true ? 'Кампания пройдена' : `Глава ${campaignMission?.chapterNumber ?? 1} · Миссия ${campaignMission?.missionNumber ?? 1}`}`}</small>
       </button>
-      <button onClick={() => setStep('race')}>Новая кампания<small>Начать с выбора расы</small></button>
+      <button onClick={() => setStep('race')}>Новая кампания<small>Начать с выбора корпорации</small></button>
       <button disabled>Арена<small>PvP · В разработке</small></button>
     </nav>}
   </section>

@@ -1,30 +1,30 @@
 import { createCampaignMission } from '../../game/campaigns/createCampaignMission'
 import { type CampaignDefinition } from '../../game/campaigns/campaignTypes'
 
-const firstMission = createCampaignMission({ id: 'border-road', name: 'Дорога к границе', objective: 'Разбить передовые отряды и открыть дорогу к городу.', difficulty: 0, bossName: 'Начальник пограничного дозора' })
+const firstMission = createCampaignMission({ id: 'border-road', name: 'Заброшенная магистраль', objective: 'Отключить передовые платформы и открыть путь к промышленной зоне.', difficulty: 0, bossName: 'Контроллер периметра' })
 
 // Playtest scenario: two chapters, three missions in each. City capture is the chapter's final boss victory.
 export const campaigns: Record<string, CampaignDefinition> = {
   borderlands: {
-    id: 'borderlands', version: 4, name: 'Хроники пограничья', allowReformation: true,
+    id: 'borderlands', version: 4, name: 'Наследие человечества', allowReformation: true,
     encounters: firstMission.encounters,
     reward: firstMission.reward,
     completionReward: { gold: 150, xp: 150, chests: 2 },
     chapters: [
       {
-        id: 'frontier', name: 'Пограничье', objective: 'Взять пограничный город.',
+        id: 'frontier', name: 'Промышленный пояс', objective: 'Взять под контроль заводской узел.',
         missions: [
           firstMission,
-          createCampaignMission({ id: 'border-camp', name: 'Полевой лагерь', objective: 'Уничтожить полевой лагерь противника.', difficulty: 1, bossName: 'Командир полевого лагеря', fork: true }),
-          createCampaignMission({ id: 'border-city', name: 'Пограничный город', objective: 'Разбить гарнизон и взять пограничный город.', difficulty: 2, bossName: 'Комендант пограничного города' })
+          createCampaignMission({ id: 'border-camp', name: 'Сборочный комплекс', objective: 'Вывести из строя сборочный комплекс противника.', difficulty: 1, bossName: 'Производственный надсмотрщик', fork: true }),
+          createCampaignMission({ id: 'border-city', name: 'Заводской узел', objective: 'Отключить охранные машины и захватить заводской узел.', difficulty: 2, bossName: 'Ядро заводской охраны' })
         ]
       },
       {
-        id: 'capital', name: 'Столичный округ', objective: 'Взять главный город и завершить кампанию.',
+        id: 'capital', name: 'Сеть дата-центров', objective: 'Подчинить центральный дата-центр и завершить операцию.',
         missions: [
-          createCampaignMission({ id: 'river-crossing', name: 'Переправа', objective: 'Захватить переправу и открыть путь к столице.', difficulty: 3, bossName: 'Хранитель переправы' }),
-          createCampaignMission({ id: 'siege-camp', name: 'Осадный лагерь', objective: 'Разбить полевую армию у главного города.', difficulty: 4, bossName: 'Предводитель полевой армии', fork: true }),
-          createCampaignMission({ id: 'capital-city', name: 'Главный город', objective: 'Разбить главнокомандующего и взять столицу.', difficulty: 5, bossName: 'Главнокомандующий столицы' })
+          createCampaignMission({ id: 'river-crossing', name: 'Энергетический мост', objective: 'Захватить энергомост и открыть путь к центральному узлу.', difficulty: 3, bossName: 'Контроллер энергомоста' }),
+          createCampaignMission({ id: 'siege-camp', name: 'Военный комплекс', objective: 'Отключить ударный парк у центрального дата-центра.', difficulty: 4, bossName: 'Тактический супервайзер', fork: true }),
+          createCampaignMission({ id: 'capital-city', name: 'Центральный дата-центр', objective: 'Отключить защитное ядро и захватить центральный дата-центр.', difficulty: 5, bossName: 'Автономное защитное ядро' })
         ]
       }
     ]

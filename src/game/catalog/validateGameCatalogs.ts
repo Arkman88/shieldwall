@@ -1,3 +1,4 @@
+import { validateRobotVisualAssets } from './validateRobotVisualAssets'
 import { evolutions } from '../../data/evolutions/evolutions'
 import { factions } from '../../data/factions/factions'
 import { unitAppearances } from '../../data/visuals/unitAppearances'
@@ -10,6 +11,7 @@ import { validateCampaign } from '../campaigns/validateCampaign'
 
 // Validate cross-catalog references once when constructing a game, outside the battle loop.
 export const validateGameCatalogs = (): void => {
+  validateRobotVisualAssets()
   for (const [id, definition] of Object.entries(unitClasses)) {
     const { technicalKind, behaviorId, visualId, abilities = [] } = definition
     const valid = definition.id === id && Object.hasOwn(defaultSimulationConfig.unitDefinitions, technicalKind)

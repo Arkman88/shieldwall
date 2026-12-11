@@ -101,6 +101,11 @@ export const createBattleVm = ({ readSource, observeStep, entryPath = 'src/main.
 
     if (cached !== undefined) {
       return cached.exports
+    } else if (path.endsWith('.json')) {
+      const module = { exports: { default: JSON.parse(readSource(path)) } }
+
+      modules.set(path, module)
+      return module.exports
     } else {
       const source = readSource(path)
       const tracedSource = source.replace(/import\.meta\.hot/g, 'undefined')
@@ -175,7 +180,7 @@ function regressionCollectVisible(...args) {
           return {}
         }
         if (specifier.startsWith('.')) {
-          return load(posix.normalize(posix.join(posix.dirname(path), `${specifier}.ts`)))
+          return load(posix.normalize(posix.join(posix.dirname(path), specifier.endsWith('.json') ? specifier : `${specifier}.ts`)))
         }
         throw new Error(`Unsupported regression dependency: ${specifier}`)
       }

@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "regression": "node scripts/regression/runRegression.mjs",
+    "test:swordsman": "node scripts/rendering/checkSwordsmanBehavior.mjs && node scripts/rendering/checkSwordsmanBehavior.mjs --first-battle",
     "test:rendering": "node scripts/rendering/checkRenderer.mjs",
     "test:rendering:browser": "node scripts/integration/checkBrowser.mjs",
     "test:army-v1": "node scripts/army/checkArmyV1.mjs",
@@ -24,6 +25,7 @@
     "test:missions": "node scripts/tactical/checkCampaignMissions.mjs",
     "test:tactical": "node scripts/tactical/checkTactical.mjs && node scripts/tactical/checkTacticalSession.mjs && node scripts/tactical/checkCampaignRoutes.mjs",
     "playtest:tactical": "node scripts/tactical/playtestTactical.mjs",
+    "test:scifi": "node scripts/scifi/checkScifi.mjs",
     "test:extensibility": "node scripts/extensibility/checkExtensibility.mjs",
     "test:talents": "node scripts/talents/checkTalents.mjs",
     "test:talents:browser": "node scripts/talents/checkBrowser.mjs"

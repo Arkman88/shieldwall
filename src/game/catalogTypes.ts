@@ -1,3 +1,4 @@
+import { type default as corporations } from '../data/corporations/corporations.json'
 import { type EconomyEffect } from './economy/economyTypes'
 import { type UnitDefinition } from '../simulation/definitions/unitDefinition'
 import { type AbilityDefinition } from '../simulation/abilities/abilityTypes'
@@ -19,6 +20,7 @@ export type FactionUnitDefinition<ClassId extends string = string> = {
   factionId: string
   classId: ClassId
   name: string
+  description?: string
   rarity: 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary'
   abilities?: readonly AbilityDefinition[]
   progressionStats?: Partial<UnitDefinition>
@@ -28,6 +30,7 @@ export type FactionUnitDefinition<ClassId extends string = string> = {
   source: { document: string; section: string; row: string; ruleIds: readonly string[]; approval: 'approved' | 'proposed' | 'unmapped' }
 }
 export type FactionDefinition<ClassId extends string = string> = {
+  corporationId?: keyof typeof corporations
   id: string
   name: string
   description: string

@@ -1,66 +1,66 @@
 export const talentBranches: Readonly<Record<string, { direction: string; specialization: string }>> = {
   "SWORD": {
     "direction": "Ближний бой",
-    "specialization": "Мечное дело"
+    "specialization": "Штурмовые модули"
   },
   "AXE": {
     "direction": "Ближний бой",
-    "specialization": "Топорная рать"
+    "specialization": "Тяжёлые резаки"
   },
   "LCAV": {
     "direction": "Натиск",
-    "specialization": "Лёгкая конница"
+    "specialization": "Мобильные мехи"
   },
   "HCAV": {
     "direction": "Натиск",
-    "specialization": "Тяжёлая конница"
+    "specialization": "Тяжёлые мехи"
   },
   "BOW": {
-    "direction": "Стрелковое дело",
-    "specialization": "Лучное дело"
+    "direction": "Огневые системы",
+    "specialization": "Кинетические модули"
   },
   "THROW": {
-    "direction": "Стрелковое дело",
-    "specialization": "Метательное дело"
+    "direction": "Огневые системы",
+    "specialization": "Ракетные модули"
   },
   "SHIELD": {
-    "direction": "Воинская защита",
-    "specialization": "Щитовая стража"
+    "direction": "Защитные системы",
+    "specialization": "Барьерный контур"
   },
   "SPEAR": {
-    "direction": "Воинская защита",
-    "specialization": "Копейная стена"
+    "direction": "Защитные системы",
+    "specialization": "Перехватывающий фронт"
   },
   "FATAL": {
     "direction": "Роковой удар",
-    "specialization": "Смертный выпад"
+    "specialization": "Критический импульс"
   },
   "BREACH": {
     "direction": "Роковой удар",
     "specialization": "Пролом брони"
   },
   "FORTUNE": {
-    "direction": "Воинская удача",
-    "specialization": "Фарт ратный"
+    "direction": "Вероятностный анализ",
+    "specialization": "Удачный расчёт"
   },
   "TROPHY": {
-    "direction": "Воинская удача",
+    "direction": "Вероятностный анализ",
     "specialization": "Трофейная доля"
   },
   "VOLKH": {
-    "direction": "Магическое искусство",
-    "specialization": "Волхование"
+    "direction": "Энергетические системы",
+    "specialization": "Энергетические контуры"
   },
   "LORE": {
-    "direction": "Магическое искусство",
-    "specialization": "Тайное знание"
+    "direction": "Энергетические системы",
+    "specialization": "Системная аналитика"
   },
   "SACRED": {
     "direction": "Служба и снабжение",
-    "specialization": "Святое служение"
+    "specialization": "Командные протоколы"
   },
   "SUPPLY": {
     "direction": "Служба и снабжение",
-    "specialization": "Княжеский обоз"
+    "specialization": "Производственная сеть"
   }
 }

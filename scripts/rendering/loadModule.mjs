@@ -12,6 +12,10 @@ export const createModuleLoader = (globals = {}) => {
   const load = path => {
     const cached = modules.get(path)
 
+    if (path.endsWith('.json')) {
+      return { default: JSON.parse(readFileSync(path, 'utf8')) }
+    }
+
     if (cached !== undefined) {
       return cached.exports
     } else {
@@ -22,7 +26,7 @@ export const createModuleLoader = (globals = {}) => {
         if (specifier === 'three') {
           return three
         }
-        return load(posix.normalize(posix.join(posix.dirname(path), `${specifier}.ts`)))
+        return load(posix.normalize(posix.join(posix.dirname(path), specifier.endsWith('.json') ? specifier : `${specifier}.ts`)))
       }
 
       modules.set(path, module)

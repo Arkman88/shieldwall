@@ -2,7 +2,7 @@
 export const talentCatalog = [
   {
     "id": "hero",
-    "name": "Герой",
+    "name": "Корневой ИИ",
     "description": "Начало дерева",
     "nodeType": "hero",
     "connectedNodeIds": [
@@ -14,13 +14,13 @@ export const talentCatalog = [
   },
   {
     "id": "BASE-1",
-    "name": "Ратная сила",
+    "name": "Силовые приводы",
     "connectedNodeIds": [
       "hero",
       "DIRECTION-1",
       "DIRECTION-2"
     ],
-    "description": "+5 Strength всей армии.",
+    "description": "+5 Strength всего боевого парка.",
     "nodeType": "base"
   },
   {
@@ -31,13 +31,13 @@ export const talentCatalog = [
       "SWORD-001",
       "AXE-001"
     ],
-    "description": "+10% физического урона мечников и топорников.",
+    "description": "+10% кинетического урона штурмовых платформ и тяжёлых штурмовиков.",
     "nodeType": "direction"
   },
   {
     "id": "SWORD-001",
-    "name": "Мечное дело",
-    "description": "+10% физического урона мечников.",
+    "name": "Штурмовые модули",
+    "description": "+10% кинетического урона штурмовых платформ.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "DIRECTION-1",
@@ -47,8 +47,8 @@ export const talentCatalog = [
   },
   {
     "id": "SWORD-002",
-    "name": "Быстрый клинок",
-    "description": "+8% скорости атаки мечников.",
+    "name": "Быстрый привод",
+    "description": "+8% скорости атаки штурмовых платформ.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "SWORD-001",
@@ -57,8 +57,8 @@ export const talentCatalog = [
   },
   {
     "id": "SWORD-003",
-    "name": "Верный выпад",
-    "description": "+8% Accuracy мечников.",
+    "name": "Точное сближение",
+    "description": "+8% Accuracy штурмовых платформ.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "SWORD-001",
@@ -67,8 +67,8 @@ export const talentCatalog = [
   },
   {
     "id": "SWORD-004",
-    "name": "Свободная стойка",
-    "description": "+8% Evasion мечников.",
+    "name": "Свободная кинематика",
+    "description": "+8% Evasion штурмовых платформ.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "SWORD-002",
@@ -77,7 +77,7 @@ export const talentCatalog = [
   },
   {
     "id": "SWORD-005",
-    "name": "Ответная сеча",
+    "name": "Ответный импульс",
     "description": "После успешного блока следующая атака наносит +15% урона; внутренний интервал 3 с.",
     "nodeType": "normal",
     "connectedNodeIds": [
@@ -87,8 +87,8 @@ export const talentCatalog = [
   },
   {
     "id": "SWORD-006",
-    "name": "Мастер меча",
-    "description": "Крупный талант: +15% физического урона и +10% скорости атаки мечников.",
+    "name": "Штурмовой оптимизатор",
+    "description": "Ключевой протокол: +15% кинетического урона и +10% скорости атаки штурмовых платформ.",
     "nodeType": "keystone",
     "connectedNodeIds": [
       "SWORD-004",
@@ -99,8 +99,8 @@ export const talentCatalog = [
   },
   {
     "id": "SWORD-007",
-    "name": "Рука дружинника",
-    "description": "+10% урона контратаки мечников.",
+    "name": "Контрудар привода",
+    "description": "+10% урона контратаки штурмовых платформ.",
     "nodeType": "terminal",
     "connectedNodeIds": [
       "SWORD-006"
@@ -108,8 +108,8 @@ export const talentCatalog = [
   },
   {
     "id": "SWORD-008",
-    "name": "Последний выпад",
-    "description": "Если цель ниже 25% здоровья, атаки мечников наносят ей +15% урона.",
+    "name": "Добивающий импульс",
+    "description": "Если цель ниже 25% целостности корпуса, атаки штурмовых платформ наносят ей +15% урона.",
     "nodeType": "terminal",
     "connectedNodeIds": [
       "SWORD-006"
@@ -117,8 +117,8 @@ export const talentCatalog = [
   },
   {
     "id": "AXE-001",
-    "name": "Топорная рать",
-    "description": "+10% физического урона топорников.",
+    "name": "Тяжёлые резаки",
+    "description": "+10% кинетического урона тяжёлых штурмовиков.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "DIRECTION-1",
@@ -128,8 +128,8 @@ export const talentCatalog = [
   },
   {
     "id": "AXE-002",
-    "name": "Тяжёлый обух",
-    "description": "+10% урона обычной атаки топорников.",
+    "name": "Усиленный резак",
+    "description": "+10% урона обычной атаки тяжёлых штурмовиков.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "AXE-001",
@@ -139,7 +139,7 @@ export const talentCatalog = [
   {
     "id": "AXE-003",
     "name": "Крушитель брони",
-    "description": "+8% Armor Penetration топорников.",
+    "description": "+8% Armor Penetration тяжёлых штурмовиков.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "AXE-001",
@@ -148,8 +148,8 @@ export const talentCatalog = [
   },
   {
     "id": "AXE-004",
-    "name": "Разящий замах",
-    "description": "+10% Crit Multiplier топорников.",
+    "name": "Разгон манипулятора",
+    "description": "+10% Crit Multiplier тяжёлых штурмовиков.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "AXE-002",
@@ -158,7 +158,7 @@ export const talentCatalog = [
   },
   {
     "id": "AXE-005",
-    "name": "Ослабленный доспех",
+    "name": "Ослабленный корпус",
     "description": "Попадание имеет 15% шанс снизить броню цели на 10% на 4 с.",
     "nodeType": "normal",
     "connectedNodeIds": [
@@ -169,7 +169,7 @@ export const talentCatalog = [
   {
     "id": "AXE-006",
     "name": "Гроза брони",
-    "description": "Крупный талант: +18% Armor Penetration топорников.",
+    "description": "Ключевой протокол: +18% Armor Penetration тяжёлых штурмовиков.",
     "nodeType": "keystone",
     "connectedNodeIds": [
       "AXE-004",
@@ -180,7 +180,7 @@ export const talentCatalog = [
   },
   {
     "id": "AXE-007",
-    "name": "Кровавая сеча",
+    "name": "Эксплуатация пробоины",
     "description": "+12% урона целям с ослабленной бронёй.",
     "nodeType": "terminal",
     "connectedNodeIds": [
@@ -189,8 +189,8 @@ export const talentCatalog = [
   },
   {
     "id": "AXE-008",
-    "name": "Расколотый щит",
-    "description": "После срабатывания Ослабленного доспеха следующая атака наносит +20% урона.",
+    "name": "Пробитый барьер",
+    "description": "После срабатывания Ослабленного корпуса следующая атака наносит +20% урона.",
     "nodeType": "terminal",
     "connectedNodeIds": [
       "AXE-006"
@@ -204,13 +204,13 @@ export const talentCatalog = [
       "LCAV-001",
       "HCAV-001"
     ],
-    "description": "+8% скорости лёгких и тяжёлых всадников.",
+    "description": "+8% скорости мобильных и тяжёлых мехов.",
     "nodeType": "direction"
   },
   {
     "id": "LCAV-001",
-    "name": "Лёгкая конница",
-    "description": "+10% здоровья и +8% скорости лёгких всадников.",
+    "name": "Мобильные мехи",
+    "description": "+10% целостности корпуса и +8% скорости мобильных мехов.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "DIRECTION-2",
@@ -220,7 +220,7 @@ export const talentCatalog = [
   },
   {
     "id": "LCAV-002",
-    "name": "Быстрый конь",
+    "name": "Скоростное шасси",
     "description": "+10% скорости перемещения.",
     "nodeType": "normal",
     "connectedNodeIds": [
@@ -240,7 +240,7 @@ export const talentCatalog = [
   },
   {
     "id": "LCAV-004",
-    "name": "Конная выучка",
+    "name": "Калибровка приводов",
     "description": "+8% скорости атаки.",
     "nodeType": "normal",
     "connectedNodeIds": [
@@ -260,8 +260,8 @@ export const talentCatalog = [
   },
   {
     "id": "LCAV-006",
-    "name": "Вольный ветер",
-    "description": "Крупный талант: +12% скорости перемещения и +12% скорости атаки.",
+    "name": "Разгон шасси",
+    "description": "Ключевой протокол: +12% скорости перемещения и +12% скорости атаки.",
     "nodeType": "keystone",
     "connectedNodeIds": [
       "LCAV-004",
@@ -290,8 +290,8 @@ export const talentCatalog = [
   },
   {
     "id": "HCAV-001",
-    "name": "Тяжёлая конница",
-    "description": "+10% здоровья тяжёлых всадников.",
+    "name": "Тяжёлые мехи",
+    "description": "+10% целостности корпуса тяжёлых мехов.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "DIRECTION-2",
@@ -302,7 +302,7 @@ export const talentCatalog = [
   {
     "id": "HCAV-002",
     "name": "Железная броня",
-    "description": "+10% физической защиты.",
+    "description": "+10% брони.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "HCAV-001",
@@ -321,7 +321,7 @@ export const talentCatalog = [
   },
   {
     "id": "HCAV-004",
-    "name": "Крепкое седло",
+    "name": "Стабилизатор шасси",
     "description": "+15% сопротивления отталкиванию.",
     "nodeType": "normal",
     "connectedNodeIds": [
@@ -342,7 +342,7 @@ export const talentCatalog = [
   {
     "id": "HCAV-006",
     "name": "Железная лавина",
-    "description": "Крупный талант: +20% урона первого контакта и +15% Block Effectiveness.",
+    "description": "Ключевой протокол: +20% урона первого контакта и +15% Block Effectiveness.",
     "nodeType": "keystone",
     "connectedNodeIds": [
       "HCAV-004",
@@ -354,7 +354,7 @@ export const talentCatalog = [
   {
     "id": "HCAV-007",
     "name": "Стальная поступь",
-    "description": "+10% физической защиты и сопротивления отталкиванию.",
+    "description": "+10% брони и сопротивления отталкиванию.",
     "nodeType": "terminal",
     "connectedNodeIds": [
       "HCAV-006"
@@ -371,30 +371,30 @@ export const talentCatalog = [
   },
   {
     "id": "BASE-2",
-    "name": "Воинская сноровка",
+    "name": "Боевые алгоритмы",
     "connectedNodeIds": [
       "hero",
       "DIRECTION-3",
       "DIRECTION-4"
     ],
-    "description": "+5 Agility всей армии.",
+    "description": "+5 Agility всего боевого парка.",
     "nodeType": "base"
   },
   {
     "id": "DIRECTION-3",
-    "name": "Стрелковое дело",
+    "name": "Огневые системы",
     "connectedNodeIds": [
       "BASE-2",
       "BOW-001",
       "THROW-001"
     ],
-    "description": "+5 процентных пунктов Accuracy лучников и метателей.",
+    "description": "+5 процентных пунктов Accuracy дальнобойных платформ и ракетных платформ.",
     "nodeType": "direction"
   },
   {
     "id": "BOW-001",
-    "name": "Лучное дело",
-    "description": "+10% физического урона лучников.",
+    "name": "Кинетические модули",
+    "description": "+10% кинетического урона дальнобойных платформ.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "DIRECTION-3",
@@ -404,8 +404,8 @@ export const talentCatalog = [
   },
   {
     "id": "BOW-002",
-    "name": "Верный глаз",
-    "description": "+10% Accuracy лучников.",
+    "name": "Точный сенсор",
+    "description": "+10% Accuracy дальнобойных платформ.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "BOW-001",
@@ -414,7 +414,7 @@ export const talentCatalog = [
   },
   {
     "id": "BOW-003",
-    "name": "Быстрая тетива",
+    "name": "Цикл затвора",
     "description": "+8% скорости атаки.",
     "nodeType": "normal",
     "connectedNodeIds": [
@@ -425,7 +425,7 @@ export const talentCatalog = [
   {
     "id": "BOW-004",
     "name": "Пристрелка",
-    "description": "+8% Crit Chance лучников.",
+    "description": "+8% Crit Chance дальнобойных платформ.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "BOW-002",
@@ -444,8 +444,8 @@ export const talentCatalog = [
   },
   {
     "id": "BOW-006",
-    "name": "Старший лучник",
-    "description": "Крупный талант: +15% Accuracy и +10% скорости атаки.",
+    "name": "Огневой координатор",
+    "description": "Ключевой протокол: +15% Accuracy и +10% скорости атаки.",
     "nodeType": "keystone",
     "connectedNodeIds": [
       "BOW-004",
@@ -456,7 +456,7 @@ export const talentCatalog = [
   },
   {
     "id": "BOW-007",
-    "name": "Смертная метка",
+    "name": "Метка отключения",
     "description": "+12% Crit Multiplier по цели, которую лучник атаковал ранее.",
     "nodeType": "terminal",
     "connectedNodeIds": [
@@ -465,7 +465,7 @@ export const talentCatalog = [
   },
   {
     "id": "BOW-008",
-    "name": "Стрела навылет",
+    "name": "Сквозной снаряд",
     "description": "Критическое попадание дополнительно игнорирует 10% физической брони.",
     "nodeType": "terminal",
     "connectedNodeIds": [
@@ -474,8 +474,8 @@ export const talentCatalog = [
   },
   {
     "id": "THROW-001",
-    "name": "Метательное дело",
-    "description": "+10% урона метателей.",
+    "name": "Ракетные модули",
+    "description": "+10% урона ракетных платформ.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "DIRECTION-3",
@@ -485,8 +485,8 @@ export const talentCatalog = [
   },
   {
     "id": "THROW-002",
-    "name": "Крепкая рука",
-    "description": "+10% Strength метателей.",
+    "name": "Силовой манипулятор",
+    "description": "+10% Strength ракетных платформ.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "THROW-001",
@@ -495,7 +495,7 @@ export const talentCatalog = [
   },
   {
     "id": "THROW-003",
-    "name": "Пробивной бросок",
+    "name": "Пробойный запуск",
     "description": "+8% Armor Penetration.",
     "nodeType": "normal",
     "connectedNodeIds": [
@@ -506,7 +506,7 @@ export const talentCatalog = [
   {
     "id": "THROW-004",
     "name": "Запас снарядов",
-    "description": "+8% скорости атаки метателей.",
+    "description": "+8% скорости атаки ракетных платформ.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "THROW-002",
@@ -525,8 +525,8 @@ export const talentCatalog = [
   },
   {
     "id": "THROW-006",
-    "name": "Мастер метания",
-    "description": "Крупный талант: +15% урона и +12% Armor Penetration.",
+    "name": "Ракетный оптимизатор",
+    "description": "Ключевой протокол: +15% урона и +12% Armor Penetration.",
     "nodeType": "keystone",
     "connectedNodeIds": [
       "THROW-004",
@@ -537,7 +537,7 @@ export const talentCatalog = [
   },
   {
     "id": "THROW-007",
-    "name": "Тяжёлый дротик",
+    "name": "Тяжёлая ракета",
     "description": "+15% урона по целям с активной физической защитой.",
     "nodeType": "terminal",
     "connectedNodeIds": [
@@ -555,19 +555,19 @@ export const talentCatalog = [
   },
   {
     "id": "DIRECTION-4",
-    "name": "Воинская защита",
+    "name": "Защитные системы",
     "connectedNodeIds": [
       "BASE-2",
       "SHIELD-001",
       "SPEAR-001"
     ],
-    "description": "+10% здоровья мечников, копейщиков и пикинёров.",
+    "description": "+10% целостности корпуса штурмовых платформ, импульсных перехватчиков и противотанковых платформ.",
     "nodeType": "direction"
   },
   {
     "id": "SHIELD-001",
-    "name": "Щитовая стража",
-    "description": "+8% Block Chance бойцов с щитами.",
+    "name": "Барьерный контур",
+    "description": "+8% Block Chance машин с барьерными модулями.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "DIRECTION-4",
@@ -577,7 +577,7 @@ export const talentCatalog = [
   },
   {
     "id": "SHIELD-002",
-    "name": "Крепкая рука",
+    "name": "Силовой манипулятор",
     "description": "+10% Block Effectiveness.",
     "nodeType": "normal",
     "connectedNodeIds": [
@@ -587,8 +587,8 @@ export const talentCatalog = [
   },
   {
     "id": "SHIELD-003",
-    "name": "Плотный щит",
-    "description": "+10% физической защиты.",
+    "name": "Плотный барьер",
+    "description": "+10% брони.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "SHIELD-001",
@@ -617,8 +617,8 @@ export const talentCatalog = [
   },
   {
     "id": "SHIELD-006",
-    "name": "Щит дружинника",
-    "description": "Крупный талант: +12% Block Chance и +15% Block Effectiveness.",
+    "name": "Фронтальный барьер",
+    "description": "Ключевой протокол: +12% Block Chance и +15% Block Effectiveness.",
     "nodeType": "keystone",
     "connectedNodeIds": [
       "SHIELD-004",
@@ -638,7 +638,7 @@ export const talentCatalog = [
   },
   {
     "id": "SHIELD-008",
-    "name": "Щитовой отпор",
+    "name": "Барьерный импульс",
     "description": "Успешный блок имеет 15% шанс оттолкнуть атакующего на малую дистанцию.",
     "nodeType": "terminal",
     "connectedNodeIds": [
@@ -647,8 +647,8 @@ export const talentCatalog = [
   },
   {
     "id": "SPEAR-001",
-    "name": "Копейная стена",
-    "description": "+10% здоровья копейщиков и пикинёров.",
+    "name": "Перехватывающий фронт",
+    "description": "+10% целостности корпуса импульсных перехватчиков и противотанковых платформ.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "DIRECTION-4",
@@ -658,7 +658,7 @@ export const talentCatalog = [
   },
   {
     "id": "SPEAR-002",
-    "name": "Длинное копьё",
+    "name": "Удлинённый пробойник",
     "description": "+12% урона первой атакой при контакте.",
     "nodeType": "normal",
     "connectedNodeIds": [
@@ -668,7 +668,7 @@ export const talentCatalog = [
   },
   {
     "id": "SPEAR-003",
-    "name": "Частокол",
+    "name": "Опорная решётка",
     "description": "+15% эффективности отталкивания.",
     "nodeType": "normal",
     "connectedNodeIds": [
@@ -688,7 +688,7 @@ export const talentCatalog = [
   },
   {
     "id": "SPEAR-005",
-    "name": "Остановить коня",
+    "name": "Остановить мех",
     "description": "+20% урона первого контакта против кавалерии.",
     "nodeType": "normal",
     "connectedNodeIds": [
@@ -698,8 +698,8 @@ export const talentCatalog = [
   },
   {
     "id": "SPEAR-006",
-    "name": "Стена копий",
-    "description": "Крупный талант: +20% эффективности первого отталкивания.",
+    "name": "Фронт пробойников",
+    "description": "Ключевой протокол: +20% эффективности первого отталкивания.",
     "nodeType": "keystone",
     "connectedNodeIds": [
       "SPEAR-004",
@@ -719,8 +719,8 @@ export const talentCatalog = [
   },
   {
     "id": "SPEAR-008",
-    "name": "Несокрушимый частокол",
-    "description": "После успешного отталкивания получает +10% физической защиты на 3 с.",
+    "name": "Усиленная решётка",
+    "description": "После успешного отталкивания получает +10% брони на 3 с.",
     "nodeType": "terminal",
     "connectedNodeIds": [
       "SPEAR-006"
@@ -728,13 +728,13 @@ export const talentCatalog = [
   },
   {
     "id": "BASE-3",
-    "name": "Воинское везение",
+    "name": "Вероятностные алгоритмы",
     "connectedNodeIds": [
       "hero",
       "DIRECTION-5",
       "DIRECTION-6"
     ],
-    "description": "+5 Luck всей армии.",
+    "description": "+5 Luck всего боевого парка.",
     "nodeType": "base"
   },
   {
@@ -745,13 +745,13 @@ export const talentCatalog = [
       "FATAL-001",
       "BREACH-001"
     ],
-    "description": "+3 процентных пункта Crit Chance всей армии.",
+    "description": "+3 процентных пункта Crit Chance всего боевого парка.",
     "nodeType": "direction"
   },
   {
     "id": "FATAL-001",
-    "name": "Смертный выпад",
-    "description": "+5% Crit Chance всей армии.",
+    "name": "Критический импульс",
+    "description": "+5% Crit Chance всего боевого парка.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "DIRECTION-5",
@@ -761,7 +761,7 @@ export const talentCatalog = [
   },
   {
     "id": "FATAL-002",
-    "name": "Верная рука",
+    "name": "Точный манипулятор",
     "description": "+8% Accuracy.",
     "nodeType": "normal",
     "connectedNodeIds": [
@@ -792,7 +792,7 @@ export const talentCatalog = [
   {
     "id": "FATAL-005",
     "name": "Удар в слабину",
-    "description": "Критические попадания наносят ещё +10% урона целям с низким здоровьем.",
+    "description": "Критические попадания наносят ещё +10% урона целям с низкой целостностью корпуса.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "FATAL-003",
@@ -802,7 +802,7 @@ export const talentCatalog = [
   {
     "id": "FATAL-006",
     "name": "Роковой час",
-    "description": "Крупный талант: +8% Crit Chance и +15% Crit Multiplier.",
+    "description": "Ключевой протокол: +8% Crit Chance и +15% Crit Multiplier.",
     "nodeType": "keystone",
     "connectedNodeIds": [
       "FATAL-004",
@@ -822,8 +822,8 @@ export const talentCatalog = [
   },
   {
     "id": "FATAL-008",
-    "name": "Смерть настигла",
-    "description": "Критическое попадание по цели ниже 20% здоровья наносит +20% дополнительного урона.",
+    "name": "Отключение цели",
+    "description": "Критическое попадание по цели ниже 20% целостности корпуса наносит +20% дополнительного урона.",
     "nodeType": "terminal",
     "connectedNodeIds": [
       "FATAL-006"
@@ -882,8 +882,8 @@ export const talentCatalog = [
   },
   {
     "id": "BREACH-006",
-    "name": "Разрушитель доспехов",
-    "description": "Крупный талант: +15% Armor Penetration.",
+    "name": "Разрушитель корпусов",
+    "description": "Ключевой протокол: +15% Armor Penetration.",
     "nodeType": "keystone",
     "connectedNodeIds": [
       "BREACH-004",
@@ -912,18 +912,18 @@ export const talentCatalog = [
   },
   {
     "id": "DIRECTION-6",
-    "name": "Воинская удача",
+    "name": "Вероятностный анализ",
     "connectedNodeIds": [
       "BASE-3",
       "FORTUNE-001",
       "TROPHY-001"
     ],
-    "description": "+8% Luck всей армии.",
+    "description": "+8% Luck всего боевого парка.",
     "nodeType": "direction"
   },
   {
     "id": "FORTUNE-001",
-    "name": "Фарт ратный",
+    "name": "Удачный расчёт",
     "description": "+8% Luck.",
     "nodeType": "normal",
     "connectedNodeIds": [
@@ -975,7 +975,7 @@ export const talentCatalog = [
   {
     "id": "FORTUNE-006",
     "name": "Под счастливой звездой",
-    "description": "Крупный талант: +12% Luck.",
+    "description": "Ключевой протокол: +12% Luck.",
     "nodeType": "keystone",
     "connectedNodeIds": [
       "FORTUNE-004",
@@ -986,7 +986,7 @@ export const talentCatalog = [
   },
   {
     "id": "FORTUNE-007",
-    "name": "Фартовый боец",
+    "name": "Адаптивная машина",
     "description": "После срабатывания случайного защитного эффекта +8% скорости атаки на 2 с.",
     "nodeType": "terminal",
     "connectedNodeIds": [
@@ -1005,7 +1005,7 @@ export const talentCatalog = [
   {
     "id": "TROPHY-001",
     "name": "Трофейная доля",
-    "description": "+5% золота за победу.",
+    "description": "+5% ресурса за победу.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "DIRECTION-6",
@@ -1015,8 +1015,8 @@ export const talentCatalog = [
   },
   {
     "id": "TROPHY-002",
-    "name": "Ратная добыча",
-    "description": "+8% золота за убийства элитных противников.",
+    "name": "Утилизация обломков",
+    "description": "+8% ресурса за убийства элитных противников.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "TROPHY-001",
@@ -1025,7 +1025,7 @@ export const talentCatalog = [
   },
   {
     "id": "TROPHY-003",
-    "name": "Глаз на добро",
+    "name": "Сканер ресурсов",
     "description": "+5% шанс получить дополнительную малую награду.",
     "nodeType": "normal",
     "connectedNodeIds": [
@@ -1056,7 +1056,7 @@ export const talentCatalog = [
   {
     "id": "TROPHY-006",
     "name": "Богатая добыча",
-    "description": "Крупный талант: +10% золота за победу.",
+    "description": "Ключевой протокол: +10% ресурса за победу.",
     "nodeType": "keystone",
     "connectedNodeIds": [
       "TROPHY-004",
@@ -1067,7 +1067,7 @@ export const talentCatalog = [
   },
   {
     "id": "TROPHY-007",
-    "name": "Славная победа",
+    "name": "Эффективная операция",
     "description": "После победы над боссом дополнительная фиксированная награда.",
     "nodeType": "terminal",
     "connectedNodeIds": [
@@ -1076,7 +1076,7 @@ export const talentCatalog = [
   },
   {
     "id": "TROPHY-008",
-    "name": "Полный обоз",
+    "name": "Полный конвейер",
     "description": "Один раз за кампанию получить дополнительный выбор награды.",
     "nodeType": "terminal",
     "connectedNodeIds": [
@@ -1085,30 +1085,30 @@ export const talentCatalog = [
   },
   {
     "id": "BASE-4",
-    "name": "Крепость духа",
+    "name": "Устойчивость ядра",
     "connectedNodeIds": [
       "hero",
       "DIRECTION-7",
       "DIRECTION-8"
     ],
-    "description": "+5 магической защиты всей армии.",
+    "description": "+5 энергетической защиты всего боевого парка.",
     "nodeType": "base"
   },
   {
     "id": "DIRECTION-7",
-    "name": "Магическое искусство",
+    "name": "Энергетические системы",
     "connectedNodeIds": [
       "BASE-4",
       "VOLKH-001",
       "LORE-001"
     ],
-    "description": "+10% магического урона магов.",
+    "description": "+10% энергетического урона энергетических платформ.",
     "nodeType": "direction"
   },
   {
     "id": "VOLKH-001",
-    "name": "Волхование",
-    "description": "+10% магического урона магов.",
+    "name": "Энергетические контуры",
+    "description": "+10% энергетического урона энергетических платформ.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "DIRECTION-7",
@@ -1118,7 +1118,7 @@ export const talentCatalog = [
   },
   {
     "id": "VOLKH-002",
-    "name": "Сила ведовства",
+    "name": "Мощность излучателя",
     "description": "+10% Magic Penetration.",
     "nodeType": "normal",
     "connectedNodeIds": [
@@ -1128,8 +1128,8 @@ export const talentCatalog = [
   },
   {
     "id": "VOLKH-003",
-    "name": "Верное слово",
-    "description": "+8% Accuracy магических атак.",
+    "name": "Точная частота",
+    "description": "+8% Accuracy энергетических атак.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "VOLKH-001",
@@ -1139,7 +1139,7 @@ export const talentCatalog = [
   {
     "id": "VOLKH-004",
     "name": "Глубокое знание",
-    "description": "+10% эффективности магических эффектов.",
+    "description": "+10% эффективности энергетических эффектов.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "VOLKH-002",
@@ -1148,8 +1148,8 @@ export const talentCatalog = [
   },
   {
     "id": "VOLKH-005",
-    "name": "Пробуждение силы",
-    "description": "Магическая атака имеет 10% шанс нанести +25% урона.",
+    "name": "Усиление мощности",
+    "description": "Энергетическая атака имеет 10% шанс нанести +25% урона.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "VOLKH-003",
@@ -1158,8 +1158,8 @@ export const talentCatalog = [
   },
   {
     "id": "VOLKH-006",
-    "name": "Сильный волхв",
-    "description": "Крупный талант: +15% магического урона и +10% Magic Penetration.",
+    "name": "Энергетический оптимизатор",
+    "description": "Ключевой протокол: +15% энергетического урона и +10% Magic Penetration.",
     "nodeType": "keystone",
     "connectedNodeIds": [
       "VOLKH-004",
@@ -1171,7 +1171,7 @@ export const talentCatalog = [
   {
     "id": "VOLKH-007",
     "name": "Тонкая грань",
-    "description": "+12% урона по целям с магической защитой.",
+    "description": "+12% урона по целям с энергетической защитой.",
     "nodeType": "terminal",
     "connectedNodeIds": [
       "VOLKH-006"
@@ -1179,8 +1179,8 @@ export const talentCatalog = [
   },
   {
     "id": "VOLKH-008",
-    "name": "Последнее слово",
-    "description": "Каждая пятая магическая атака наносит +25% урона.",
+    "name": "Финальный импульс",
+    "description": "Каждая пятая энергетическая атака наносит +25% урона.",
     "nodeType": "terminal",
     "connectedNodeIds": [
       "VOLKH-006"
@@ -1188,8 +1188,8 @@ export const talentCatalog = [
   },
   {
     "id": "LORE-001",
-    "name": "Тайное знание",
-    "description": "+10% длительности положительных и отрицательных магических эффектов.",
+    "name": "Системная аналитика",
+    "description": "+10% длительности положительных и отрицательных энергетических эффектов.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "DIRECTION-7",
@@ -1199,8 +1199,8 @@ export const talentCatalog = [
   },
   {
     "id": "LORE-002",
-    "name": "Долгое слово",
-    "description": "+15% длительности эффектов мага.",
+    "name": "Длинный импульс",
+    "description": "+15% длительности эффектов энергетической платформы.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "LORE-001",
@@ -1209,8 +1209,8 @@ export const talentCatalog = [
   },
   {
     "id": "LORE-003",
-    "name": "Крепкий оберег",
-    "description": "+10% магической защиты.",
+    "name": "Устойчивый экран",
+    "description": "+10% энергетической защиты.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "LORE-001",
@@ -1220,7 +1220,7 @@ export const talentCatalog = [
   {
     "id": "LORE-004",
     "name": "Сосредоточение",
-    "description": "+8% Accuracy магических атак.",
+    "description": "+8% Accuracy энергетических атак.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "LORE-002",
@@ -1229,7 +1229,7 @@ export const talentCatalog = [
   },
   {
     "id": "LORE-005",
-    "name": "Наложение чар",
+    "name": "Модуляция поля",
     "description": "Наложение отрицательного эффекта имеет +10% шанс сработать.",
     "nodeType": "normal",
     "connectedNodeIds": [
@@ -1239,8 +1239,8 @@ export const talentCatalog = [
   },
   {
     "id": "LORE-006",
-    "name": "Хранитель знания",
-    "description": "Крупный талант: +15% длительности эффектов и +10% магической защиты.",
+    "name": "Архивный процессор",
+    "description": "Ключевой протокол: +15% длительности эффектов и +10% энергетической защиты.",
     "nodeType": "keystone",
     "connectedNodeIds": [
       "LORE-004",
@@ -1251,8 +1251,8 @@ export const talentCatalog = [
   },
   {
     "id": "LORE-007",
-    "name": "Сильный оберег",
-    "description": "+15% сопротивления отрицательным магическим эффектам.",
+    "name": "Усиленный экран",
+    "description": "+15% сопротивления отрицательным энергетическим эффектам.",
     "nodeType": "terminal",
     "connectedNodeIds": [
       "LORE-006"
@@ -1260,8 +1260,8 @@ export const talentCatalog = [
   },
   {
     "id": "LORE-008",
-    "name": "Знак волхва",
-    "description": "Первый отрицательный эффект мага на цели длится на 20% дольше.",
+    "name": "Сигнатура излучателя",
+    "description": "Первый отрицательный эффект энергетической платформы на цели длится на 20% дольше.",
     "nodeType": "terminal",
     "connectedNodeIds": [
       "LORE-006"
@@ -1275,13 +1275,13 @@ export const talentCatalog = [
       "SACRED-001",
       "SUPPLY-001"
     ],
-    "description": "+10% лечения священников и лекарей.",
+    "description": "+10% ремонта командных машин и ремонтных дронов.",
     "nodeType": "direction"
   },
   {
     "id": "SACRED-001",
-    "name": "Святое служение",
-    "description": "+10% эффективности священников.",
+    "name": "Командные протоколы",
+    "description": "+10% эффективности командных машин.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "DIRECTION-8",
@@ -1291,7 +1291,7 @@ export const talentCatalog = [
   },
   {
     "id": "SACRED-002",
-    "name": "Благословение рати",
+    "name": "Синхронизация парка",
     "description": "+10% длительности положительных эффектов.",
     "nodeType": "normal",
     "connectedNodeIds": [
@@ -1301,8 +1301,8 @@ export const talentCatalog = [
   },
   {
     "id": "SACRED-003",
-    "name": "Оберег",
-    "description": "+10% магической защиты союзников под эффектом священника.",
+    "name": "Защитный экран",
+    "description": "+10% энергетической защиты союзников под эффектом командной машины.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "SACRED-001",
@@ -1311,7 +1311,7 @@ export const talentCatalog = [
   },
   {
     "id": "SACRED-004",
-    "name": "Слово защиты",
+    "name": "Защитный сигнал",
     "description": "+8% эффективности защитных эффектов.",
     "nodeType": "normal",
     "connectedNodeIds": [
@@ -1321,7 +1321,7 @@ export const talentCatalog = [
   },
   {
     "id": "SACRED-005",
-    "name": "Благословенный строй",
+    "name": "Синхронный строй",
     "description": "Союзник под положительным эффектом получает на 8% меньше урона.",
     "nodeType": "normal",
     "connectedNodeIds": [
@@ -1331,8 +1331,8 @@ export const talentCatalog = [
   },
   {
     "id": "SACRED-006",
-    "name": "Заступник",
-    "description": "Крупный талант: +15% длительности и эффективности положительных эффектов.",
+    "name": "Защитный координатор",
+    "description": "Ключевой протокол: +15% длительности и эффективности положительных эффектов.",
     "nodeType": "keystone",
     "connectedNodeIds": [
       "SACRED-004",
@@ -1343,8 +1343,8 @@ export const talentCatalog = [
   },
   {
     "id": "SACRED-007",
-    "name": "Несущий свет",
-    "description": "+10% эффективности священника при поддержке союзника с низким здоровьем.",
+    "name": "Ретранслятор",
+    "description": "+10% эффективности командной машины при поддержке союзника с низкой целостностью корпуса.",
     "nodeType": "terminal",
     "connectedNodeIds": [
       "SACRED-006"
@@ -1352,8 +1352,8 @@ export const talentCatalog = [
   },
   {
     "id": "SACRED-008",
-    "name": "Последнее благословение",
-    "description": "Первое падение союзника ниже 20% здоровья за бой даёт ему защиту от 15% следующего урона.",
+    "name": "Резервная синхронизация",
+    "description": "Первое падение союзника ниже 20% целостности корпуса за бой даёт ему защиту от 15% следующего урона.",
     "nodeType": "terminal",
     "connectedNodeIds": [
       "SACRED-006"
@@ -1361,8 +1361,8 @@ export const talentCatalog = [
   },
   {
     "id": "SUPPLY-001",
-    "name": "Княжеский обоз",
-    "description": "+5% золота за победу.",
+    "name": "Производственная сеть",
+    "description": "+5% ресурса за победу.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "DIRECTION-8",
@@ -1372,8 +1372,8 @@ export const talentCatalog = [
   },
   {
     "id": "SUPPLY-002",
-    "name": "Полные закрома",
-    "description": "+8% золота за завершение боя без поражения.",
+    "name": "Полные склады",
+    "description": "+8% ресурса за завершение боя без поражения.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "SUPPLY-001",
@@ -1382,7 +1382,7 @@ export const talentCatalog = [
   },
   {
     "id": "SUPPLY-003",
-    "name": "Торговый ряд",
+    "name": "Ресурсный обмен",
     "description": "Снижение стоимости найма на 3%.",
     "nodeType": "normal",
     "connectedNodeIds": [
@@ -1392,8 +1392,8 @@ export const talentCatalog = [
   },
   {
     "id": "SUPPLY-004",
-    "name": "Запас провианта",
-    "description": "Снижение стоимости сундуков на 3%.",
+    "name": "Запас компонентов",
+    "description": "Снижение стоимости контейнеров на 3%.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "SUPPLY-002",
@@ -1403,7 +1403,7 @@ export const talentCatalog = [
   {
     "id": "SUPPLY-005",
     "name": "Верная мера",
-    "description": "+5% ценности наград из сундуков.",
+    "description": "+5% ценности наград из контейнеров.",
     "nodeType": "normal",
     "connectedNodeIds": [
       "SUPPLY-003",
@@ -1412,8 +1412,8 @@ export const talentCatalog = [
   },
   {
     "id": "SUPPLY-006",
-    "name": "Княжеская казна",
-    "description": "Крупный талант: +10% золота за победу.",
+    "name": "Корпоративный резерв",
+    "description": "Ключевой протокол: +10% ресурса за победу.",
     "nodeType": "keystone",
     "connectedNodeIds": [
       "SUPPLY-004",
@@ -1424,7 +1424,7 @@ export const talentCatalog = [
   },
   {
     "id": "SUPPLY-007",
-    "name": "Ратный торг",
+    "name": "Обмен трофеями",
     "description": "Снижение стоимости найма ещё на 5%.",
     "nodeType": "terminal",
     "connectedNodeIds": [
@@ -1433,8 +1433,8 @@ export const talentCatalog = [
   },
   {
     "id": "SUPPLY-008",
-    "name": "Щедрый обоз",
-    "description": "Один раз между боями кампании получить небольшую фиксированную прибавку золота.",
+    "name": "Расширенная поставка",
+    "description": "Один раз между боями кампании получить небольшую фиксированную прибавку ресурса.",
     "nodeType": "terminal",
     "connectedNodeIds": [
       "SUPPLY-006"
