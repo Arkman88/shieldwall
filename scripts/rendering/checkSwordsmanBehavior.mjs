@@ -4,6 +4,7 @@ import { Scene } from 'three'
 import { createModuleLoader } from './loadModule.mjs'
 
 const load = createModuleLoader({ structuredClone })
+const { legacySpriteDefinitions } = load('scripts/rendering/fixtures/legacySpriteDefinitions.ts')
 const { createPlayerSave } = load('src/game/progression/createPlayerSave.ts')
 const { createProgressionGame } = load('src/game/progression/createProgressionGame.ts')
 const { createArmyCommander } = load('src/game/army/createArmyCommander.ts')
@@ -43,7 +44,13 @@ for (const encounter of (firstOnly ? legacyTacticalCampaign.encounters.slice(0, 
     const headless = createArmyBattleController(structuredClone(input))
     const resources = createResourceManager()
     const scene = new Scene()
-    const renderer = createUnitRenderer({ scene, resources, getVisualDefinition: rendered.getVisualDefinition })
+    const renderer = createUnitRenderer({ scene, resources, getVisualDefinition: unit => {
+      const definition = rendered.getVisualDefinition(unit)
+      const participant = rendered.getParticipant(input.battleId, unit.id)
+      const sprite = participant?.factionId === 'rus' ? legacySpriteDefinitions[`rus-${participant.classId}-sprite`] : undefined
+
+      return { ...definition, sprite }
+    } })
     const stationary = new Map()
     const stalls = []
     let steps = 0
@@ -92,6 +99,6 @@ strictEqual(results.every(({ finished }) => finished), true, 'sampled armies mus
 if (firstOnly) {
   strictEqual(results.find(({ build }) => build === 'starter').stalls.length, 0, 'three starting swordsmen must not stall outside attack range')
 }
-mkdirSync('diagnostics/swordsman-preview', { recursive: true })
-writeFileSync(`diagnostics/swordsman-preview/${firstOnly ? 'first-battle' : 'behavior'}-report.json`, JSON.stringify({ kind: 'headless real simulation and sprite renderer; no WebGL or browser', results }, null, 2) + '\n')
+mkdirSync('diagnostics/sprite-regression', { recursive: true })
+writeFileSync(`diagnostics/sprite-regression/${firstOnly ? 'first-battle' : 'behavior'}-report.json`, JSON.stringify({ kind: 'headless real simulation and sprite renderer; no WebGL or browser', results }, null, 2) + '\n')
 console.log(`PASS: ${results.length} sprite/headless battle pairs, ${results.reduce((sum, result) => sum + result.comparisons, 0)} exact full-state comparisons`)

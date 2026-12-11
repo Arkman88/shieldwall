@@ -1,9 +1,10 @@
-import { type UnitSpriteDefinition } from '../../core/types/unitSpriteDefinition'
+import { type UnitSpriteDefinition } from '../../../src/core/types/unitSpriteDefinition'
 
+// Test-only frame metadata: no artwork is loaded or shipped with the game.
 // Both cavalry sheets use the same 320px body normalization as the pedestrian assets.
 const CAVALRY_SPRITE_SIZE = 4.275 * 1.5
 
-export const unitSpriteDefinitions: Record<'rus-swordsman-sprite' | 'rus-archer-sprite' | 'rus-spearman-sprite' | 'rus-healer-sprite' | 'rus-axeman-sprite' | 'rus-light-cavalry-sprite' | 'rus-heavy-cavalry-sprite' | 'rus-pikeman-sprite', UnitSpriteDefinition> = {
+export const legacySpriteDefinitions: Record<'rus-swordsman-sprite' | 'rus-archer-sprite' | 'rus-spearman-sprite' | 'rus-healer-sprite' | 'rus-axeman-sprite' | 'rus-light-cavalry-sprite' | 'rus-heavy-cavalry-sprite' | 'rus-pikeman-sprite', UnitSpriteDefinition> = {
   'rus-swordsman-sprite': {
     assetId: 'swordsman',
     frameFiles: ['01_idle.png', '02_ready.png', '03_attack_windup.png', '04_attack_strike.png', '05_attack_followthrough.png', '06_recover.png', '07_hit_reaction.png', '08_block.png', '09_walk_01.png', '10_walk_02.png', '11_walk_03.png', '12_walk_04.png', '13_walk_05.png', '14_walk_06.png', '15_walk_07.png', '16_walk_08.png'],
@@ -103,5 +104,3 @@ export const unitSpriteDefinitions: Record<'rus-swordsman-sprite' | 'rus-archer-
     hitFrameSeconds: .05
   }
 }
-
-export type UnitSpriteModel = keyof typeof unitSpriteDefinitions

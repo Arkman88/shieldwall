@@ -147,7 +147,7 @@ export const ProgressionApp = () => {
       {screen === 'menu' && <CampaignMenu openMap={openCampaignMap} game={game} onStart={startCampaign} onContinue={() => setScreen('battle')} />}
       {current !== null && <div className="campaign-game" hidden={screen !== 'battle'}>
         <button className="campaign-menu-button" onClick={() => { setTab(''); setOpenCampaignMap(false); setScreen('menu') }}>Главное меню</button>
-        <div className="campaign-banner"><small>КОРПОРАЦИЯ</small><b>{factions[save.selectedFactionId].name}</b><small>Роботизированные ассеты в производстве · временно показаны прежние модели</small></div>
+        <div className="campaign-banner"><small>КОРПОРАЦИЯ</small><b>{factions[save.selectedFactionId].name}</b><small>Роботизированные ассеты в производстве · техническое отображение</small></div>
         <button className="campaign-progress" onClick={() => setTab('history')} aria-label={`Глава ${campaignMission?.chapterNumber ?? 1}. Миссия ${campaignMission?.missionNumber ?? 1}. Пройдено волн: ${campaignProgress?.completed ?? 0} из ${campaignProgress?.total ?? 0}. Открыть журнал операций`}>
           <small>{campaignMission?.chapter === undefined ? `ОПЕРАЦИЯ ${current.campaign + 1}` : `ГЛАВА ${campaignMission.chapterNumber}/${current.campaignDefinition.chapters?.length ?? 1} · МИССИЯ ${campaignMission.missionNumber}/${campaignMission.chapter.missions.length}`}</small>
           <small>{campaignMission?.completed === true ? 'КАМПАНИЯ ПРОЙДЕНА' : `ВОЛНА ${Math.min((campaignProgress?.completed ?? 0) + 1, campaignProgress?.total ?? 1)} / ${campaignProgress?.total ?? 0}`}</small>

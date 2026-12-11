@@ -35,7 +35,7 @@ for (const { id, units } of Object.values(factions)) {
   strictEqual(restored.selectedFactionId, id)
   for (const definition of Object.values(units)) {
     strictEqual(robotVisualAssets[definition.id].status, 'awaiting-art')
-    strictEqual(resolveFactionVisual({ factionId: id, classId: definition.classId, radius: .4 }).robotSprite, undefined)
+    strictEqual(resolveFactionVisual({ factionId: id, classId: definition.classId, radius: .4 }).sprite, undefined)
     ok(definition.description.length > 0)
   }
 }
@@ -51,7 +51,7 @@ const spriteDefinition = {
 
 robotVisualAssets['rus:swordsman'] = { ...pending, status: 'ready', sprite: spriteDefinition }
 validateRobotVisualAssets()
-strictEqual(resolveFactionVisual({ factionId: 'rus', classId: 'swordsman', radius: .4 }).robotSprite, spriteDefinition)
+strictEqual(resolveFactionVisual({ factionId: 'rus', classId: 'swordsman', radius: .4 }).sprite, spriteDefinition)
 spriteDefinition.death.frames = [999]
 throws(validateRobotVisualAssets, /invalid-robot-sprite/)
 spriteDefinition.death.frames = [5, 6]

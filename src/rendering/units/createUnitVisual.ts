@@ -4,7 +4,6 @@ import { type ResourceScope } from '../resources/resourceManager'
 import { type UnitVisualDefinition } from './unitVisualDefinition'
 import { type UnitVisualState } from './unitVisualState'
 import { createUnitSprite } from './createUnitSprite'
-import { unitSpriteDefinitions } from './unitSpriteDefinitions'
 
 type CreateUnitVisualInput = {
   unit: ObservedUnit
@@ -13,7 +12,7 @@ type CreateUnitVisualInput = {
   resources: ResourceScope
 }
 
-export const createUnitVisual = ({ unit, visualDefinition: { radius, color, mounted, scale = 1, heightOffset = 0, weapon, factionStyle, model, robotSprite }, scene, resources }: CreateUnitVisualInput): UnitVisualState => {
+export const createUnitVisual = ({ unit, visualDefinition: { radius, color, mounted, scale = 1, heightOffset = 0, weapon, factionStyle, sprite }, scene, resources }: CreateUnitVisualInput): UnitVisualState => {
   const { side, id, damageFlash } = unit
   const mesh = new Group()
   const modelGroup = new Group()
@@ -23,8 +22,7 @@ export const createUnitVisual = ({ unit, visualDefinition: { radius, color, moun
 
   const effect = damageFlash === undefined ? undefined : new Mesh(resources.share(`combat-ring:${radius}`, () => new RingGeometry(radius + .05, radius + .2, 16)), resources.own(new MeshBasicMaterial({ color: 0xffffff, side: DoubleSide, depthWrite: false })))
 
-  const spriteDefinition = robotSprite ?? (model !== undefined && model !== 'procedural' ? unitSpriteDefinitions[model] : undefined)
-  const spriteAnimation = spriteDefinition !== undefined ? createUnitSprite({ resources, model: modelGroup, unit, spriteDefinition }) : undefined
+  const spriteAnimation = sprite !== undefined ? createUnitSprite({ resources, model: modelGroup, unit, spriteDefinition: sprite }) : undefined
 
   mesh.userData.unitId = id
   modelGroup.scale.setScalar(scale)

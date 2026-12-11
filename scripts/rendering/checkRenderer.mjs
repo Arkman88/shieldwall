@@ -11,6 +11,7 @@ const diagnostics = [...program.getSyntacticDiagnostics(), ...program.getSemanti
 const callbacks = new Map()
 let sequence = 0
 const load = createModuleLoader({ performance: { now: () => 0 }, requestAnimationFrame: callback => { callbacks.set(++sequence, callback); return sequence }, cancelAnimationFrame: id => callbacks.delete(id) })
+const { legacySpriteDefinitions } = load('scripts/rendering/fixtures/legacySpriteDefinitions.ts')
 const { createResourceManager } = load('src/rendering/resources/resourceManager.ts')
 const { createUnitRenderer } = load('src/rendering/units/unitRenderer.ts')
 const { createAnimationController } = load('src/rendering/animation/animationController.ts')
@@ -196,7 +197,7 @@ console.log('PASS: debug-independent selection marker follows unit without mutat
 // Sprite poses follow simulation time and share textures across units.
 const spriteResources = createResourceManager()
 const spriteScene = new Scene()
-const spriteDefinition = { radius: .43, color: 0xb9c4ce, model: 'rus-swordsman-sprite' }
+const spriteDefinition = { radius: .43, color: 0xb9c4ce, sprite: legacySpriteDefinitions['rus-swordsman-sprite'] }
 const spriteUnit = { ...unit, alive: true, hp: 100, max: 100, cooldown: 0, attackFlash: 0, vx: 0, vz: 0, defenseFlash: 0 }
 const originalDocument = globalThis.document
 
@@ -264,7 +265,7 @@ strictEqual(spriteResources.stats().materials, 0)
 strictEqual(spriteResources.stats().geometries, 0)
 // Archer uses the same playback owner with its own eight-shot and six-hit frames.
 const archerUnit = { ...spriteUnit, hp: 100, cooldown: 0, attackFlash: 0, vx: 0, vz: 0, defenseFlash: 0 }
-const archerVisual = createUnitVisual({ unit: archerUnit, scene: spriteScene, resources: spriteResources.createScope(), visualDefinition: { radius: .38, color: 0x83b77b, model: 'rus-archer-sprite' } })
+const archerVisual = createUnitVisual({ unit: archerUnit, scene: spriteScene, resources: spriteResources.createScope(), visualDefinition: { radius: .38, color: 0x83b77b, sprite: legacySpriteDefinitions['rus-archer-sprite'] } })
 const archerState = archerVisual.spriteAnimation
 const updateArcher = elapsed => updateUnitSprite({ unit: archerUnit, spriteAnimation: archerState, elapsed, targetX: archerUnit.x + 2 })
 const archerBefore = snapshot(archerUnit)
@@ -301,7 +302,7 @@ strictEqual(spriteResources.stats().materials, 0)
 strictEqual(spriteResources.stats().geometries, 0)
 console.log('PASS: archer walk/shot/hit sequences, paused shot, idle recovery, simulation independence and texture cleanup')
 const healerUnit = { ...archerUnit, hp: 100, max: 120, cooldown: 0, attackFlash: 0, healCooldown: 0 }
-const healerVisual = createUnitVisual({ unit: healerUnit, scene: spriteScene, resources: spriteResources.createScope(), visualDefinition: { radius: .38, color: 0x58b8a6, model: 'rus-healer-sprite' } })
+const healerVisual = createUnitVisual({ unit: healerUnit, scene: spriteScene, resources: spriteResources.createScope(), visualDefinition: { radius: .38, color: 0x58b8a6, sprite: legacySpriteDefinitions['rus-healer-sprite'] } })
 const healerState = healerVisual.spriteAnimation
 const updateHealer = elapsed => updateUnitSprite({ unit: healerUnit, spriteAnimation: healerState, elapsed })
 
