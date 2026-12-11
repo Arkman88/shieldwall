@@ -14,7 +14,7 @@ export const createArmyV1Scenario = ({ unitsPerClass = 10, seed = 20261210, clas
   let nextId = 0
   const createId = (): string => `playtest-unit-${++nextId}`
 
-  for (const factionId of ['rus', 'mongol-horde'] as const) {
+  for (const factionId of ['nvidra', 'indeks'] as const) {
     const roster = createArmyRoster(`playtest-${factionId}`, factionId)
     const commander = createArmyCommander({ roster, createId })
     const entries = Object.values(factions[factionId].units).filter(({ classId }) => classes === undefined || classes.includes(classId))
@@ -29,5 +29,5 @@ export const createArmyV1Scenario = ({ unitsPerClass = 10, seed = 20261210, clas
       commander.createGroup(classId, memberIds, { anchor: { x: -9 - row * 7, z: (column - 2) * 6.8 }, columns: Math.min(5, unitsPerClass), gapMeters: .2 })
     }
   }
-  return { profile, battleId: 'playtest-battle-1', blueArmyId: 'playtest-rus', redArmyId: 'playtest-mongol-horde', arena: { ...defaultSimulationConfig.arena }, playtest: { seed, factionModifiers: 'neutral-baseline' } }
+  return { profile, battleId: 'playtest-battle-1', blueArmyId: 'playtest-nvidra', redArmyId: 'playtest-indeks', arena: { ...defaultSimulationConfig.arena }, playtest: { seed, factionModifiers: 'neutral-baseline' } }
 }

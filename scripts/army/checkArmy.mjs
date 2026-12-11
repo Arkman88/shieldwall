@@ -47,7 +47,7 @@ test('1–2: two factions recruit every available class, globally unique IDs, no
   const profile = createArmyProfile()
   const allIds = []
 
-  for (const factionId of ['rus', 'mongol-horde']) {
+  for (const factionId of ['nvidra', 'indeks']) {
     const roster = createArmyRoster(factionId, factionId)
     const owner = commander(roster)
 
@@ -61,7 +61,7 @@ test('1–2: two factions recruit every available class, globally unique IDs, no
       owner.createGroup(classId, ids, { anchor: { x: -8, z: 0 }, columns: 1, gapMeters: .2 })
     }
     strictEqual(Object.keys(roster.units).length, 10)
-    throws(() => owner.recruit(factionId === 'rus' ? 'maceman' : 'swordsman', 1, 'foreign'))
+    throws(() => owner.recruit(factionId === 'nvidra' ? 'maceman' : 'swordsman', 1, 'foreign'))
   }
   strictEqual(new Set(allIds).size, 20)
   strictEqual(json(parseArmyProfile(json(profile))), json(profile))
@@ -96,10 +96,10 @@ test('catalog: all 20 source rows, 13 classes, exact numbers/rarities, approval 
 })
 
 test('3–4: faction stats and individual modifiers stay independent', () => {
-  const rus = resolve('rus', 'archer')
-  const horde = resolve('mongol-horde', 'archer')
-  const first = resolve('rus', 'spearman', [{ id: 'health', stat: 'hp', operation: 'add', value: 10 }, { id: 'speed', stat: 'speed', operation: 'multiply', value: 1.1 }])
-  const second = resolve('rus', 'spearman')
+  const rus = resolve('nvidra', 'archer')
+  const horde = resolve('indeks', 'archer')
+  const first = resolve('nvidra', 'spearman', [{ id: 'health', stat: 'hp', operation: 'add', value: 10 }, { id: 'speed', stat: 'speed', operation: 'multiply', value: 1.1 }])
+  const second = resolve('nvidra', 'spearman')
 
   strictEqual(rus.hp, 60)
   strictEqual(horde.hp, 57)
@@ -108,7 +108,7 @@ test('3–4: faction stats and individual modifiers stay independent', () => {
   strictEqual(first.hp, 110)
   strictEqual(first.speed, 2.75)
   strictEqual(second.hp, 100)
-  strictEqual(factions.rus.units.spearman.baseStats.hp, 100)
+  strictEqual(factions.nvidra.units.spearman.baseStats.hp, 100)
   strictEqual(resolveEffectiveStats({ baseStats: second, factionModifiers: [{ id: 'f', stat: 'hp', operation: 'add', value: 10 }], individualModifiers: [{ id: 'i', stat: 'hp', operation: 'multiply', value: 2 }] }).hp, 220)
 })
 

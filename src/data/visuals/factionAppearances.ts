@@ -1,4 +1,4 @@
-export const factionAppearances: Record<string, { style: 'rus' | 'horde'; colorXor: number }> = {
-  rus: { style: 'rus', colorXor: 0 },
-  'mongol-horde': { style: 'horde', colorXor: 0x352b18 }
+export const factionAppearances: Record<string, { colorXor: number }> = {
+  nvidra: { colorXor: 0 },
+  indeks: { colorXor: 0x664b3d }
 }

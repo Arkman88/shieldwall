@@ -1,4 +1,6 @@
 import { type BattleReport } from './reports/battleReportTypes'
+import { type BattleBoss } from '../bosses/bossTypes'
+import { type TerrainDefinition } from '../terrain/terrainTypes'
 import { type AbilityDefinition } from '../../simulation/abilities/abilityTypes'
 import { type ArmyProfile, type FactionId, type ClassId } from '../army/armyTypes'
 import { type Side } from '../../simulation/entities/units/unitTypes'
@@ -24,6 +26,8 @@ export type TechnicalBattleOptions = {
   technicalStats: Record<string, Pick<UnitDefinition, 'radius' | 'vision'>>
 }
 export type PrepareBattleInput = {
+  terrain?: TerrainDefinition
+  boss?: BattleBoss
   profile: ArmyProfile; battleId: string; blueArmyId: string; redArmyId: string
   abilitiesByUnit?: Readonly<Record<string, readonly AbilityDefinition[]>>
   learnedTalentsByArmy?: Readonly<Record<string, readonly string[]>>

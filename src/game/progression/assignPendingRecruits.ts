@@ -29,8 +29,9 @@ export const assignPendingRecruits = ({ roster, createId, fixedGroupIds = new Se
   for (const group of roster.groups) {
     const columns = Math.max(1, Math.ceil(Math.sqrt(group.memberIds.length)))
 
-    if (fixedGroupIds.has(group.id) === false && group.placement.columns !== columns) {
+    if (fixedGroupIds.has(group.id) === false && (group.placement.columns !== columns || group.placement.gapMeters < gapMeters)) {
       group.placement.columns = columns
+      group.placement.gapMeters = Math.max(group.placement.gapMeters, gapMeters)
       roster.revision++
       roster.formationRevision++
     }

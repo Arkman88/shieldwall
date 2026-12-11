@@ -1,11 +1,15 @@
+import { armyProgressionRules } from '../../simulation/rules/armyProgressionRules'
 
 export const progressionConfig = {
   status: 'playtest', source: 'Progression specification; docs/GAME_MECHANICS.md HERO/ECO/REC/START',
   startingChests: 3, chestBasePrice: 20, chestPriceIncrease: 10, cards: 3,
-  xpBase: 30, xpPerLevel: 20, killGold: 10, killXp: 15,
-  formation: { originX: -17, rowDepth: 9, lanes: 5, laneSpacing: 7, gapMeters: .3 },
+  // Victory rewards fund reinforcements; individual kills should not snowball into an army every wave.
+  xpBase: 30, xpPerLevel: 20, killGold: 4, killXp: 5,
+  formation: { originX: -14, rowDepth: 12, lanes: 3, laneSpacing: 12, gapMeters: armyProgressionRules.allyGapMeters },
+  enemyCountRatio: .5,
+  enemyLaneSpacingMultiplier: 1.6,
   rarityWeights: { common: 50, uncommon: 30, rare: 14, epic: 5, legendary: 1 },
-  recruitCounts: { common: 4, uncommon: 3, rare: 2, epic: 1, legendary: 1 },
+  recruitCounts: { common: 2, uncommon: 2, rare: 1, epic: 1, legendary: 1 },
   levelRarityBonus: .03,
 } as const
 

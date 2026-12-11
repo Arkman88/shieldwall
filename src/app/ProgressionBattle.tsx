@@ -7,6 +7,7 @@ import { ProgressionBattleHud } from '../ui/components/ProgressionBattleHud'
 
 type ProgressionBattleProps = { input: PrepareBattleInput; game: ProgressionGame; onChange: () => void; onResult: (result: BattleResult) => void; active: boolean }
 export const ProgressionBattle = ({ input, game, onChange, onResult, active }: ProgressionBattleProps) => {
+  const initialInput = useRef(input)
   const container = useRef<HTMLDivElement>(null)
   const [session, setSession] = useState<BattleSession | null>(null)
 
@@ -20,7 +21,7 @@ export const ProgressionBattle = ({ input, game, onChange, onResult, active }: P
 
   useEffect(() => {
     if (container.current !== null) {
-      const battle = createBattleSession({ container: container.current, config: { armySize: 0, armyBattle: input, onRewardKill: game.rewardKill, onResult } })
+      const battle = createBattleSession({ container: container.current, config: { armySize: 0, armyBattle: initialInput.current, onRewardKill: game.rewardKill, onResult } })
       const onExit = (): void => {
         battle.abandonArmyBattle?.()
         onChange()
@@ -36,7 +37,13 @@ export const ProgressionBattle = ({ input, game, onChange, onResult, active }: P
         battle.dispose()
       }
     }
-  }, [input, game, onChange, onResult])
+  }, [game, onChange, onResult])
+
+  useEffect(() => {
+    if (session !== null && session.getSnapshot().armyBattle?.battleId !== input.battleId) {
+      session.continueCampaignBattle?.(input)
+    }
+  }, [input, session])
 
   useEffect(() => {
     if (session !== null) {
@@ -50,7 +57,7 @@ export const ProgressionBattle = ({ input, game, onChange, onResult, active }: P
 
   return <section className="campaign-field">
     <div className="campaign-canvas" ref={container} />
-    <small>Выбор машину — клик · Камера — перетаскивание · Масштаб — колесо</small>
     {session !== null && <ProgressionBattleHud session={session} onSpeedChange={onSpeedChange} />}
+    <small>Выбор машины — клик · Камера — перетаскивание · Масштаб — колесо</small>
   </section>
 }

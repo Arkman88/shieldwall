@@ -7,7 +7,7 @@ import { type SimulationConfig, type SimulationContext } from './simulationConte
 import { createArmyState } from '../setup/createArmyState'
 import { buildSpatialIndex } from '../world/spatial/buildSpatialIndex'
 
-export const resetSimulation = (context: SimulationContext, { behaviorDefinitions, armySetup, armySize, hexSize, fixedStep, arena: { x, z }, spatialCellSize, separationCellSize, unitDefinitions }: SimulationConfig): SimulationSetupResult => {
+export const resetSimulation = (context: SimulationContext, { behaviorDefinitions, armySetup, armySize, hexSize, fixedStep, arena: { x, z }, spatialCellSize, separationCellSize, unitDefinitions, heightMap }: SimulationConfig): SimulationSetupResult => {
   const result: SimulationSetupResult = { units: [], groups: [] }
   const definitions = { ...unitDefinitions }
   const behaviors = { ...behaviorDefinitions }
@@ -19,7 +19,7 @@ export const resetSimulation = (context: SimulationContext, { behaviorDefinition
   for (const kind of Object.keys(behaviors) as (keyof typeof behaviors)[]) {
     behaviors[kind] = { ...behaviorDefinitions[kind]!, rules: [...behaviorDefinitions[kind]!.rules] }
   }
-  context.config = { behaviorDefinitions: behaviors, armySetup: cloneArmySetup(armySetup), armySize, hexSize, fixedStep, arena: { x, z }, spatialCellSize, separationCellSize, unitDefinitions: definitions }
+  context.config = { behaviorDefinitions: behaviors, armySetup: cloneArmySetup(armySetup), armySize, hexSize, fixedStep, arena: { x, z }, spatialCellSize, separationCellSize, unitDefinitions: definitions, ...(heightMap === undefined ? {} : { heightMap: { ...heightMap, heights: [...heightMap.heights] } }) }
   context.units = []
   context.battleGroups = []
   context.nextId = 1

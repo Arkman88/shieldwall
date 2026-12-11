@@ -26,7 +26,7 @@ const { settleReward } = load('src/game/progression/settleReward.ts')
 const plain = value => JSON.parse(JSON.stringify(value))
 const game = createProgressionGame({ save: createPlayerSave() })
 
-game.selectFaction('rus')
+game.selectFaction('nvidra')
 for (const chest of game.progress().chests) {
   game.chooseCard(chest.id, chest.cards[0].id)
 }
@@ -51,7 +51,7 @@ for (const progress of Object.values(legacy.factions)) {
 }
 const legacyJson = JSON.stringify(legacy)
 const originalConfig = plain(progressionConfig)
-const originalRusUnits = { ...factions.rus.units }
+const originalRusUnits = { ...factions.nvidra.units }
 
 // Simulate a content update: different pool order/rarities, prices, XP and campaign length.
 progressionConfig.cards = 5
@@ -60,39 +60,35 @@ progressionConfig.chestPriceIncrease = 100
 progressionConfig.xpBase = 999
 progressionConfig.xpPerLevel = 777
 progressionConfig.recruitCounts.common = 40
-factions.rus.units.archer = { ...factions.rus.units.archer, rarity: 'legendary' }
+factions.nvidra.units.archer = { ...factions.nvidra.units.archer, rarity: 'legendary' }
 campaigns.borderlands.encounters = [campaigns.borderlands.encounters.at(-1)]
 const restored = parsePlayerSave(checkpoint)
-const migrated = parsePlayerSave(legacyJson)
+throws(() => parsePlayerSave(legacyJson), /invalid-player-save/)
 
 deepStrictEqual(plain(restored), JSON.parse(checkpoint))
-strictEqual(migrated.schemaVersion, 2)
-strictEqual(migrated.factions.rus.chests[0].cards[0].count, legacy.factions.rus.chests[0].cards[0].count)
-strictEqual(migrated.factions.rus.xpCurve.base, 30)
-strictEqual(migrated.factions.rus.campaignDefinition.encounters.length, 3)
 strictEqual(JSON.stringify(legacy), legacyJson)
-settleReward({ progress: restored.factions.rus, transaction: { id: 'after-update', gold: 0, xp: 50, reason: 'fixture' } })
-ok(restored.factions.rus.hero.level > JSON.parse(checkpoint).factions.rus.hero.level)
+settleReward({ progress: restored.factions.nvidra, transaction: { id: 'after-update', gold: 0, xp: 50, reason: 'fixture' } })
+ok(restored.factions.nvidra.hero.level > JSON.parse(checkpoint).factions.nvidra.hero.level)
 const corrupt = JSON.parse(checkpoint)
 
-corrupt.factions.rus.chests[0].cards[0].count++
+corrupt.factions.nvidra.chests[0].cards[0].count++
 throws(() => parsePlayerSave(JSON.stringify(corrupt)), /invalid-player-save/)
 corrupt.schemaVersion = 99
 throws(() => parsePlayerSave(JSON.stringify(corrupt)), /invalid-player-save/)
 Object.assign(progressionConfig, originalConfig)
-factions.rus.units = originalRusUnits
-campaigns.borderlands = JSON.parse(checkpoint).factions.rus.campaignDefinition
-console.log('PASS v1 → v2 migration and v2 saves survive changed offers, rarity, prices, XP and campaign catalog; corrupt saves rejected')
+factions.nvidra.units = originalRusUnits
+campaigns.borderlands = JSON.parse(checkpoint).factions.nvidra.campaignDefinition
+console.log('PASS unsupported v1 rejected; current saves survive changed offers, rarity, prices, XP and campaign catalog; corrupt saves rejected')
 
 // Register content only: no production switch statements or save parser edits.
 unitClasses.sentinel = { ...unitClasses.swordsman, id: 'sentinel', behaviorId: 'fixture-standoff', visualId: 'fixture-sentinel' }
-unitAppearances['fixture-sentinel'] = { color: 0xabcdef, weapon: 'mace' }
+unitAppearances['fixture-sentinel'] = { color: 0xabcdef }
 behaviorDefinitions['fixture-standoff'] = { ...behaviorDefinitions.archer }
-factionAppearances['fixture-clan'] = { style: 'horde', colorXor: 0x101010 }
+factionAppearances['fixture-clan'] = { colorXor: 0x101010 }
 factions['fixture-clan'] = {
-  ...factions.rus, id: 'fixture-clan', name: 'Fixture clan', visualId: 'fixture-clan',
+  ...factions.nvidra, id: 'fixture-clan', name: 'Fixture clan', visualId: 'fixture-clan',
   economyEffects: [{ kind: 'economy', event: 'chest-discount', value: 10 }, { kind: 'economy', event: 'chest-value', value: 10 }],
-  units: { sentinel: { ...factions.rus.units.swordsman, id: 'custom-unit-id', factionId: 'fixture-clan', classId: 'sentinel', visualId: 'fixture-sentinel' } }
+  units: { sentinel: { ...factions.nvidra.units.swordsman, id: 'custom-unit-id', factionId: 'fixture-clan', classId: 'sentinel', visualId: 'fixture-sentinel' } }
 }
 evolutions['fixture-evolution'] = {
   id: 'fixture-evolution', name: 'Fixture', classes: ['sentinel'], visualId: 'fixture-sentinel',
@@ -150,7 +146,7 @@ for (let index = 0; index < 2; index++) {
   strictEqual(evolved.behaviorId, 'fixture-standoff')
   strictEqual(evolved.definition.dmg, ordinary.definition.dmg * 2)
   strictEqual(evolved.abilities[0].id, 'evolution:fixture-evolution:renew')
-  strictEqual(controller.getVisualDefinition(evolved).weapon, 'mace')
+  strictEqual(controller.getVisualDefinition(evolved).color, 0xabcdef ^ 0x101010)
   throws(() => fixtureGame.selectCampaign('borderlands'), /locked/)
   if (index === 1) {
     enemy.hp = enemy.max * .4

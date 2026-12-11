@@ -1,7 +1,6 @@
 import { isCampaignPosition } from '../campaigns/isCampaignPosition'
 import { isBattleReport } from '../battles/reports/isBattleReport'
 import { evolutions } from '../../data/evolutions/evolutions'
-import { migratePlayerSave } from './migratePlayerSave'
 import { validateChestOffer } from './validateChestOffer'
 import { validateCampaign } from '../campaigns/validateCampaign'
 import { isCampaignDefinition } from '../campaigns/isCampaignDefinition'
@@ -16,7 +15,7 @@ import { factions } from '../../data/factions/factions'
 import { xpForLevel } from './xpForLevel'
 
 export const parsePlayerSave = (json: string): PlayerSave => {
-  const input: unknown = migratePlayerSave(JSON.parse(json))
+  const input: unknown = JSON.parse(json)
   const integer = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
   const strings = (value: unknown): value is string[] => Array.isArray(value) && value.every(item => typeof item === 'string') && new Set(value).size === value.length
   const fail = (): never => { throw new Error('invalid-player-save: unsupported version or corrupt progression; original save retained') }
@@ -94,7 +93,7 @@ export const parsePlayerSave = (json: string): PlayerSave => {
             fail()
           }
           for (let index = 0; index < purchased.length; index++) {
-            const transactions = current.wallet.transactions.filter(entry => isRecord(entry) && (entry.id === `purchase:${factionId}:${index}` || entry.id === `gold-chest:${factionId}:${index}`))
+            const transactions = current.wallet.transactions.filter(entry => isRecord(entry) && entry.id === `gold-chest:${factionId}:${index}`)
             const transaction = transactions[0]
             const chest = purchased[index]
 

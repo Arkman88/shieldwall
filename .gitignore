@@ -9,10 +9,4 @@ dist/
 !.env.example
 coverage/
 .tmp/
-diagnostics/*
-!diagnostics/stress-2026-12-09/
-diagnostics/stress-2026-12-09/*
-!diagnostics/stress-2026-12-09/battle-[1-5].json
-!diagnostics/stress-2026-12-09/report.txt
-!diagnostics/stress-2026-12-09/summary.json
-!diagnostics/stress-2026-12-09/unit-109-trace.json
+diagnostics/

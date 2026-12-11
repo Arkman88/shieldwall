@@ -26,7 +26,7 @@ import { defaultSimulationConfig } from '../game/balance/defaultSimulationConfig
 import { unitClasses } from '../game/units/unitClasses'
 import { type Kind } from '../game/units/unitKind'
 
-const STORAGE_KEY = 'shieldwall:player:army-progression-v1'
+const STORAGE_KEY = 'shieldwall:player:corporations-v1'
 
 export const ProgressionApp = () => {
   const lastSave = useRef('')
@@ -71,8 +71,6 @@ export const ProgressionApp = () => {
 
         if (advance.kind === 'next-battle') {
           setInput(advance.input)
-        } else if (advance.kind === 'route-choice') {
-          setInput(null)
         }
         setError('')
         onChange()
@@ -147,7 +145,7 @@ export const ProgressionApp = () => {
       {screen === 'menu' && <CampaignMenu openMap={openCampaignMap} game={game} onStart={startCampaign} onContinue={() => setScreen('battle')} />}
       {current !== null && <div className="campaign-game" hidden={screen !== 'battle'}>
         <button className="campaign-menu-button" onClick={() => { setTab(''); setOpenCampaignMap(false); setScreen('menu') }}>Главное меню</button>
-        <div className="campaign-banner"><small>КОРПОРАЦИЯ</small><b>{factions[save.selectedFactionId].name}</b><small>Роботизированные ассеты в производстве · техническое отображение</small></div>
+        <div className="campaign-banner"><small>КОРПОРАЦИЯ</small><b>{factions[save.selectedFactionId].name}</b><small>Графика в производстве · часть машин показана техническими моделями</small></div>
         <button className="campaign-progress" onClick={() => setTab('history')} aria-label={`Глава ${campaignMission?.chapterNumber ?? 1}. Миссия ${campaignMission?.missionNumber ?? 1}. Пройдено волн: ${campaignProgress?.completed ?? 0} из ${campaignProgress?.total ?? 0}. Открыть журнал операций`}>
           <small>{campaignMission?.chapter === undefined ? `ОПЕРАЦИЯ ${current.campaign + 1}` : `ГЛАВА ${campaignMission.chapterNumber}/${current.campaignDefinition.chapters?.length ?? 1} · МИССИЯ ${campaignMission.missionNumber}/${campaignMission.chapter.missions.length}`}</small>
           <small>{campaignMission?.completed === true ? 'КАМПАНИЯ ПРОЙДЕНА' : `ВОЛНА ${Math.min((campaignProgress?.completed ?? 0) + 1, campaignProgress?.total ?? 1)} / ${campaignProgress?.total ?? 0}`}</small>
@@ -170,18 +168,10 @@ export const ProgressionApp = () => {
             </section> : input === null ? <section className="campaign-briefing">
               <small>{current.campaignDefinition.name} · {campaignMission?.chapter?.name ?? 'Подготовка к сражению'}</small>
               <CampaignMissionOverview progress={current} />
-              {(current.pendingEncounterIds?.length ?? 0) > 0 ? <div className="encounter-route-choices"><h2>Выберите путь</h2><p>Выберите следующую волну. Оба пути ведут к боссу миссии.</p>
-                {current.pendingEncounterIds?.map(id => {
-                  const encounter = current.campaignDefinition.encounters.find(encounter => encounter.id === id)
-
-                  return encounter === undefined ? null : <div key={id}><EncounterBriefing playerFactionId={save.selectedFactionId} campaign={current.campaign} encounter={encounter} /><button onClick={() => command(() => { game.chooseEncounter(id); setInput(game.prepare()) })}>Выбрать этот путь</button></div>
-                })}
-              </div> : <>
                 {current.campaignDefinition.encounters[current.encounter] !== undefined && <EncounterBriefing playerFactionId={save.selectedFactionId} campaign={current.campaign} encounter={current.campaignDefinition.encounters[current.encounter]!} />}
                 <p>{units.length === 0 ? 'Откройте стартовые контейнеры, чтобы собрать боевой парк.' : current.campaignDefinition.allowReformation === true ? 'Перед стартом можно пополнить боевой парк и изменить построение. Дальше волны идут автоматически.' : 'Перед первой попыткой и после поражения можно менять построение.'}</p>
                 <button className="primary campaign-start" disabled={units.filter(({ life }) => life === 'alive').length === 0} onClick={() => command(() => setInput(game.prepare()))}>Старт</button>
-              </>}
-            </section> : <ProgressionBattle key={input.battleId} input={input} game={game} onChange={onChange} onResult={onBattleResult} active={screen === 'battle'} />}
+            </section> : <ProgressionBattle input={input} game={game} onChange={onChange} onResult={onBattleResult} active={screen === 'battle'} />}
         </div></div>
         <nav className="campaign-dock" aria-label="Управление операцией">
           <button className="talent-progress-button" onClick={() => setTab('hero')}>

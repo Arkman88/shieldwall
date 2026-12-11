@@ -12,9 +12,9 @@ const game = createProgressionGame({ save: createPlayerSave() })
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_EXECUTABLE })
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
 const errors = []
-const key = 'shieldwall:player:army-progression-v1'
+const key = 'shieldwall:player:corporations-v1'
 
-game.selectFaction('rus')
+game.selectFaction('nvidra')
 settleReward({ progress: game.progress(), transaction: { id: 'qa-talent-xp', gold: 100, xp: 1000, reason: 'QA' } })
 page.on('pageerror', error => errors.push(String(error)))
 try {

@@ -13,7 +13,7 @@ const context = await browser.newContext({ viewport: { width: 1440, height: 1100
 const page = await context.newPage()
 const errors = []
 const report = { result: 'RUNNING', browser: browser.version(), checks: [], measurements: [], errors }
-const key = 'shieldwall:player:army-progression-v1'
+const key = 'shieldwall:player:corporations-v1'
 const diskProfile = await mkdtemp(join(tmpdir(), 'shieldwall-progression-'))
 let persistentContext
 const checkpoint = target => target.evaluate(key => JSON.parse(localStorage.getItem(key)), key)
@@ -122,11 +122,11 @@ try {
   await page.screenshot({ path: new URL('campaign-three-battles.png', directory).pathname })
   const saved = await checkpoint(page)
 
-  strictEqual(saved.factions.rus.battles.length, 3)
-  const ids = Object.keys(saved.profile.armies['player:rus'].units).sort()
-  const purse = saved.factions.rus.wallet.gold
+  strictEqual(saved.factions.nvidra.battles.length, 3)
+  const ids = Object.keys(saved.profile.armies['player:nvidra'].units).sort()
+  const purse = saved.factions.nvidra.wallet.gold
 
-  report.campaign = { battles: saved.factions.rus.battles, units: ids.length, gold: purse, hero: saved.factions.rus.hero }
+  report.campaign = { battles: saved.factions.nvidra.battles, units: ids.length, gold: purse, hero: saved.factions.nvidra.hero }
   report.resourceLifecycle = await page.evaluate(() => ({ contexts: __progressionQA.contexts.length, destroyedPreviousContexts: __progressionQA.contexts.filter(gl => gl.isContextLost()).length }))
   strictEqual(report.resourceLifecycle.contexts, 3)
   strictEqual(report.resourceLifecycle.destroyedPreviousContexts, 2)
@@ -141,9 +141,9 @@ try {
   await reopened.getByRole('heading', { name: 'Обоз' }).waitFor()
   const reloaded = await checkpoint(reopened)
 
-  strictEqual(reloaded.factions.rus.wallet.gold, purse)
-  deepStrictEqual(Object.keys(reloaded.profile.armies['player:rus'].units).sort(), ids)
-  deepStrictEqual(reloaded.factions.rus.hero, saved.factions.rus.hero)
+  strictEqual(reloaded.factions.nvidra.wallet.gold, purse)
+  deepStrictEqual(Object.keys(reloaded.profile.armies['player:nvidra'].units).sort(), ids)
+  deepStrictEqual(reloaded.factions.nvidra.hero, saved.factions.nvidra.hero)
   report.checks.push('three sequential actual battles, persistence, tab close/reopen restores gold, Hero, roster IDs, chests, progress')
   await reopened.getByRole('button', { name: 'Выступить', exact: true }).click()
   await reopened.getByRole('button', { name: 'Начать / продолжить' }).click()
@@ -152,8 +152,8 @@ try {
   const interrupted = await checkpoint(reopened)
 
   strictEqual(interrupted.activeAttempt, null)
-  strictEqual(interrupted.factions.rus.battles.at(-1).winner, 'red')
-  ok(Object.values(interrupted.profile.armies['player:rus'].units).every(({ life }) => life === 'alive'))
+  strictEqual(interrupted.factions.nvidra.battles.at(-1).winner, 'red')
+  ok(Object.values(interrupted.profile.armies['player:nvidra'].units).every(({ life }) => life === 'alive'))
   report.checks.push('reload during combat records defeat and restores all purchased warriors')
   await reopened.close()
 
@@ -174,9 +174,9 @@ try {
   await diskRestored.getByRole('heading', { name: 'Обоз' }).waitFor()
   const processRestored = await checkpoint(diskRestored)
 
-  strictEqual(processRestored.factions.rus.wallet.gold, purse)
-  deepStrictEqual(processRestored.factions.rus.hero, saved.factions.rus.hero)
-  deepStrictEqual(Object.keys(processRestored.profile.armies['player:rus'].units).sort(), ids)
+  strictEqual(processRestored.factions.nvidra.wallet.gold, purse)
+  deepStrictEqual(processRestored.factions.nvidra.hero, saved.factions.nvidra.hero)
+  deepStrictEqual(Object.keys(processRestored.profile.armies['player:nvidra'].units).sort(), ids)
   await persistentContext.close()
   persistentContext = undefined
   report.checks.push('real Chrome process close/relaunch with the same on-disk temporary profile restores the verified game save')
@@ -190,7 +190,7 @@ try {
   for (const count of [100, 200]) {
     const fixture = createProgressionGame({ save: createPlayerSave() })
 
-    fixture.selectFaction('rus')
+    fixture.selectFaction('nvidra')
     fixture.progress().campaign = count - 2
     createArmyCommander({ roster: fixture.roster(), createId: () => `persistent:${fixture.save.nextId++}` }).recruit('spearman', count, 'performance-fixture')
     fixture.organize()

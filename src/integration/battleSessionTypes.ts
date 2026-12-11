@@ -1,4 +1,5 @@
 import { type PrepareBattleInput, type BattleResult } from '../game/battles/battleTypes'
+import { type BossSnapshot } from '../game/bosses/bossTypes'
 import { type UnitDefinition } from '../simulation/definitions/unitDefinition'
 import { type ArmyProfile } from '../game/army/armyTypes'
 export type BattleSpeed = 1 | 2 | 4
@@ -19,6 +20,8 @@ export type GroupSnapshot = {
   members: readonly { id: number; kind: string; alive: boolean }[]
 }
 export type BattleSnapshot = {
+  travel?: 'waiting' | 'moving'
+  boss?: BossSnapshot & { corporationName: string; accent: string }
   armyBattle?: { battleId: string; state: string; result?: BattleResult; technical: boolean; combat: { damage: number; critical: number; heals: number; pushes: number } }
   elapsed: number; paused: boolean; speed: BattleSpeed; finished: boolean
   winner: string | null; armySize: number; debug: boolean
@@ -36,6 +39,7 @@ export type BattleSession = BattleStore & {
   getArmyProfile?: () => ArmyProfile
   getBattleResult?: () => BattleResult | undefined
   nextArmyBattle?: (battleId: string) => void
+  continueCampaignBattle?: (input: PrepareBattleInput) => void
   abandonArmyBattle?: () => void
   start: () => void
   pause: () => void

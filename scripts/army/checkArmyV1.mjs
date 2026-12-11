@@ -172,7 +172,7 @@ const resources = createResourceManager()
 const animation = createAnimationController()
 const scene = new Scene()
 const observed = { ...attacker, alive: true, hp: 80, damageFlash: .3, criticalFlash: .4, healFlash: 0, knockVx: 0, knockVz: 0 }
-const visual = createUnitVisual({ unit: observed, visualDefinition: { radius: .4, color: 0xffffff, factionStyle: 'rus', weapon: 'blade' }, scene, resources: resources.createScope() })
+const visual = createUnitVisual({ unit: observed, visualDefinition: { radius: .4, color: 0xffffff }, scene, resources: resources.createScope() })
 
 animation.update({ unit: observed, visual, deltaSeconds: 0, elapsed: 0 })
 strictEqual(visual.effect.visible, true)

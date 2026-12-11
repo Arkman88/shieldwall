@@ -1,0 +1,296 @@
+{
+  "source": "assets/sources/indeks-proboy/spritesheet.png",
+  "sourceSha256": "6137935fd9dc2d26f0ba2a62601efb4919c802c473ec18ee7e9a8164a18d91c6",
+  "sourceSize": [
+    1774,
+    887
+  ],
+  "frameSize": [
+    320,
+    320
+  ],
+  "groundY": 288,
+  "visualScale": 2,
+  "baseWorldSize": 2.5,
+  "missingAnimations": [
+    "block",
+    "death"
+  ],
+  "excluded": "Eighth column in each row: right edge is clipped in the source.",
+  "processing": "No repainting or per-frame rescaling; crop, shared ground alignment, invisible alpha cleanup and transparent padding.",
+  "frames": [
+    {
+      "file": "walk_01.png",
+      "sourceRectangle": [
+        24,
+        80,
+        231,
+        270
+      ],
+      "offset": [
+        61,
+        135
+      ]
+    },
+    {
+      "file": "walk_02.png",
+      "sourceRectangle": [
+        247,
+        80,
+        452,
+        270
+      ],
+      "offset": [
+        61,
+        138
+      ]
+    },
+    {
+      "file": "walk_03.png",
+      "sourceRectangle": [
+        459,
+        80,
+        668,
+        270
+      ],
+      "offset": [
+        61,
+        140
+      ]
+    },
+    {
+      "file": "walk_04.png",
+      "sourceRectangle": [
+        674,
+        80,
+        888,
+        270
+      ],
+      "offset": [
+        61,
+        140
+      ]
+    },
+    {
+      "file": "walk_05.png",
+      "sourceRectangle": [
+        896,
+        80,
+        1113,
+        270
+      ],
+      "offset": [
+        61,
+        131
+      ]
+    },
+    {
+      "file": "walk_06.png",
+      "sourceRectangle": [
+        1120,
+        80,
+        1335,
+        270
+      ],
+      "offset": [
+        61,
+        132
+      ]
+    },
+    {
+      "file": "walk_07.png",
+      "sourceRectangle": [
+        1357,
+        80,
+        1556,
+        270
+      ],
+      "offset": [
+        61,
+        134
+      ]
+    },
+    {
+      "file": "attack_01.png",
+      "sourceRectangle": [
+        25,
+        370,
+        229,
+        550
+      ],
+      "offset": [
+        61,
+        148
+      ]
+    },
+    {
+      "file": "attack_02.png",
+      "sourceRectangle": [
+        247,
+        370,
+        452,
+        550
+      ],
+      "offset": [
+        61,
+        146
+      ]
+    },
+    {
+      "file": "attack_03.png",
+      "sourceRectangle": [
+        466,
+        370,
+        669,
+        550
+      ],
+      "offset": [
+        61,
+        145
+      ]
+    },
+    {
+      "file": "attack_04.png",
+      "sourceRectangle": [
+        685,
+        370,
+        888,
+        550
+      ],
+      "offset": [
+        61,
+        144
+      ]
+    },
+    {
+      "file": "attack_05.png",
+      "sourceRectangle": [
+        908,
+        370,
+        1122,
+        550
+      ],
+      "offset": [
+        61,
+        144
+      ]
+    },
+    {
+      "file": "attack_06.png",
+      "sourceRectangle": [
+        1128,
+        370,
+        1347,
+        550
+      ],
+      "offset": [
+        61,
+        143
+      ]
+    },
+    {
+      "file": "attack_07.png",
+      "sourceRectangle": [
+        1347,
+        370,
+        1571,
+        550
+      ],
+      "offset": [
+        61,
+        143
+      ]
+    },
+    {
+      "file": "hit_01.png",
+      "sourceRectangle": [
+        25,
+        630,
+        230,
+        835
+      ],
+      "offset": [
+        61,
+        114
+      ]
+    },
+    {
+      "file": "hit_02.png",
+      "sourceRectangle": [
+        248,
+        630,
+        452,
+        835
+      ],
+      "offset": [
+        61,
+        114
+      ]
+    },
+    {
+      "file": "hit_03.png",
+      "sourceRectangle": [
+        468,
+        630,
+        670,
+        835
+      ],
+      "offset": [
+        61,
+        114
+      ]
+    },
+    {
+      "file": "hit_04.png",
+      "sourceRectangle": [
+        694,
+        630,
+        889,
+        835
+      ],
+      "offset": [
+        61,
+        114
+      ]
+    },
+    {
+      "file": "hit_05.png",
+      "sourceRectangle": [
+        918,
+        630,
+        1114,
+        835
+      ],
+      "offset": [
+        61,
+        114
+      ]
+    },
+    {
+      "file": "hit_06.png",
+      "sourceRectangle": [
+        1140,
+        630,
+        1337,
+        835
+      ],
+      "offset": [
+        61,
+        114
+      ]
+    },
+    {
+      "file": "hit_07.png",
+      "sourceRectangle": [
+        1356,
+        630,
+        1556,
+        835
+      ],
+      "offset": [
+        61,
+        113
+      ]
+    }
+  ]
+}

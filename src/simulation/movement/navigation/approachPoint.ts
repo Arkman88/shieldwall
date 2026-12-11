@@ -14,7 +14,7 @@ export const approachPoint = (context: SimulationContext, u: UnitState, target: 
   const reach = Math.max(resolveUnitDefinition(u, context.config.unitDefinitions).range * .82, resolveUnitDefinition(u, context.config.unitDefinitions).radius + resolveUnitDefinition(target, context.config.unitDefinitions).radius + .12)
 
   if (u.contactPush !== undefined && u.knocked.has(target.id) === false) {
-    // Move into physical contact; separation resolves overlap before the next contact pass.
+    // Request contact; swept movement stops at the live body's boundary before the next contact pass.
     return { x: target.x, z: target.z }
   }
   return { x: target.x - nx * reach + tangent.x * offset, z: target.z - nz * reach + tangent.z * offset }

@@ -1,3 +1,4 @@
+import { Scene } from 'three'
 import { createBattleScene } from '../scene/createBattleScene'
 import { createResourceManager } from '../resources/resourceManager'
 import { createUnitRenderer } from '../units/unitRenderer'
@@ -12,16 +13,18 @@ import { type SimulationRenderView } from './simulationRenderView'
 
 const MIN_FIELD_ASPECT = 1.5
 
-export const createBattleRenderer = ({ container, simulationView, onUnitSelect, getVisualDefinition, battlefieldArena }: BattleRendererInput): BattleRenderer => {
+export const createBattleRenderer = ({ container, simulationView, onUnitSelect, getVisualDefinition, getUnitKey, battlefieldArena }: BattleRendererInput): BattleRenderer => {
   const resources = createResourceManager()
-  const sceneOwner = createBattleScene({ container, resources, battlefieldArena })
+  const sceneOwner = createBattleScene({ container, resources, battlefieldArena: battlefieldArena ?? (simulationView.config.heightMap === undefined ? undefined : simulationView.config.arena), heightMap: simulationView.config.heightMap?.routeMap ?? simulationView.config.heightMap })
   const { scene, camera, renderer } = sceneOwner
-  const units = createUnitRenderer({ scene, resources, getVisualDefinition })
-  const selectionRenderer = createSelectionRenderer({ scene, resources })
-  const groups = createGroupRenderer({ scene, resources })
-  const debugRenderer = createDebugRenderer({ scene, resources })
+  const dynamicScene = new Scene()
+  const units = createUnitRenderer({ scene: dynamicScene, resources, getVisualDefinition, getUnitKey })
+  const selectionRenderer = createSelectionRenderer({ scene: dynamicScene, resources })
+  const groups = createGroupRenderer({ scene: dynamicScene, resources })
+  const debugRenderer = createDebugRenderer({ scene: dynamicScene, resources })
   let view = simulationView
   let unitArray = view.units
+  let cameraRouteX = 0
   let selectedId: number | null = null
   let debug = false
   let disposed = false
@@ -42,11 +45,17 @@ export const createBattleRenderer = ({ container, simulationView, onUnitSelect, 
       debugAt = -Infinity
     }
   }
-  const reset = (): void => {
+  const reset = (preserveUnits = false): void => {
     if (disposed === false) {
-      units.clear()
+      if (preserveUnits) {
+        units.resetAnimation()
+      } else {
+        units.clear()
+      }
       groups.clear()
       debugRenderer.clear()
+      sceneOwner.setBattlefield(view.config.heightMap === undefined ? battlefieldArena : view.config.arena, view.config.heightMap?.routeMap ?? view.config.heightMap)
+      dynamicScene.position.x = view.config.heightMap?.worldOffsetX ?? 0
       unitArray = view.units
       if (selectedId !== null) {
         onUnitSelect?.(null)
@@ -58,7 +67,7 @@ export const createBattleRenderer = ({ container, simulationView, onUnitSelect, 
   }
   const sync = (): void => {
     if (unitArray !== view.units) {
-      reset()
+      reset(view.config.heightMap?.routeMap !== undefined)
     }
     if (selectedId !== null && view.unitById.get(selectedId)?.alive !== true) {
       selection(null)
@@ -66,7 +75,11 @@ export const createBattleRenderer = ({ container, simulationView, onUnitSelect, 
     }
   }
   const pick = createPicking({ canvas: renderer.domElement, camera, getObjects: () => units.pickable(view) })
-  const controls = createCameraController({ canvas: renderer.domElement, camera, onClick: event => {
+  const controls = createCameraController({ canvas: renderer.domElement, camera, getHorizontalBounds: () => {
+    const halfWidth = battlefieldArena?.x ?? view.config.arena.x
+
+    return { minX: cameraRouteX - halfWidth, maxX: cameraRouteX + halfWidth }
+  }, onClick: event => {
     sync()
     selection(pick(event))
     onUnitSelect?.(selectedId)
@@ -110,6 +123,10 @@ export const createBattleRenderer = ({ container, simulationView, onUnitSelect, 
     }
   })
 
+  scene.add(dynamicScene)
+  cameraRouteX = view.config.heightMap?.worldOffsetX ?? 0
+  camera.position.x += cameraRouteX
+  camera.lookAt(camera.position.x, 0, camera.position.z - 37)
   resizeObserver.observe(container)
   window.addEventListener('resize', resize)
   resize()
@@ -122,6 +139,13 @@ export const createBattleRenderer = ({ container, simulationView, onUnitSelect, 
       loop.start()
     }
   }, stop: loop.stop, resize, reset,
+  setRoutePosition: offsetX => {
+    if (disposed === false) {
+      camera.position.x += offsetX - cameraRouteX
+      cameraRouteX = offsetX
+      camera.lookAt(camera.position.x, 0, camera.position.z - 37)
+    }
+  },
   setDebug: enabled => {
     if (disposed === false) {
       debug = enabled
@@ -134,6 +158,10 @@ export const createBattleRenderer = ({ container, simulationView, onUnitSelect, 
   }, setCameraMode: mode => {
     if (disposed === false) {
       controls.setMode(mode)
+      if (mode === 'overview') {
+        camera.position.x += cameraRouteX
+        camera.lookAt(camera.position.x, 0, camera.position.z - 37)
+      }
     }
   }, setSelectedUnit: selection,
   setSimulationView: (next: SimulationRenderView) => {

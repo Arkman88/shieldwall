@@ -13,12 +13,17 @@ const { updateUnitSprite } = load('src/rendering/animation/updateUnitSprite.ts')
 const { createAnimationController } = load('src/rendering/animation/animationController.ts')
 const { createPlayerSave } = load('src/game/progression/createPlayerSave.ts')
 const { createProgressionGame } = load('src/game/progression/createProgressionGame.ts')
+const { createArmyBattleController } = load('src/integration/createArmyBattleController.ts')
 const { serializePlayerSave } = load('src/game/progression/serializePlayerSave.ts')
 const { parsePlayerSave } = load('src/game/progression/parsePlayerSave.ts')
 const plain = value => JSON.parse(JSON.stringify(value))
 const units = Object.values(factions).flatMap(({ units }) => Object.values(units))
 
-strictEqual(Object.keys(corporations).length, 8)
+const obsoleteSave = createPlayerSave()
+
+obsoleteSave.selectedFactionId = 'rus'
+throws(() => parsePlayerSave(JSON.stringify(obsoleteSave)), /invalid-player-save/)
+strictEqual(Object.keys(corporations).length, 9)
 strictEqual(units.length, 20)
 validateRobotVisualAssets()
 for (const { id, units } of Object.values(factions)) {
@@ -33,15 +38,41 @@ for (const { id, units } of Object.values(factions)) {
 
   strictEqual(serializePlayerSave(restored), checkpoint)
   strictEqual(restored.selectedFactionId, id)
+  const restoredGame = createProgressionGame({ save: restored })
+  const input = restoredGame.prepare()
+  const controller = createArmyBattleController(input)
+
+  strictEqual(controller.prepare().ok, true)
+  strictEqual(input.blueArmyId, `player:${id}`)
+  for (const participant of controller.binding.participants) {
+    const { side, factionId, classId, runtimeId } = participant
+    const visual = controller.getVisualDefinition({ id: runtimeId })
+    const asset = robotVisualAssets[factions[factionId].units[classId].id]
+
+    if (side === 'blue') {
+      strictEqual(factionId, id)
+    } else {
+      ok(factionId !== id)
+    }
+    strictEqual(visual.sprite?.assetId, asset.sprite?.assetId)
+    strictEqual(asset.corporationId, factionId)
+  }
   for (const definition of Object.values(units)) {
-    strictEqual(robotVisualAssets[definition.id].status, 'awaiting-art')
-    strictEqual(resolveFactionVisual({ factionId: id, classId: definition.classId, radius: .4 }).sprite, undefined)
+    const asset = robotVisualAssets[definition.id]
+    const visual = resolveFactionVisual({ factionId: id, classId: definition.classId, radius: .4 })
+
+    if (asset.status === 'awaiting-art') {
+      strictEqual(visual.sprite, undefined)
+    } else {
+      strictEqual(visual.sprite, asset.sprite)
+    }
     ok(definition.description.length > 0)
   }
 }
-console.log('PASS both pilot saves round-trip exactly; 20 machines retain legacy identity; pending art never selects an unavailable sprite')
+console.log('PASS both pilot saves round-trip exactly; 20 machines use corporate IDs; pending art never selects an unavailable sprite')
+console.log('PASS selected corporation survives reload and owns player battle participants and sprites; opponents use the other corporation')
 
-const pending = robotVisualAssets['rus:swordsman']
+const pending = robotVisualAssets['nvidra:assault-platform']
 const spriteDefinition = {
   assetId: 'test-only-robot', frameFiles: ['idle.png', 'walk.png', 'attack.png', 'hit.png', 'block.png', 'death-1.png', 'death-2.png'],
   size: 3, groundAnchor: .05, idle: 0, walk: [1], walkFrameSeconds: .1,
@@ -49,9 +80,9 @@ const spriteDefinition = {
   death: { frames: [5, 6], frameSeconds: .4 }
 }
 
-robotVisualAssets['rus:swordsman'] = { ...pending, status: 'ready', sprite: spriteDefinition }
+robotVisualAssets['nvidra:assault-platform'] = { ...pending, status: 'ready', sprite: spriteDefinition }
 validateRobotVisualAssets()
-strictEqual(resolveFactionVisual({ factionId: 'rus', classId: 'swordsman', radius: .4 }).sprite, spriteDefinition)
+strictEqual(resolveFactionVisual({ factionId: 'nvidra', classId: 'swordsman', radius: .4 }).sprite, spriteDefinition)
 spriteDefinition.death.frames = [999]
 throws(validateRobotVisualAssets, /invalid-robot-sprite/)
 spriteDefinition.death.frames = [5, 6]
@@ -86,5 +117,5 @@ for (const material of materials) {
 }
 rightGeometry.dispose()
 leftGeometry.dispose()
-robotVisualAssets['rus:swordsman'] = pending
+robotVisualAssets['nvidra:assault-platform'] = pending
 console.log('PASS ready manifest selection, invalid frames rejected, authored death timing/pause and no simulation writes; fixture uses no image files or WebGL')

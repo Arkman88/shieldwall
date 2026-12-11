@@ -1,0 +1,1 @@
+Background cutout only. Remove gray backdrop and grid lines; preserve 2048x768 canvas, all 24 poses, opaque white armor, soft green repair effects and orange damage sparks. Output transparent RGBA.

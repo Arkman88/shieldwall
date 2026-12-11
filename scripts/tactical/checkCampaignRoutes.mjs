@@ -35,7 +35,7 @@ console.log('PASS first run is linear; deterministic variants include both linea
 
 const game = createProgressionGame({ save: createPlayerSave() })
 
-game.selectFaction('rus')
+game.selectFaction('nvidra')
 for (const chest of game.progress().chests) {
   game.chooseCard(chest.id, chest.cards[0].id)
 }
@@ -95,10 +95,10 @@ strictEqual(JSON.stringify(restored.progress().campaignDefinition), JSON.stringi
 campaigns.borderlands.routeVariants = originalVariants
 const oldSave = JSON.parse(checkpoint)
 
-delete oldSave.factions.rus.campaignDefinition.routeVariants
-delete oldSave.factions.rus.campaignDefinition.routeVariantId
-oldSave.factions.rus.campaignDefinition.encounters = structuredClone(definition.encounters)
-oldSave.factions.rus.campaignDefinition.version = 2
+delete oldSave.factions.nvidra.campaignDefinition.routeVariants
+delete oldSave.factions.nvidra.campaignDefinition.routeVariantId
+oldSave.factions.nvidra.campaignDefinition.encounters = structuredClone(definition.encounters)
+oldSave.factions.nvidra.campaignDefinition.version = 2
 const oldRun = createProgressionGame({ save: parsePlayerSave(JSON.stringify(oldSave)) })
 
 strictEqual(oldRun.progress().campaignDefinition.encounters[0].nextEncounterIds.length, 2)

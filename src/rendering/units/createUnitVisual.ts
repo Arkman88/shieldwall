@@ -1,4 +1,4 @@
-import { BoxGeometry, ConeGeometry, RingGeometry, TorusGeometry, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SphereGeometry, type Scene } from 'three'
+import { BoxGeometry, RingGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, type Scene } from 'three'
 import { type ObservedUnit } from '../../simulation/observation/simulationView'
 import { type ResourceScope } from '../resources/resourceManager'
 import { type UnitVisualDefinition } from './unitVisualDefinition'
@@ -12,7 +12,7 @@ type CreateUnitVisualInput = {
   resources: ResourceScope
 }
 
-export const createUnitVisual = ({ unit, visualDefinition: { radius, color, mounted, scale = 1, heightOffset = 0, weapon, factionStyle, sprite }, scene, resources }: CreateUnitVisualInput): UnitVisualState => {
+export const createUnitVisual = ({ unit, visualDefinition: { radius, color, scale = 1, heightOffset = 0, sprite }, scene, resources }: CreateUnitVisualInput): UnitVisualState => {
   const { side, id, damageFlash } = unit
   const mesh = new Group()
   const modelGroup = new Group()
@@ -28,36 +28,17 @@ export const createUnitVisual = ({ unit, visualDefinition: { radius, color, moun
   modelGroup.scale.setScalar(scale)
   modelGroup.position.y = heightOffset
   if (spriteAnimation === undefined) {
-    const body = new Mesh(resources.share(`body:${radius}`, () => new CylinderGeometry(radius * .76, radius, .78, 9)), resources.share(`team:${side}`, () => new MeshStandardMaterial({ color: team, roughness: .8 })))
-    const head = new Mesh(resources.share(`head:${radius}`, () => new SphereGeometry(radius * .34, 8, 6)), resources.share('skin', () => new MeshStandardMaterial({ color: 0xd9bd91 })))
-    const badge = new Mesh(resources.share('badge', () => new BoxGeometry(.13, .62, .13)), resources.share(`badge:${color}`, () => new MeshStandardMaterial({ color, emissive: color, emissiveIntensity: .12 })))
+    const body = new Mesh(resources.share(`machine-marker-hull:${radius}`, () => new BoxGeometry(radius * 1.7, .65, radius * 1.8)), resources.share(`machine-marker-material:${color}`, () => new MeshStandardMaterial({ color, roughness: .8 })))
+    const indicator = new Mesh(resources.share(`machine-marker-indicator:${radius}`, () => new BoxGeometry(radius * 1.4, .07, .05)), resources.share(`team:${side}`, () => new MeshBasicMaterial({ color: team })))
 
-    body.position.y = .42
+    // Explicit technical marker until authored machine art is supplied.
+    modelGroup.name = 'machine-placeholder'
+    body.name = 'machine-marker-hull'
+    body.position.y = .34
     body.castShadow = true
-    modelGroup.add(body)
-    head.position.y = .93
-    modelGroup.add(head)
-    badge.position.y = .5
-    modelGroup.add(badge)
-    if (mounted) {
-      const horse = new Mesh(resources.share('horse', () => new BoxGeometry(.78, .5, 1.05)), resources.share('horse-material', () => new MeshStandardMaterial({ color: 0x796247 })))
-
-      horse.position.y = .35
-      modelGroup.add(horse)
-    }
-    if (weapon !== undefined) {
-      const length = weapon === 'polearm' ? 1.9 : weapon === 'staff' ? 1.35 : .8
-      const tool = new Mesh(resources.share(`weapon:${weapon}`, () => weapon === 'bow' ? new TorusGeometry(.3, .04, 4, 12, Math.PI) : new BoxGeometry(weapon === 'axe' || weapon === 'mace' ? .23 : .07, length, .08)), resources.share(`weapon-material:${color}`, () => new MeshStandardMaterial({ color, roughness: .55 })))
-
-      tool.position.set(radius, .65, .1)
-      modelGroup.add(tool)
-    }
-    if (factionStyle !== undefined) {
-      const helmet = new Mesh(resources.share(`helmet:${factionStyle}:${radius}`, () => new ConeGeometry(radius * .4, factionStyle === 'horde' ? .38 : .2, factionStyle === 'horde' ? 5 : 8)), resources.share(`helmet-material:${factionStyle}`, () => new MeshStandardMaterial({ color: factionStyle === 'horde' ? 0x8a6442 : 0x9aa8b0 })))
-
-      helmet.position.y = 1.04
-      modelGroup.add(helmet)
-    }
+    indicator.name = 'machine-marker-indicator'
+    indicator.position.set(0, .7, radius * .9)
+    modelGroup.add(body, indicator)
   }
   if (effect !== undefined) {
     effect.name = 'combat-feedback'

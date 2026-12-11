@@ -4,7 +4,7 @@ import { createModuleLoader } from '../rendering/loadModule.mjs'
 const load = createModuleLoader({ structuredClone })
 const { legacyTacticalCampaign } = load('src/data/campaigns/tacticalEncounterTemplates.ts')
 const campaigns = { borderlands: legacyTacticalCampaign }
-const { legacyCampaign } = load('src/game/progression/legacyProgressionData.ts')
+const { legacyCampaign } = load('scripts/tactical/fixtures/previousCampaign.ts')
 const { getCampaignProgress } = load('src/game/campaigns/getCampaignProgress.ts')
 const { getEncounterBriefing } = load('src/game/campaigns/getEncounterBriefing.ts')
 const { createPlayerSave } = load('src/game/progression/createPlayerSave.ts')
@@ -39,7 +39,7 @@ for (const path of paths) {
   strictEqual(path.length, 5)
   strictEqual(new Set(path).size, 5)
 }
-for (const factionId of ['rus', 'mongol-horde']) {
+for (const factionId of ['nvidra', 'indeks']) {
   const game = createProgressionGame({ save: createPlayerSave() })
 
   game.selectFaction(factionId)
@@ -140,7 +140,7 @@ console.log('PASS reflection/counterattack report uses actual remaining HP, incl
 for (const path of paths) {
   const game = createProgressionGame({ save: createPlayerSave() })
 
-  game.selectFaction('rus')
+  game.selectFaction('nvidra')
   // Exercise both authored fork paths explicitly; normal runs also include linear variants.
   game.progress().campaignDefinition = structuredClone(campaigns.borderlands)
   for (const chest of game.progress().chests) {
@@ -192,15 +192,15 @@ for (const path of paths) {
   strictEqual(game.progress().battles.length, 5)
   const invalidSave = plain(game.save)
 
-  invalidSave.factions.rus.battles[0].report.groups[0].damage = -1
+  invalidSave.factions.nvidra.battles[0].report.groups[0].damage = -1
   throws(() => parsePlayerSave(JSON.stringify(invalidSave)), /invalid-player-save/)
 }
 const legacyGame = createProgressionGame({ save: createPlayerSave() })
 
-legacyGame.selectFaction('rus')
+legacyGame.selectFaction('nvidra')
 legacyGame.progress().campaignDefinition = structuredClone(legacyCampaign)
 const restoredLegacy = parsePlayerSave(serializePlayerSave(legacyGame.save))
 
-strictEqual(restoredLegacy.factions.rus.campaignDefinition.encounters.length, 3)
-strictEqual(restoredLegacy.factions.rus.campaignDefinition.allowReformation, undefined)
+strictEqual(restoredLegacy.factions.nvidra.campaignDefinition.encounters.length, 3)
+strictEqual(restoredLegacy.factions.nvidra.campaignDefinition.allowReformation, undefined)
 console.log('PASS report persistence/corruption detection and unchanged legacy campaign snapshot')

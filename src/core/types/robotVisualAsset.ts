@@ -8,7 +8,12 @@ export type RobotSpriteDefinition = UnitSpriteDefinition & {
 }
 
 export type RobotVisualAsset = {
+  scale?: number
   corporationId: string
   silhouette: string
   equipment: string
-} & ({ status: 'awaiting-art' } | { status: 'ready'; sprite: RobotSpriteDefinition })
+} & (
+  { status: 'awaiting-art' }
+  | { status: 'partial'; sprite: UnitSpriteDefinition & { groundAnchor: number }; missingAnimations: readonly ('block' | 'death')[] }
+  | { status: 'ready'; sprite: RobotSpriteDefinition }
+)

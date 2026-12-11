@@ -35,7 +35,7 @@ export const createUnitSprite = ({ resources, model, unit: { cooldown, hp, healC
   sprite.center.set(.5, groundAnchor)
   sprite.scale.set(size, size, 1)
   model.add(sprite)
-  return { spriteDefinition, sprite, materials, rightGeometry, leftGeometry, lastCooldown: cooldown, lastHp: hp, lastHealCooldown: healCooldown ?? 0, healAt: -Infinity, attackAt: -Infinity, hitAt: -Infinity, walkAt: 0, moving: false, deathAt: undefined as number | undefined }
+  return { spriteDefinition, sprite, materials, rightGeometry, leftGeometry, lastCooldown: cooldown, lastHp: hp, lastHealCooldown: healCooldown ?? 0, healAt: -Infinity, attackAt: -Infinity, hitAt: -Infinity, walkTime: 0, lastElapsed: undefined as number | undefined, lastMovingAt: -Infinity, moving: false, deathAt: undefined as number | undefined }
 }
 
 export type UnitSpriteState = ReturnType<typeof createUnitSprite>

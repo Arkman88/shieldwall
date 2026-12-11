@@ -9,6 +9,7 @@ const { createProgressionGame } = load('src/game/progression/createProgressionGa
 const { serializePlayerSave } = load('src/game/progression/serializePlayerSave.ts')
 const { parsePlayerSave } = load('src/game/progression/parsePlayerSave.ts')
 const { settleReward } = load('src/game/progression/settleReward.ts')
+const { progressionConfig } = load('src/game/progression/progressionConfig.ts')
 const { generateChestCards } = load('src/game/progression/generateChestCards.ts')
 const { createArmyBattleController } = load('src/integration/createArmyBattleController.ts')
 const { createArmyV1Scenario } = load('src/integration/createArmyV1Scenario.ts')
@@ -160,7 +161,7 @@ console.log('PASS healer parameters; bounded observation reports stalls without 
 
 const game = createProgressionGame({ save: createPlayerSave() })
 
-game.selectFaction('rus')
+game.selectFaction('nvidra')
 strictEqual(Object.keys(game.roster().units).length, 0)
 strictEqual(game.progress().chests.length, 3)
 strictEqual('buyChest' in game, false)
@@ -179,13 +180,13 @@ const reward = { id: 'multi-level', gold: 0, xp: 1000, reason: 'test' }
 
 const heroTestGame = createProgressionGame({ save: createPlayerSave() })
 
-heroTestGame.selectFaction('rus')
+heroTestGame.selectFaction('nvidra')
 settleReward({ progress: heroTestGame.progress(), transaction: reward })
 ok(heroTestGame.progress().hero.level > 2)
 strictEqual(heroTestGame.progress().hero.talentPoints, heroTestGame.progress().hero.level - 1)
 strictEqual(settleReward({ progress: heroTestGame.progress(), transaction: reward }), false)
 throws(() => settleReward({ progress: heroTestGame.progress(), transaction: { ...reward, gold: 1 } }), /conflict/)
-const offer = { factionId: 'rus', seed: 77, level: 4, chestId: 'deterministic' }
+const offer = { factionId: 'nvidra', seed: 77, level: 4, chestId: 'deterministic' }
 
 deepStrictEqual(plain(generateChestCards(offer)), plain(generateChestCards(offer)))
 for (let battle = 0; battle < 3; battle++) {
@@ -207,7 +208,7 @@ for (let battle = 0; battle < 3; battle++) {
 
         game.rewardKill(input.battleId, participant.unitInstanceId)
         strictEqual(serializePlayerSave(game.save), afterReward)
-        strictEqual(game.progress().wallet.transactions.find(({ id }) => id === `${input.battleId}:kill:${participant.unitInstanceId}`).gold, 10)
+        strictEqual(game.progress().wallet.transactions.find(({ id }) => id === `${input.battleId}:kill:${participant.unitInstanceId}`).gold, progressionConfig.killGold)
       }
     } })
     const chest = game.progress().chests.find(chest => chest.price > 0 && chest.chosen === null)
@@ -258,19 +259,19 @@ game.rewardKill(interrupted.battleId, 'enemy-id')
 const restored = parsePlayerSave(serializePlayerSave(game.save))
 
 strictEqual(restored.activeAttempt, null)
-strictEqual(restored.factions.rus.battles.at(-1).reason, 'interrupted')
-ok(Object.values(restored.profile.armies['player:rus'].units).every(unit => unit.life === 'alive'))
+strictEqual(restored.factions.nvidra.battles.at(-1).reason, 'interrupted')
+ok(Object.values(restored.profile.armies['player:nvidra'].units).every(unit => unit.life === 'alive'))
 const broken = plain(restored)
 
-broken.factions.rus.wallet.gold++
+broken.factions.nvidra.wallet.gold++
 throws(() => parsePlayerSave(JSON.stringify(broken)))
 const badChest = plain(restored)
 
-badChest.factions.rus.chests[0].cards[0].count++
+badChest.factions.nvidra.chests[0].cards[0].count++
 throws(() => parsePlayerSave(JSON.stringify(badChest)))
 const duplicateWallet = plain(restored)
 
-duplicateWallet.factions.rus.wallet.transactions.push(duplicateWallet.factions.rus.wallet.transactions[0])
+duplicateWallet.factions.nvidra.wallet.transactions.push(duplicateWallet.factions.nvidra.wallet.transactions[0])
 throws(() => parsePlayerSave(JSON.stringify(duplicateWallet)))
 const lowCounter = plain(restored)
 
@@ -280,17 +281,17 @@ broken.schemaVersion = 99
 throws(() => parsePlayerSave(JSON.stringify(broken)))
 const factionGame = createProgressionGame({ save: createPlayerSave() })
 
-factionGame.selectFaction('rus')
+factionGame.selectFaction('nvidra')
 const rusProgress = JSON.stringify(factionGame.progress())
 
-factionGame.selectFaction('mongol-horde')
+factionGame.selectFaction('indeks')
 strictEqual(factionGame.progress().chests.length, 3)
 strictEqual(factionGame.progress().wallet.gold, 0)
 throws(() => createArmyCommander({ roster: factionGame.roster(), createId: () => 'foreign' }).recruit('swordsman', 1, 'foreign-class'))
 settleReward({ progress: factionGame.progress(), transaction: { id: 'horde-only', gold: 25, xp: 0, reason: 'isolation fixture' } })
-factionGame.selectFaction('rus')
+factionGame.selectFaction('nvidra')
 strictEqual(JSON.stringify(factionGame.progress()), rusProgress)
-factionGame.selectFaction('mongol-horde')
+factionGame.selectFaction('indeks')
 strictEqual(factionGame.progress().wallet.gold, 5)
 strictEqual(factionGame.progress().chests.length, 4)
 deepStrictEqual(plain(parsePlayerSave(serializePlayerSave(factionGame.save))), plain(factionGame.save))
@@ -301,24 +302,24 @@ writeFileSync('diagnostics/progression/core-report.json', JSON.stringify(report,
 console.log(JSON.stringify(report.campaign))
 
 const speedGame = createProgressionGame({ save: createPlayerSave() })
-speedGame.selectFaction('rus')
+speedGame.selectFaction('nvidra')
 strictEqual(speedGame.progress().hero.simulationSpeed, 1)
 speedGame.setSimulationSpeed(4)
-speedGame.selectFaction('mongol-horde')
+speedGame.selectFaction('indeks')
 strictEqual(speedGame.progress().hero.simulationSpeed, 1)
 speedGame.setSimulationSpeed(2)
-speedGame.selectFaction('rus')
+speedGame.selectFaction('nvidra')
 strictEqual(speedGame.progress().hero.simulationSpeed, 4)
 const speedSave = parsePlayerSave(serializePlayerSave(speedGame.save))
-strictEqual(speedSave.factions.rus.hero.simulationSpeed, 4)
-strictEqual(speedSave.factions['mongol-horde'].hero.simulationSpeed, 2)
+strictEqual(speedSave.factions.nvidra.hero.simulationSpeed, 4)
+strictEqual(speedSave.factions['indeks'].hero.simulationSpeed, 2)
 const legacySpeedSave = plain(speedSave)
-delete legacySpeedSave.factions.rus.hero.simulationSpeed
-strictEqual(parsePlayerSave(JSON.stringify(legacySpeedSave)).factions.rus.hero.simulationSpeed, 1)
+delete legacySpeedSave.factions.nvidra.hero.simulationSpeed
+strictEqual(parsePlayerSave(JSON.stringify(legacySpeedSave)).factions.nvidra.hero.simulationSpeed, 1)
 for (const invalidSpeed of [0, 3, 8, '2', null]) {
   const invalidSpeedSave = plain(speedSave)
 
-  invalidSpeedSave.factions.rus.hero.simulationSpeed = invalidSpeed
+  invalidSpeedSave.factions.nvidra.hero.simulationSpeed = invalidSpeed
   throws(() => parsePlayerSave(JSON.stringify(invalidSpeedSave)), /invalid-player-save/)
 }
 console.log('PASS hero speed: independent faction settings, save round-trip, legacy ×1 default and invalid values rejected')

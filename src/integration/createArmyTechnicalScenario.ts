@@ -7,8 +7,8 @@ import { defaultSimulationConfig } from '../game/balance/defaultSimulationConfig
 // Independent encounter fixture. Sizes, anchors and neutral rules are not campaign balance.
 export const createArmyTechnicalScenario = (): PrepareBattleInput => {
   const profile = createArmyProfile()
-  const blue = createArmyRoster('rus-fixture', 'rus')
-  const red = createArmyRoster('horde-encounter-fixture', 'mongol-horde')
+  const blue = createArmyRoster('nvidra-fixture', 'nvidra')
+  const red = createArmyRoster('indeks-encounter-fixture', 'indeks')
   let nextId = 0
   const createId = (): string => `technical-${++nextId}`
   const player = createArmyCommander({ roster: blue, createId })

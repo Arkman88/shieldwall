@@ -6,4 +6,5 @@ export const armyProgressionRules = {
   defaultCritical: .05, defaultCriticalMultiplier: 1.5,
   maximumBlock: .8, maximumBlockReduction: .85, maximumReflection: .6,
   maximumReflectionRatio: .5,
+  allyGapMeters: 1.6,
 } as const

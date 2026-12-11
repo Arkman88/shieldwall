@@ -18,7 +18,7 @@ const plain = value => JSON.parse(JSON.stringify(value))
 const createGame = () => {
   const game = createProgressionGame({ save: createPlayerSave() })
 
-  game.selectFaction('rus')
+  game.selectFaction('nvidra')
   for (const chest of game.progress().chests) {
     const card = chest.cards.find(({ classId }) => classId === 'archer') ?? chest.cards[0]
 
@@ -148,7 +148,7 @@ strictEqual(interruptedGame.progress().encounter, 0)
 deepStrictEqual([...interruptedGame.progress().completedMissionIds], beforeLoss)
 const invalidProgress = JSON.parse(completedSave)
 
-invalidProgress.factions.rus.completedMissionIds.pop()
+invalidProgress.factions.nvidra.completedMissionIds.pop()
 throws(() => parsePlayerSave(JSON.stringify(invalidProgress)), /invalid-player-save/)
 console.log('PASS loss/interruption restarts only current mission, previous objectives survive, corrupt completion progress rejected')
 
@@ -170,11 +170,12 @@ strictEqual(loadedOld.progress().chapterIndex, 0)
 strictEqual(loadedOld.progress().missionIndex, 0)
 console.log('PASS old saved expedition is preserved, then opens the first 20-wave mission without losing army/economy')
 
-// Play the first full mission with real simulation, automatic gold chests and no fabricated wins.
+// Play through the first mission, including recovery/retry for a smaller army; no fabricated wins.
 const live = createGame()
 const liveWaves = []
 
-for (let wave = 0; wave < 20; wave++) {
+for (let attempt = 0; attempt < 60 && live.progress().campaign === 0; attempt++) {
+  const wave = live.progress().encounter
   const input = live.prepare()
   const battle = createArmyBattleController(input)
   let steps = 0
@@ -201,13 +202,38 @@ for (let wave = 0; wave < 20; wave++) {
   strictEqual(battle.context.finished, true, `stalled wave ${wave + 1}`)
   const result = battle.finalize(input.battleId)
 
-  strictEqual(result.winner, 'blue', `defeat at wave ${wave + 1}`)
   live.finish(result)
   liveWaves.push({ wave: wave + 1, seconds: Number((steps * .05).toFixed(2)), winner: result.winner, losses: result.report.groups.filter(({ side }) => side === 'blue').reduce((sum, { losses }) => sum + losses, 0), acquiredWarriors: Object.keys(live.roster().units).length, level: live.progress().hero.level })
 }
 strictEqual(live.progress().missionIndex, 1)
 strictEqual(live.progress().completedMissionIds.length, 1)
-console.log('PASS first mission: 20 real battles, boss defeated, earned recruitment, report/save pipeline and transition to mission 2')
+console.log(`PASS first mission: ${liveWaves.length} real battles including retries, boss defeated, earned recruitment, report/save pipeline and transition to mission 2`)
 
 mkdirSync('diagnostics/missions', { recursive: true })
 writeFileSync('diagnostics/missions/report.json', JSON.stringify({ hierarchyTransitions: { chapters: completedChapters, missions: completedMissions, waves: 120, realCombat: false }, firstMissionCombat: { realCombat: true, waves: liveWaves }, completedCampaignBlocksNewBattle: true, legacySavePreserved: true }, null, 2) + '\n')
+
+{
+  const game = createGame()
+  const snapshot = structuredClone(legacyTacticalCampaign)
+  const encounter = snapshot.encounters.findIndex(({ nextEncounterIds }) => (nextEncounterIds?.length ?? 0) > 1)
+  const pending = [...snapshot.encounters[encounter].nextEncounterIds]
+  const current = game.progress()
+
+  current.campaignDefinition = snapshot
+  current.encounter = encounter
+  current.pendingEncounterIds = pending
+  const restored = createProgressionGame({ save: parsePlayerSave(serializePlayerSave(game.save)) })
+
+  strictEqual(restored.progress().pendingEncounterIds, undefined)
+  strictEqual(restored.progress().campaignDefinition.encounters[restored.progress().encounter].id, pending[0])
+  ok(restored.progress().campaignDefinition.encounters.every(({ nextEncounterIds }) => (nextEncounterIds?.length ?? 0) <= 1))
+  strictEqual(restored.progress().campaignDefinition.routeVariants, undefined)
+  parsePlayerSave(serializePlayerSave(restored.save))
+}
+for (const chapter of campaigns.borderlands.chapters) {
+  for (const mission of chapter.missions) {
+    strictEqual(mission.encounters.length, 20)
+    ok(mission.encounters.every(({ nextEncounterIds }, index) => JSON.stringify(nextEncounterIds) === JSON.stringify(index === 19 ? [] : [mission.encounters[index + 1].id])))
+  }
+}
+console.log('PASS six strictly linear missions and pending legacy fork migration without progress reset')

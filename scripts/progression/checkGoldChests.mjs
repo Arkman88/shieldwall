@@ -15,7 +15,7 @@ const credit = (id, gold, xp = 0) => {
   return added
 }
 
-game.selectFaction('rus')
+game.selectFaction('nvidra')
 strictEqual(game.progress().chests.length, 3)
 strictEqual(game.chestThreshold, 20)
 strictEqual('buyChest' in game, false)
@@ -42,15 +42,15 @@ for (let cycle = 0; cycle < 3; cycle++) {
 }
 const rus = JSON.stringify(game.progress())
 
-game.selectFaction('mongol-horde')
+game.selectFaction('indeks')
 credit('horde-gold', 20)
 strictEqual(game.progress().chests.length, 4)
 strictEqual(game.progress().wallet.gold, 0)
-game.selectFaction('rus')
+game.selectFaction('nvidra')
 strictEqual(JSON.stringify(game.progress()), rus)
 console.log('PASS exact/below/multiple gold thresholds, remainder, growing threshold, no manual buying, duplicate reward/reload protection and faction isolation')
 
-// Previously purchased chests retain their receipts. Only the remaining balance is converted.
+// Unsupported purchase receipts are rejected. Current receipts retain all unspent balance.
 const legacy = JSON.parse(serializePlayerSave(game.save))
 
 for (const progress of Object.values(legacy.factions)) {
@@ -60,8 +60,11 @@ for (const progress of Object.values(legacy.factions)) {
     }
   }
 }
-settleReward({ progress: legacy.factions.rus, transaction: { id: 'legacy-unspent', gold: 50, xp: 0, reason: 'fixture' } })
-const migrated = createProgressionGame({ save: parsePlayerSave(JSON.stringify(legacy)) })
+throws(() => parsePlayerSave(JSON.stringify(legacy)), /invalid-player-save/)
+const unspent = JSON.parse(serializePlayerSave(game.save))
+
+settleReward({ progress: unspent.factions.nvidra, transaction: { id: 'unspent', gold: 50, xp: 0, reason: 'fixture' } })
+const migrated = createProgressionGame({ save: parsePlayerSave(JSON.stringify(unspent)) })
 
 strictEqual(migrated.progress().chests.length, 7)
 strictEqual(migrated.progress().wallet.gold, 35)
@@ -71,20 +74,21 @@ const migratedJson = serializePlayerSave(migrated.save)
 deepStrictEqual(JSON.parse(serializePlayerSave(createProgressionGame({ save: parsePlayerSave(migratedJson) }).save)), JSON.parse(migratedJson))
 const corrupt = JSON.parse(migratedJson)
 
-corrupt.factions.rus.chests.at(-1).price++
+corrupt.factions.nvidra.chests.at(-1).price++
 throws(() => parsePlayerSave(JSON.stringify(corrupt)), /invalid-player-save/)
-console.log('PASS legacy purchases and unspent balance conversion preserve offers/receipts and never duplicate chests')
+console.log('PASS old purchases rejected; current unspent balance conversion preserves offers/receipts without duplicate chests')
 
 // Real combat reward command generates the chest immediately, before any polling or UI action.
 const liveGame = createProgressionGame({ save: createPlayerSave() })
 
-liveGame.selectFaction('rus')
+liveGame.selectFaction('nvidra')
 for (const chest of liveGame.progress().chests) {
   liveGame.chooseCard(chest.id, chest.cards[0].id)
 }
 const input = liveGame.prepare()
 const enemyIds = Object.keys(input.profile.armies[input.redArmyId].units)
 
+settleReward({ progress: liveGame.progress(), transaction: { id: 'almost-chest', gold: 12, xp: 0, reason: 'fixture' } })
 liveGame.rewardKill(input.battleId, enemyIds[0])
 strictEqual(liveGame.progress().chests.length, 3)
 liveGame.rewardKill(input.battleId, enemyIds[1])
@@ -107,7 +111,7 @@ const { talentEconomyEffects } = load('src/game/talents/talentEconomyEffects.ts'
 const { progressionConfig } = load('src/game/progression/progressionConfig.ts')
 const oldBaseEffect = talentEconomyEffects['BASE-1']
 
-discountGame.selectFaction('rus')
+discountGame.selectFaction('nvidra')
 settleReward({ progress: discountGame.progress(), transaction: { id: 'discount-fixture', gold: 19, xp: progressionConfig.xpBase, reason: 'fixture' } })
 talentEconomyEffects['BASE-1'] = [{ kind: 'economy', event: 'chest-discount', value: 3 }]
 discountGame.talents().purchase('BASE-1')

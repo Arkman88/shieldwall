@@ -106,6 +106,14 @@ button:disabled { opacity: .45; cursor: default; }
 
 .campaign-game[hidden] { display:none; }
 
+.boss-health { position:absolute; z-index:6; top:90px; left:50%; transform:translateX(-50%); width:min(440px,40vw); padding:10px 14px; border:1px solid #50616b; border-radius:8px; background:#101820e8; pointer-events:none; }
+.boss-health-heading { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px 10px; margin-bottom:8px; }
+.boss-health-heading b { width:100%; order:-1; text-align:center; font-size:17px; letter-spacing:.1em; }
+.boss-health-heading span { font-size:10px; }
+.boss-health-track { height:12px; overflow:hidden; border-radius:3px; background:#050a0f; }
+.boss-health-fill { height:100%; transition:width .1s linear; }
+@media(max-width:650px) { .boss-health { top:126px; width:calc(100% - 32px); max-width:440px; } }
+
 .campaign-menu { overflow:auto; display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:6vw; flex:1; min-height:0; padding:4vh 6vw; background:radial-gradient(ellipse at 20% 70%,#2d697044,transparent 65%); }
 .campaign-menu-intro > small { color:#75cba8; font:10px system-ui; letter-spacing:.18em; }
 .campaign-menu-intro h2 { font-size:clamp(24px,3.4vw,54px); line-height:1.2; color:#e0edf5; }
@@ -131,10 +139,6 @@ button:disabled { opacity: .45; cursor: default; }
 .encounter-briefing li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding:10px 12px; background:#1b3342; border:1px solid #3e6072; }
 .encounter-briefing li span { font-size:12px; color:#c0c4ac; }
 .encounter-hint { padding:12px; border-left:3px solid #6ec9b4; background:#1c3543; }
-.encounter-route-choices { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
-.encounter-route-choices > h2, .encounter-route-choices > p { grid-column:1/-1; margin:0; }
-.encounter-route-choices > div { padding:16px; border:1px solid #776a47; }
-.encounter-route-choices .encounter-briefing h2 { font-size:24px; }
 .battle-report { max-width:960px; margin:100px auto 140px; padding:24px; color:#dae6ee; text-align:left; background:#152633; border:1px solid #486e82; }
 .battle-report > h2 { margin:8px 0 20px; }
 .battle-report > p { font:12px/1.6 system-ui; color:#c0c4ac; }
@@ -145,7 +149,7 @@ button:disabled { opacity: .45; cursor: default; }
 .campaign-history { overflow:auto; }
 .campaign-history details[open] { columns:auto; }
 .campaign-history .battle-report { margin:12px 0; padding:12px; }
-@media(max-width:800px) { .encounter-route-choices { grid-template-columns:1fr; }.battle-report { margin:110px 12px 150px; padding:12px; }.encounter-briefing li { flex-direction:column; } }
+@media(max-width:800px) { .battle-report { margin:110px 12px 150px; padding:12px; }.encounter-briefing li { flex-direction:column; } }
 .campaign-briefing:has(.encounter-briefing) { flex:none; width:100%; box-sizing:border-box; max-height:none; overflow:visible; justify-content:flex-start; align-items:stretch; }
 .campaign-stage > .battle-report { flex-shrink:0; }
 

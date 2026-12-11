@@ -1,9 +1,9 @@
 import { MathUtils, type PerspectiveCamera } from 'three'
 
 export type CameraMode = 'free' | 'overview'
-type CameraControllerInput = { canvas: HTMLCanvasElement; camera: PerspectiveCamera; onClick: (event: PointerEvent) => void }
+type CameraControllerInput = { canvas: HTMLCanvasElement; camera: PerspectiveCamera; onClick: (event: PointerEvent) => void; getHorizontalBounds?: () => { minX: number; maxX: number } }
 
-export const createCameraController = ({ canvas, camera, onClick }: CameraControllerInput) => {
+export const createCameraController = ({ canvas, camera, onClick, getHorizontalBounds }: CameraControllerInput) => {
   let pointerId: number | null = null
   let lastX = 0
   let lastY = 0
@@ -28,8 +28,11 @@ export const createCameraController = ({ canvas, camera, onClick }: CameraContro
       lastY = event.clientY
       distance += Math.hypot(dx, dy)
       if (mode === 'free') {
-        camera.position.x -= dx * .035
-        camera.position.z += dy * .035
+        const bounds = getHorizontalBounds?.()
+        const nextX = camera.position.x - dx * .035
+
+        camera.position.x = bounds === undefined ? nextX : MathUtils.clamp(nextX, bounds.minX, bounds.maxX)
+        camera.position.z -= dy * .035
         look()
       }
     }

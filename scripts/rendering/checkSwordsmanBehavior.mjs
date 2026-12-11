@@ -27,7 +27,7 @@ for (const encounter of (firstOnly ? legacyTacticalCampaign.encounters.slice(0, 
     const game = createProgressionGame({ save: createPlayerSave() })
     let nextId = 10000
 
-    game.selectFaction('rus')
+    game.selectFaction('nvidra')
     game.progress().campaignDefinition = structuredClone(legacyTacticalCampaign)
     const commander = createArmyCommander({ roster: game.roster(), createId: () => `sprite-test:${nextId++}`, ruleset: 'army-progression-v1' })
 
@@ -47,7 +47,7 @@ for (const encounter of (firstOnly ? legacyTacticalCampaign.encounters.slice(0, 
     const renderer = createUnitRenderer({ scene, resources, getVisualDefinition: unit => {
       const definition = rendered.getVisualDefinition(unit)
       const participant = rendered.getParticipant(input.battleId, unit.id)
-      const sprite = participant?.factionId === 'rus' ? legacySpriteDefinitions[`rus-${participant.classId}-sprite`] : undefined
+      const sprite = participant?.factionId === 'nvidra' ? legacySpriteDefinitions[`rus-${participant.classId}-sprite`] : undefined
 
       return { ...definition, sprite }
     } })

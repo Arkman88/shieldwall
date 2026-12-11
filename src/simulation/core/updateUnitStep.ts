@@ -1,4 +1,6 @@
 import { applyTalentBlessing } from '../combat/applyTalentBlessing'
+import { resolveUnitMovement } from '../movement/resolveUnitMovement'
+import { getTerrainSpeedFactor } from '../world/terrain/getTerrainSpeedFactor'
 import { resolveUnitDefinition } from '../definitions/resolveUnitDefinition'
 import { type UnitState } from '../entities/units/unitState'
 import { type SimulationContext } from './simulationContext'
@@ -16,8 +18,9 @@ import { type SimulationObserver } from '../observation/simulationObserver'
 
 export const updateUnitStep = (context: SimulationContext, u: UnitState, dt: number, observer?: SimulationObserver): void => {
   if (u.alive) {
-    const baseDefinition = resolveUnitDefinition(u, context.config.unitDefinitions)
-    const def = (u.talentSlowSeconds ?? 0) > 0 ? { ...baseDefinition, speed: baseDefinition.speed * .85 } : baseDefinition
+    const def = resolveUnitDefinition(u, context.config.unitDefinitions)
+    const speedFactor = getTerrainSpeedFactor(context.config.heightMap, u.x, u.z) * ((u.talentSlowSeconds ?? 0) > 0 ? .85 : 1)
+    const movementSpeed = def.speed * speedFactor
 
     if (context.config.armySetup.mode === 'prepared' && context.config.armySetup.ruleset === 'army-progression-v1') {
       u.talentBlessingSeconds = Math.max(0, (u.talentBlessingSeconds ?? 0) - dt)
@@ -75,18 +78,18 @@ export const updateUnitStep = (context: SimulationContext, u: UnitState, dt: num
 
       if (withinFormationLeash(u, slot, context.config.behaviorDefinitions[u.behaviorId ?? u.kind]!.formationLeash)) {
         // Preserve direct approach in this same turn when the grid route is empty or complete.
-        if (followRoute(context, u, def.speed, dt) === false) {
-          followFormationSlot(u, approachPoint(context, u, target), def.speed, dt)
+        if (followRoute(context, u, movementSpeed, dt) === false) {
+          followFormationSlot(u, approachPoint(context, u, target), movementSpeed, dt)
         }
       } else {
         u.diagnostic.decisionReason = 'repositioning'
-        followFormationSlot(u, slot, def.speed, dt)
+        followFormationSlot(u, slot, movementSpeed, dt)
       }
     } else if (u.targetId === null && canFollowLastKnown(context, u, context.battleGroups.some(g => g.id === u.groupId && g.combatUntil > context.elapsed))) {
       u.diagnostic.decisionReason = 'following_last_known'
       u.diagnostic.movementRequested = true
-      if (followRoute(context, u, def.speed, dt) === false) {
-        followFormationSlot(u, u.lastKnownTarget, def.speed, dt)
+      if (followRoute(context, u, movementSpeed, dt) === false) {
+        followFormationSlot(u, u.lastKnownTarget, movementSpeed, dt)
       }
     } else if (context.config.behaviorDefinitions[u.behaviorId ?? u.kind]!.support && u.targetId === null && (u.interruptedUntil === undefined || u.interruptedUntil < context.elapsed)) {
       // This support search remains independent from the visible-allies search in decide.
@@ -103,14 +106,14 @@ export const updateUnitStep = (context: SimulationContext, u: UnitState, dt: num
       } else if (ally) {
         u.diagnostic.decisionReason = 'approaching'
         u.diagnostic.movementRequested = true
-        if (followRoute(context, u, def.speed, dt) === false) {
-          followFormationSlot(u, ally, def.speed, dt)
+        if (followRoute(context, u, movementSpeed, dt) === false) {
+          followFormationSlot(u, ally, movementSpeed, dt)
         }
       } else {
-        followFormationSlot(u, groupSlot(context, u), def.speed, dt)
+        followFormationSlot(u, groupSlot(context, u), movementSpeed, dt)
       }
     } else {
-      followFormationSlot(u, groupSlot(context, u), def.speed, dt)
+      followFormationSlot(u, groupSlot(context, u), movementSpeed, dt)
     }
     u.diagnostic.holdingAttackRange = u.diagnostic.decisionReason === 'attacking' || u.diagnostic.decisionReason === 'holding_attack_range'
     u.x += u.knockVx * dt
@@ -124,6 +127,9 @@ export const updateUnitStep = (context: SimulationContext, u: UnitState, dt: num
     }
     if (Math.abs(u.knockVz) < .02) {
       u.knockVz = 0
+    }
+    if (u.alive) {
+      resolveUnitMovement(context, u, u.diagnostic.stepX, u.diagnostic.stepZ, u.diagnostic.movementRequested && Math.hypot(u.vx, u.vz) > 0)
     }
   }
 }

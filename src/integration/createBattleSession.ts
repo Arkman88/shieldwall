@@ -1,4 +1,5 @@
 import { factions } from '../data/factions/factions'
+import corporations from '../data/corporations/corporations.json'
 import { unitClasses } from '../game/units/unitClasses'
 import { createArmyBattleController } from './createArmyBattleController'
 import { createBattleRenderer } from '../rendering/core/createBattleRenderer'
@@ -13,6 +14,8 @@ import { createBattleSnapshot } from './createBattleSnapshot'
 import { createBattleStore } from './createBattleStore'
 import { downloadDiagnostics } from './downloadDiagnostics'
 import { type BattleConfig, type BattleSession, type BattleSnapshot } from './battleSessionTypes'
+import { type PrepareBattleInput } from '../game/battles/battleTypes'
+import campaignTransitionConfig from './campaignTransitionConfig.json'
 
 type BattleSessionInput = { container: HTMLElement; config?: BattleConfig }
 
@@ -38,6 +41,8 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
   let damageLogThrottle = 0
   let uiClock = 0
   let finishPending = false
+  let travel: { elapsed: number; fromX: number; toX: number } | undefined
+  let travelPaused = false
   const log = (text: string): void => {
     messages.unshift({ id: ++messageId, text })
     messages.length = Math.min(messages.length, 16)
@@ -47,12 +52,15 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
     const base = createBattleSnapshot({ context, paused: runner.clock.paused, speed: runner.clock.simulationSpeed, debug, selectedId, selectedGroupId, messages, counters: diagnostics.counters })
     const participant = selectedId === null ? undefined : armyController?.getParticipant(armyController.battleId!, selectedId)
     const unit = selectedId === null ? undefined : context.unitById.get(selectedId)
+    const boss = armyController?.getBossSnapshot() ?? null
 
     if (base.selectedUnit !== null && participant !== undefined && unit?.definition !== undefined) {
-      base.selectedUnit = { ...base.selectedUnit, faction: factions[participant.factionId].name, className: unitClasses[participant.classId].name, persistentId: participant.unitInstanceId, stats: { ...unit.definition } }
+      base.selectedUnit = { ...base.selectedUnit, faction: factions[participant.factionId].name, className: boss?.unitInstanceId === participant.unitInstanceId ? boss.name : factions[participant.factionId].units[participant.classId]?.name ?? unitClasses[participant.classId].name, persistentId: participant.unitInstanceId, stats: { ...unit.definition } }
     }
     return {
       ...base,
+      ...(travel === undefined ? {} : { travel: travel.elapsed * 1000 < campaignTransitionConfig.pauseMilliseconds ? 'waiting' as const : 'moving' as const }),
+      ...(boss === null ? {} : { boss: { ...boss, corporationName: corporations[boss.factionId].name, accent: corporations[boss.factionId].accent } }),
       ...(armyController === undefined ? {} : {
         armyBattle: {
           battleId: armyController.battleId!, state: armyController.state,
@@ -140,6 +148,23 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
     }
   }
   const runner = createSimulationRunner({ context, observer, onFrame: deltaSeconds => {
+    if (travel !== undefined && travelPaused === false) {
+      const waiting = travel.elapsed * 1000 < campaignTransitionConfig.pauseMilliseconds
+      const elapsed = travel.elapsed + deltaSeconds
+      const progress = Math.max(0, Math.min(1, (elapsed * 1000 - campaignTransitionConfig.pauseMilliseconds) / campaignTransitionConfig.travelMilliseconds))
+      const smooth = progress * progress * (3 - 2 * progress)
+
+      travel.elapsed = elapsed
+      battleRenderer.setRoutePosition(travel.fromX + (travel.toX - travel.fromX) * smooth)
+      if (progress >= 1) {
+        travel = undefined
+        armyController?.markRunning()
+        runner.resume()
+      }
+      if (travel === undefined || waiting !== (elapsed * 1000 < campaignTransitionConfig.pauseMilliseconds)) {
+        publish()
+      }
+    }
     armyController?.synchronizeUpgrades()
     uiClock += deltaSeconds
     if (selectedId !== null && context.unitById.get(selectedId)?.alive !== true) {
@@ -168,9 +193,11 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
     }
   } })
   const store = createBattleStore(snapshot())
-  const battleRenderer = createBattleRenderer({ container, simulationView: createSimulationRenderView(context), onUnitSelect: selectUnit, getVisualDefinition: armyController?.getVisualDefinition, battlefieldArena: config.armyBattle?.playtest?.ruleset === 'army-progression-v1' ? config.armyBattle.arena : undefined })
+  const battleRenderer = createBattleRenderer({ container, simulationView: createSimulationRenderView(context), onUnitSelect: selectUnit, getVisualDefinition: armyController?.getVisualDefinition, getUnitKey: armyController?.getUnitKey, battlefieldArena: config.armyBattle?.playtest?.ruleset === 'army-progression-v1' ? config.armyBattle.arena : undefined })
   const reset = (nextConfig: BattleConfig = { armySize: context.config.armySize }): void => {
     if (disposed === false) {
+      travel = undefined
+      travelPaused = false
       selectedId = null
       selectedGroupId = null
       finishPending = false
@@ -200,6 +227,7 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
       }
       battleRenderer.setSelectedUnit(null)
       battleRenderer.reset()
+      battleRenderer.setRoutePosition(context.config.heightMap?.worldOffsetX ?? 0)
       diagnostics.reset()
       log(armyController === undefined ? `Начался бой ${nextConfig.armySize} на ${nextConfig.armySize}. Групповое наступление + индивидуальный бой.` : 'Начался следующий технический бой Руси против Орды.')
       publish()
@@ -207,7 +235,7 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
   }
 
   diagnostics.reset()
-  log(armyController === undefined ? `Начался бой ${config.armySize} на ${config.armySize}. Групповое наступление + индивидуальный бой.` : config.armyBattle?.playtest === undefined ? 'NVIDRA против AMAZEON: технический сценарий с нейтральными правилами.' : 'NVIDRA против AMAZEON: внутренний плейтест army-v1, нейтральные фракционные бонусы.')
+  log(armyController === undefined ? `Начался бой ${config.armySize} на ${config.armySize}. Групповое наступление + индивидуальный бой.` : config.armyBattle?.playtest === undefined ? 'Начался бой корпоративных подразделений: технический сценарий с нейтральными правилами.' : 'Начался бой корпоративных подразделений: внутренний плейтест army-v1, нейтральные фракционные бонусы.')
   if (config.armyBattle?.playtest !== undefined) {
     runner.pause()
   }
@@ -215,6 +243,31 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
   return {
     subscribe: store.subscribe, getSnapshot: store.getSnapshot,
     ...(armyController === undefined ? {} : {
+      continueCampaignBattle: (input: PrepareBattleInput) => {
+        const fromX = context.config.heightMap?.worldOffsetX ?? 0
+
+        if (disposed === false && armyController.state === 'settled') {
+          const next = armyController.prepare(input)
+
+          if (next.ok) {
+            config = { ...config, armyBattle: input }
+            runner.reset()
+            runner.pause()
+            finishPending = false
+            selectedId = null
+            selectedGroupId = null
+            messages.length = 0
+            Object.assign(combat, { damage: 0, critical: 0, heals: 0, pushes: 0 })
+            diagnostics.reset()
+            battleRenderer.reset(true)
+            travel = { elapsed: 0, fromX, toX: context.config.heightMap?.worldOffsetX ?? 0 }
+            travelPaused = false
+            publish()
+          } else {
+            throw new Error(JSON.stringify(next.issues))
+          }
+        }
+      },
       getArmyProfile: () => structuredClone(armyController.profile),
       getBattleResult: () => armyController.result,
       abandonArmyBattle: () => {
@@ -260,13 +313,15 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
     },
     pause: () => {
       if (disposed === false) {
+        travelPaused = true
         runner.pause()
         publish()
       }
     },
     resume: () => {
       if (disposed === false) {
-        if (armyController === undefined || armyController.state === 'running' || armyController.state === 'prepared') {
+        travelPaused = false
+        if (travel === undefined && (armyController === undefined || armyController.state === 'running' || armyController.state === 'prepared')) {
           runner.resume()
         }
         publish()
@@ -305,6 +360,7 @@ export const createBattleSession = ({ container, config = { armySize: 20 } }: Ba
     },
     dispose: () => {
       if (disposed === false) {
+        travel = undefined
         armyController?.discard(armyController.battleId!)
         disposed = true
         runner.dispose()

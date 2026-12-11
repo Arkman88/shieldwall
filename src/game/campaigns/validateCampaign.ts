@@ -1,4 +1,6 @@
 import { getMissionPathLengths } from './getMissionPathLengths'
+import { battlefieldMaps } from '../../data/terrain/battlefieldMaps'
+import { isTerrainDefinition } from '../terrain/isTerrainDefinition'
 import { factions } from '../../data/factions/factions'
 import { unitClasses } from '../units/unitClasses'
 import { validateAbilities } from '../../simulation/abilities/validateAbilities'
@@ -10,13 +12,16 @@ export const validateCampaign = ({ id, version, name, encounters, reward, routeV
 
   if (id.length > 0 && name.length > 0 && Number.isSafeInteger(version) && version > 0 && encounters.length > 0 && encounters.at(-1)?.kind === 'boss' && rewards.every(value => Number.isSafeInteger(value) && value >= 0) && (completionReward === undefined || Object.values(completionReward).every(value => Number.isSafeInteger(value) && value >= 0))) {
     for (const [index, encounter] of encounters.entries()) {
-      const { id, enemyFaction, arena, groups, reward } = encounter
+      const { id, enemyFaction, arena, groups, reward, terrain } = encounter
+      const validTerrain = terrain === undefined || (isTerrainDefinition(terrain) && battlefieldMaps[terrain.mapId].arena.x === arena.x && battlefieldMaps[terrain.mapId].arena.z === arena.z)
       const nextIds = encounter.nextEncounterIds ?? (encounters[index + 1] === undefined ? [] : [encounters[index + 1]!.id])
       const validRoute = new Set(nextIds).size === nextIds.length && nextIds.every(nextId => encounters.findIndex(({ id }) => id === nextId) > index)
         && (nextIds.length > 0 || encounter.kind === 'boss')
       const validFaction = enemyFaction === 'player' || enemyFaction === 'opponent' || Object.hasOwn(factions, enemyFaction)
+      const bossGroups = groups.filter(({ boss }) => boss === true)
+      const validBoss = bossGroups.length === 0 || (encounter.kind === 'boss' && bossGroups.length === 1 && bossGroups.every(({ count, growthPerCampaign }) => count === 1 && growthPerCampaign === 0))
 
-      if (id.length > 0 && ids.has(id) === false && ['battle', 'elite', 'boss'].includes(encounter.kind) && validRoute && validFaction && Number.isFinite(arena.x) && arena.x > 0 && Number.isFinite(arena.z) && arena.z > 0 && groups.length > 0 && [reward.gold, reward.firstVictoryGold].every(value => Number.isSafeInteger(value) && value >= 0)) {
+      if (id.length > 0 && ids.has(id) === false && ['battle', 'elite', 'boss'].includes(encounter.kind) && validRoute && validFaction && validBoss && validTerrain && Number.isFinite(arena.x) && arena.x > 0 && Number.isFinite(arena.z) && arena.z > 0 && groups.length > 0 && [reward.gold, reward.firstVictoryGold].every(value => Number.isSafeInteger(value) && value >= 0)) {
         ids.add(id)
         for (const { classId, count, growthPerCampaign, leaderAbilities = [], modifiers = [], placement } of groups) {
           const valid = Object.hasOwn(unitClasses, classId) && Number.isSafeInteger(count) && count > 0 && Number.isSafeInteger(growthPerCampaign) && growthPerCampaign >= 0

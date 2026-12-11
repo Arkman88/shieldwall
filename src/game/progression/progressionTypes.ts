@@ -5,7 +5,7 @@ import { type ArmyProfile, type ClassId, type FactionId } from '../army/armyType
 export type Hero = { simulationSpeed: 1 | 2 | 4; level: number; xp: number; talentPoints: number; levelHistory: { level: number; rewardId: string }[] }
 export type Transaction = { id: string; gold: number; xp: number; reason: string }
 export type RewardCard = { id: string; kind: 'recruit'; classId: ClassId; count: number; rarity: string }
-export type ChestOffer = { cardCount: number; entries: { classId: ClassId; rarity: string; count: number; chance: number }[] }
+export type ChestOffer = { uniqueClasses?: boolean; cardCount: number; entries: { classId: ClassId; rarity: string; count: number; chance: number }[] }
 export type XpCurve = { base: number; perLevel: number }
 export type Chest = { offer: ChestOffer; extraChoices?: number; recruitBonusPercent?: number; id: string; seed: number; offeredAtLevel: number; cards: RewardCard[]; chosen: string | null; price: number }
 export type FactionProgress = {

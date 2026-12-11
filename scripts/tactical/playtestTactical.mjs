@@ -28,11 +28,11 @@ for (const seed of [1, 77, 20261210]) {
         const game = createProgressionGame({ save: createPlayerSave() })
         let nextId = 10000
 
-        game.selectFaction('rus')
+        game.selectFaction('nvidra')
         game.progress().campaignDefinition = structuredClone(legacyTacticalCampaign)
         const army = game.roster()
         const commander = createArmyCommander({ roster: army, createId: () => `playtest:${nextId++}`, ruleset: 'army-progression-v1' })
-        const budget = composition.reduce((sum, [classId, count]) => sum + count * 20 * (['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(factions.rus.units[classId].rarity) + 1), 0)
+        const budget = composition.reduce((sum, [classId, count]) => sum + count * 20 * (['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(factions.nvidra.units[classId].rarity) + 1), 0)
 
         strictEqual(budget, 360)
         for (const [classId, count] of composition) {

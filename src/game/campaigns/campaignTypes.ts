@@ -1,7 +1,9 @@
 import { type ClassId, type FactionId, type ArmyGroup, type StatModifier } from '../army/armyTypes'
 import { type AbilityDefinition } from '../../simulation/abilities/abilityTypes'
+import { type TerrainDefinition } from '../terrain/terrainTypes'
 
 export type EncounterDefinition = {
+  terrain?: TerrainDefinition
   id: string
   name: string
   description?: string
@@ -10,6 +12,7 @@ export type EncounterDefinition = {
   nextEncounterIds?: readonly string[]
   enemyFaction: 'opponent' | 'player' | FactionId
   groups: readonly {
+    boss?: boolean
     classId: ClassId
     count: number
     growthPerCampaign: number

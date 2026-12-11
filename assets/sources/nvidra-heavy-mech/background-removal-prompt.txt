@@ -1,0 +1,1 @@
+Remove opaque white/gray background and grid lines only; preserve 2048x768 canvas, 24 poses, opaque white armor and soft green ground smash effects. Output transparent RGBA.

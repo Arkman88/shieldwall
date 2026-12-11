@@ -2,12 +2,13 @@ import { factions } from '../../../data/factions/factions'
 import { type SimulationContext } from '../../../simulation/core/simulationContext'
 import { type SimulationObserver } from '../../../simulation/observation/simulationObserver'
 import { type BattleBinding } from '../battleTypes'
+import { type BattleBoss } from '../../bosses/bossTypes'
 import { type BattleReport, type BattleGroupReport } from './battleReportTypes'
 
-type ReportCollectorInput = { context: SimulationContext; binding: BattleBinding }
+type ReportCollectorInput = { context: SimulationContext; binding: BattleBinding; boss?: BattleBoss }
 
 // Owns lifetime counters for one battle. Observing events never changes the simulation or RNG.
-export const createBattleReportCollector = ({ context, binding }: ReportCollectorInput) => {
+export const createBattleReportCollector = ({ context, binding, boss }: ReportCollectorInput) => {
   const startedAt = context.elapsed
   const groups = new Map<number, BattleGroupReport>()
   const members = new Map<number, number[]>()
@@ -46,12 +47,12 @@ export const createBattleReportCollector = ({ context, binding }: ReportCollecto
     groups.set(runtimeGroupId, { armyId, groupId, side, className: '', deployed: 0, survivors: 0, losses: 0, damage: 0, healing: 0, averageLifetimeSeconds: 0 })
     members.set(runtimeGroupId, [])
   }
-  for (const { runtimeId, classId, factionId } of binding.participants) {
+  for (const { runtimeId, classId, factionId, unitInstanceId } of binding.participants) {
     const unit = context.unitById.get(runtimeId)
     const group = unit === undefined ? undefined : groups.get(unit.groupId)
 
     if (unit !== undefined && group !== undefined) {
-      group.className = factions[factionId].units[classId]?.name ?? classId
+      group.className = boss?.unitInstanceId === unitInstanceId ? boss.name : factions[factionId].units[classId]?.name ?? classId
       group.deployed++
       unitGroups.set(runtimeId, group)
       members.get(unit.groupId)?.push(runtimeId)

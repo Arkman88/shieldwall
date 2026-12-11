@@ -78,7 +78,7 @@ export const legacyTacticalCampaign: CampaignDefinition = {
         tacticalHint: 'Решите, кого устранить первым: контроллер, огневые платформы или ремонтный дрон. Защитная фаза короткая — подготовьте прикрытие для затяжного боя.',
         groups: [
           {
-            classId: 'spearman', count: 1, growthPerCampaign: 0,
+            classId: 'spearman', count: 1, growthPerCampaign: 0, boss: true,
             placement: { anchor: { x: -10, z: 0 }, columns: 1, gapMeters: .5 },
             modifiers: [{ id: 'warlord-health', stat: 'hp', operation: 'multiply', value: 3 }, { id: 'warlord-damage', stat: 'dmg', operation: 'multiply', value: 1.3 }],
             leaderAbilities: [

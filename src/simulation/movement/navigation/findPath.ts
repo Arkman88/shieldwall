@@ -2,6 +2,7 @@ import { type UnitState } from '../../entities/units/unitState'
 import { type SimulationContext } from '../../core/simulationContext'
 import { hexDistance, inBounds, key, worldToAxial, type Hex } from '../../world/hex/hex'
 import { occupiedPenalty } from './occupiedPenalty'
+import { getTerrainPathCost } from '../../world/terrain/getTerrainPathCost'
 
 const dirs: readonly Hex[] = [{ q: 1, r: 0 }, { q: 1, r: -1 }, { q: 0, r: -1 }, { q: -1, r: 0 }, { q: -1, r: 1 }, { q: 0, r: 1 }]
 
@@ -38,7 +39,7 @@ export const findPath = (context: SimulationContext, start: Pick<UnitState, 'x' 
           const nk = key(n)
 
           if (inBounds(n, config) && closed.has(nk) === false) {
-            const tentative = (gScore.get(ck) ?? Infinity) + 1 + occupiedPenalty(context, n)
+            const tentative = (gScore.get(ck) ?? Infinity) + 1 + occupiedPenalty(context, n) + getTerrainPathCost(config, current, n)
 
             if (tentative < (gScore.get(nk) ?? Infinity)) {
               came.set(nk, ck)

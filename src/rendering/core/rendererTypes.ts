@@ -9,6 +9,7 @@ export type BattleRendererInput = {
   simulationView: SimulationRenderView
   onUnitSelect?: (unitId: number | null) => void
   getVisualDefinition?: (unit: ObservedUnit) => UnitVisualDefinition
+  getUnitKey?: (unit: ObservedUnit) => string
 }
 
 export type RendererMetrics = {
@@ -36,7 +37,8 @@ export type BattleRenderer = {
   start: () => void
   stop: () => void
   resize: () => void
-  reset: () => void
+  reset: (preserveUnits?: boolean) => void
+  setRoutePosition: (offsetX: number) => void
   setDebug: (enabled: boolean) => void
   setCameraMode: (mode: CameraMode) => void
   setSelectedUnit: (unitId: number | null) => void

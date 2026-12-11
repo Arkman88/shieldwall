@@ -3,6 +3,7 @@ import { unitClasses } from '../units/unitClasses'
 import { isAbilityDefinition } from '../../simulation/abilities/isAbilityDefinition'
 import { unitStatKeys } from '../../simulation/definitions/unitStatKeys'
 import { type CampaignDefinition } from './campaignTypes'
+import { isTerrainDefinition } from '../terrain/isTerrainDefinition'
 
 // Validate the saved snapshot before passing it to the typed catalog validator.
 export const isCampaignDefinition = (input: unknown): input is CampaignDefinition => {
@@ -19,12 +20,14 @@ export const isCampaignDefinition = (input: unknown): input is CampaignDefinitio
     && isRecord(input.reward) && typeof input.reward.gold === 'number' && typeof input.reward.xp === 'number' && typeof input.reward.chests === 'number'
     && Array.isArray(input.encounters)) {
     return input.encounters.every(encounter => isRecord(encounter) && typeof encounter.id === 'string' && typeof encounter.name === 'string'
+      && (encounter.terrain === undefined || isTerrainDefinition(encounter.terrain))
       && (encounter.description === undefined || typeof encounter.description === 'string') && (encounter.tacticalHint === undefined || typeof encounter.tacticalHint === 'string')
       && (encounter.nextEncounterIds === undefined || (Array.isArray(encounter.nextEncounterIds) && encounter.nextEncounterIds.every(id => typeof id === 'string')))
       && ['battle', 'elite', 'boss'].includes(String(encounter.kind)) && typeof encounter.enemyFaction === 'string'
       && isRecord(encounter.arena) && typeof encounter.arena.x === 'number' && typeof encounter.arena.z === 'number'
       && isRecord(encounter.reward) && typeof encounter.reward.gold === 'number' && typeof encounter.reward.firstVictoryGold === 'number'
       && Array.isArray(encounter.groups) && encounter.groups.every(group => isRecord(group)
+        && (group.boss === undefined || typeof group.boss === 'boolean')
         && typeof group.classId === 'string' && Object.hasOwn(unitClasses, group.classId)
         && typeof group.count === 'number' && typeof group.growthPerCampaign === 'number'
         && (group.leaderAbilities === undefined || (Array.isArray(group.leaderAbilities) && group.leaderAbilities.every(isAbilityDefinition)))

@@ -3,32 +3,64 @@ import { type SimulationContext } from '../core/simulationContext'
 import { buildSpatialIndex } from '../world/spatial/buildSpatialIndex'
 import { querySpatial } from '../world/spatial/querySpatial'
 import { clamp } from '../../core/math/clamp'
+import { armyProgressionRules } from '../rules/armyProgressionRules'
+import { collisionRules } from './collisionRules'
+import { resolveUnitMovement } from './resolveUnitMovement'
 
 export const separate = (context: SimulationContext): void => {
   const alive = context.units.filter(u => u.alive)
+  const { armySetup, separationCellSize } = context.config
+  const allyGapMeters = armySetup.mode === 'prepared' && armySetup.ruleset === 'army-progression-v1' ? armyProgressionRules.allyGapMeters : 0
+  const { contactEpsilonMeters, separationPasses, spacingPasses } = collisionRules
+  let overlapsRemain = true
 
-  for (let pass = 0; pass < 4; pass++) {
+  for (let pass = 0; pass < separationPasses && (pass < spacingPasses || overlapsRemain); pass++) {
     const index = buildSpatialIndex(alive, context.config.separationCellSize)
 
+    overlapsRemain = false
     for (const a of alive) {
-      const candidates = querySpatial(context, index, a.x, a.z, context.config.separationCellSize * 1.5, context.config.separationCellSize)
+      const candidates = querySpatial(context, index, a.x, a.z, separationCellSize * 1.5 + allyGapMeters, separationCellSize)
 
       for (const b of candidates) {
         if (b.id > a.id) {
-          let dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz)
-          const min = resolveUnitDefinition(a, context.config.unitDefinitions).radius + resolveUnitDefinition(b, context.config.unitDefinitions).radius
+          const dx = b.x - a.x
+          const dz = b.z - a.z
+          const distance = Math.hypot(dx, dz)
+          const physicalDistance = resolveUnitDefinition(a, context.config.unitDefinitions).radius + resolveUnitDefinition(b, context.config.unitDefinitions).radius
+          const preferredDistance = physicalDistance + (a.side === b.side ? allyGapMeters : 0)
+          const physicalOverlap = distance < physicalDistance - contactEpsilonMeters
+          const nx = distance > contactEpsilonMeters ? dx / distance : 1
+          const nz = distance > contactEpsilonMeters ? dz / distance : 0
+          const correction = physicalOverlap ? (physicalDistance - distance) / 2 + contactEpsilonMeters : Math.min((preferredDistance - distance) * .35, .07)
+          const startAX = a.x
+          const startAZ = a.z
+          const startBX = b.x
+          const startBZ = b.z
 
-          if ((d >= min) === false) {
-            if (d < .001) {
-              dx = .01
-              d = .01
+          if (physicalOverlap || (pass < spacingPasses && distance < preferredDistance)) {
+            a.x -= nx * correction
+            a.z -= nz * correction
+            resolveUnitMovement(context, a, startAX, startAZ)
+            {
+              const bCorrection = physicalOverlap ? Math.max(0, physicalDistance - Math.hypot(b.x - a.x, b.z - a.z)) + contactEpsilonMeters : correction
+
+              b.x += nx * bCorrection
+              b.z += nz * bCorrection
+              resolveUnitMovement(context, b, startBX, startBZ)
             }
-            const overlap = Math.min((min - d) * .35, .07), nx = dx / d, nz = dz / d
+            if (physicalOverlap) {
+              const remainingDistance = Math.hypot(b.x - a.x, b.z - a.z)
+              const remainingOverlap = physicalDistance - remainingDistance
+              const currentX = a.x
+              const currentZ = a.z
 
-            a.x -= nx * overlap
-            a.z -= nz * overlap
-            b.x += nx * overlap
-            b.z += nz * overlap
+              if (remainingOverlap > contactEpsilonMeters) {
+                a.x -= nx * (remainingOverlap + contactEpsilonMeters)
+                a.z -= nz * (remainingOverlap + contactEpsilonMeters)
+                resolveUnitMovement(context, a, currentX, currentZ)
+              }
+            }
+            overlapsRemain ||= physicalOverlap
           }
         }
       }

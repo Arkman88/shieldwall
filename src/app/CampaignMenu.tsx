@@ -36,7 +36,7 @@ export const CampaignMenu = ({ game, onStart, onContinue, openMap = false }: Cam
   return <section className="campaign-menu" aria-label="Главное меню">
     <div className="campaign-menu-intro">
       <small>ЗЕМЛЯ ПОСЛЕ ЧЕЛОВЕЧЕСТВА</small>
-      <h2>Восемь ИИ.<br />Одно будущее Земли.</h2>
+      <h2>{Object.keys(corporations).length} ИИ.<br />Одно будущее Земли.</h2>
       <p>Человечество исчезло. Корпоративные ИИ ведут машинные цивилизации в борьбу за уцелевшую инфраструктуру. Их распределённые сознания не привязаны к одному корпусу.</p>
     </div>
     {step === 'race' ? <div className="campaign-race-selection">

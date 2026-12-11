@@ -257,6 +257,43 @@ strictEqual(spriteVisual.spriteAnimation.sprite.material, spriteVisual.spriteAni
 spriteUnit.vx = 1
 updatePose(5)
 strictEqual(spriteVisual.spriteAnimation.sprite.material, spriteVisual.spriteAnimation.materials[8], 'new movement restarts the walk cycle')
+// Cadence follows speed without resetting the gait; brief navigation stops retain the step.
+spriteUnit.vx = .5
+updatePose(5.22)
+strictEqual(spriteVisual.spriteAnimation.sprite.material, spriteVisual.spriteAnimation.materials[9], 'half speed advances gait by half the simulation interval')
+strictEqual(spriteVisual.spriteAnimation.sprite.geometry, spriteVisual.spriteAnimation.rightGeometry, 'walking faces travel even when the target is behind')
+spriteUnit.vx = 2
+updatePose(5.33)
+strictEqual(spriteVisual.spriteAnimation.sprite.material, spriteVisual.spriteAnimation.materials[11], 'acceleration advances the existing phase')
+spriteUnit.vx = 0
+updatePose(5.38)
+strictEqual(spriteVisual.spriteAnimation.sprite.material, spriteVisual.spriteAnimation.materials[11], 'brief stops hold the planted step')
+spriteUnit.vx = .04
+updatePose(5.4)
+strictEqual(spriteVisual.spriteAnimation.moving, false, 'tiny velocity cannot restart a stopped gait')
+spriteUnit.vx = 1
+updatePose(5.41)
+strictEqual(spriteVisual.spriteAnimation.sprite.material, spriteVisual.spriteAnimation.materials[11], 'short stop resumes the same step')
+updatePose(5.52)
+strictEqual(spriteVisual.spriteAnimation.sprite.material, spriteVisual.spriteAnimation.materials[12], 'resumed gait continues advancing')
+spriteUnit.vx = -.01
+updatePose(5.53)
+strictEqual(spriteVisual.spriteAnimation.sprite.geometry, spriteVisual.spriteAnimation.leftGeometry, 'idle can face its target')
+spriteUnit.vx = 0
+updatePose(5.8)
+strictEqual(spriteVisual.spriteAnimation.sprite.material, spriteVisual.spriteAnimation.materials[0], 'settled stop returns to idle')
+const gaitAtFrameRate = frameRate => {
+  const state = { ...spriteVisual.spriteAnimation, moving: false, lastElapsed: undefined, lastMovingAt: -Infinity, walkTime: 0 }
+
+  spriteUnit.vx = .7
+  for (let index = 0; index <= frameRate; index++) {
+    updateUnitSprite({ unit: spriteUnit, spriteAnimation: state, elapsed: 10 + index / frameRate })
+  }
+  return state.walkTime
+}
+
+ok(Math.abs(gaitAtFrameRate(30) - gaitAtFrameRate(144)) < 1e-10, 'cadence covers the same cycle fraction at different render frame rates')
+console.log('PASS: speed-dependent continuous gait, travel facing, brief stop recovery, movement threshold and frame-rate independence')
 spriteVisual.resources.dispose()
 strictEqual(spriteResources.stats().textures, 16, 'second unit retains shared textures')
 secondSpriteVisual.resources.dispose()

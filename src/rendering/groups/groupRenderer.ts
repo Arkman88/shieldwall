@@ -1,6 +1,7 @@
 import { BoxGeometry, BufferGeometry, EdgesGeometry, Group, Line, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, RingGeometry, DoubleSide, Vector3, type Scene } from 'three'
 import { type ResourceManager } from '../resources/resourceManager'
 import { type SimulationRenderView } from '../core/simulationRenderView'
+import { getTerrainHeight } from '../../simulation/world/terrain/getTerrainHeight'
 
 type GroupRendererInput = { scene: Scene; resources: ResourceManager }
 
@@ -18,7 +19,7 @@ export const createGroupRenderer = ({ scene, resources }: GroupRendererInput) =>
   box.dispose()
   scene.add(root)
   root.visible = false
-  return { update: ({ battleGroups }: SimulationRenderView) => {
+  return { update: ({ battleGroups, config: { heightMap } }: SimulationRenderView) => {
     for (const [id, visual] of instances) {
       if (battleGroups.some(group => group.id === id) === false) {
         root.remove(visual.bounds, visual.anchor, visual.heading)
@@ -33,11 +34,11 @@ export const createGroupRenderer = ({ scene, resources }: GroupRendererInput) =>
         instances.set(group.id, visual)
         root.add(visual.bounds, visual.anchor, visual.heading)
       }
-      visual.bounds.position.set(group.pos.x, .5, group.pos.z)
+      visual.bounds.position.set(group.pos.x, getTerrainHeight(heightMap, group.pos.x, group.pos.z) + .5, group.pos.z)
       visual.bounds.scale.set(Math.max(.01, group.size.x), .8, Math.max(.01, group.size.z))
       visual.anchor.rotation.x = -Math.PI / 2
-      visual.anchor.position.set(group.anchor.x, .08, group.anchor.z)
-      visual.heading.position.set(group.pos.x, .1, group.pos.z)
+      visual.anchor.position.set(group.anchor.x, getTerrainHeight(heightMap, group.anchor.x, group.anchor.z) + .08, group.anchor.z)
+      visual.heading.position.set(group.pos.x, getTerrainHeight(heightMap, group.pos.x, group.pos.z) + .1, group.pos.z)
       visual.heading.scale.set(1, 1, Math.max(.5, Math.hypot(group.anchor.x - group.pos.x, group.anchor.z - group.pos.z)))
       visual.heading.rotation.y = Math.atan2(group.anchor.x - group.pos.x, group.anchor.z - group.pos.z)
     }

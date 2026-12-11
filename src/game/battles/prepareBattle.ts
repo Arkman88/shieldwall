@@ -1,4 +1,7 @@
 import { resolveEvolutionAbilities } from '../evolutions/resolveEvolutionAbilities'
+import { resolveBossStats } from '../bosses/resolveBossStats'
+import { battlefieldMaps } from '../../data/terrain/battlefieldMaps'
+import { isTerrainDefinition } from '../terrain/isTerrainDefinition'
 import { resolveEvolutionModifiers } from '../evolutions/resolveEvolutionModifiers'
 import { resolveTalentModifiers } from '../talents/resolveTalentModifiers'
 import { resolveProgressionBase } from '../progression/resolveProgressionBase'
@@ -10,12 +13,25 @@ import { resolveEffectiveStats } from '../army/resolveEffectiveStats'
 import { type PrepareBattleInput, type PreparationResult, type PreparationIssue, type PreparedBattle } from './battleTypes'
 import { type UnitDefinition } from '../../simulation/definitions/unitDefinition'
 
-export const prepareBattle = ({ profile, battleId, blueArmyId, redArmyId, arena, technical, playtest, learnedTalentsByArmy = {}, abilitiesByUnit = {} }: PrepareBattleInput): PreparationResult => {
+export const prepareBattle = ({ profile, battleId, blueArmyId, redArmyId, arena, technical, playtest, boss, terrain, learnedTalentsByArmy = {}, abilitiesByUnit = {} }: PrepareBattleInput): PreparationResult => {
   const issues: PreparationIssue[] = []
   const battle: PreparedBattle = { battleId, setup: { mode: 'prepared', ruleset: playtest === undefined ? 'legacy-prototype' : playtest.ruleset ?? 'army-v1', ...(playtest === undefined ? {} : { seed: playtest.seed }), sides: { blue: { groups: [] }, red: { groups: [] } } }, armyRevisions: [], participants: [], groups: [] }
   const positions: { armyId: string; unitInstanceId: string; x: number; z: number; radius: number }[] = []
   const persistentIds = new Set<string>()
+  const battlefield = terrain === undefined ? undefined : battlefieldMaps[terrain.mapId]
 
+  if (terrain !== undefined && (isTerrainDefinition(terrain) === false || battlefield === undefined || battlefield.arena.x !== arena.x || battlefield.arena.z !== arena.z)) {
+    issues.push({ code: 'invalid-roster', armyId: blueArmyId, detail: 'Unknown battlefield map or mismatched map bounds' })
+  }
+  if (boss !== undefined) {
+    const unit = profile.armies[redArmyId]?.units[boss.unitInstanceId]
+    const valid = unit !== undefined && unit.factionId === boss.factionId && unit.life === 'alive'
+      && boss.id.length > 0 && boss.name.length > 0 && Number.isFinite(boss.visualScale) && boss.visualScale > 0
+
+    if (valid === false) {
+      issues.push({ code: 'invalid-roster', armyId: redArmyId, unitInstanceId: boss.unitInstanceId, detail: 'Invalid boss binding' })
+    }
+  }
   if (playtest !== undefined && (Number.isSafeInteger(playtest.seed) === false || technical !== undefined)) {
     issues.push({ code: 'invalid-roster', armyId: blueArmyId, detail: 'Invalid playtest seed or incompatible technical mode' })
   }
@@ -85,6 +101,9 @@ export const prepareBattle = ({ profile, battleId, blueArmyId, redArmyId, arena,
               } catch (error) {
                 issue('unresolved-stat', String(error))
               }
+              if (stats !== undefined) {
+                stats = resolveBossStats({ definition: stats, boss, unitInstanceId })
+              }
               if (stats !== undefined && layoutValid) {
                 const spacing = stats.radius * 2 + gapMeters
                 const formationOffset = { x: Math.floor(slot / columns) * spacing * (side === 'blue' ? 1 : -1), z: (slot % columns - (columns - 1) / 2) * spacing }
@@ -143,6 +162,9 @@ export const prepareBattle = ({ profile, battleId, blueArmyId, redArmyId, arena,
         }
       }
     }
+  }
+  if (boss !== undefined && battle.participants.some(({ armyId, unitInstanceId }) => armyId === redArmyId && unitInstanceId === boss.unitInstanceId) === false) {
+    issues.push({ code: 'invalid-roster', armyId: redArmyId, unitInstanceId: boss.unitInstanceId, detail: 'Boss must be an enemy battle participant' })
   }
   return issues.length === 0 ? { ok: true, battle } : { ok: false, issues }
 }

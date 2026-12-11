@@ -9,18 +9,21 @@ import { unitVisualDefinitions } from './unitVisualDefinitions'
 import { type UnitVisualDefinition } from './unitVisualDefinition'
 import { type UnitVisualState } from './unitVisualState'
 import { type ObservedUnit } from '../../simulation/observation/simulationView'
+import { getTerrainHeight } from '../../simulation/world/terrain/getTerrainHeight'
 
 type UnitRendererInput = {
   scene: Scene
   resources: ResourceManager
   getVisualDefinition?: (unit: ObservedUnit) => UnitVisualDefinition
+  getUnitKey?: (unit: ObservedUnit) => string
 }
 
-export const createUnitRenderer = ({ scene, resources, getVisualDefinition = ({ kind }) => unitVisualDefinitions[kind]! }: UnitRendererInput) => {
-  const instances = new Map<number, UnitVisualState>()
-  const definitions = new Map<number, UnitVisualDefinition>()
-  const ratios = new Map<number, number>()
+export const createUnitRenderer = ({ scene, resources, getVisualDefinition = ({ kind }) => unitVisualDefinitions[kind]!, getUnitKey = ({ id }) => String(id) }: UnitRendererInput) => {
+  const instances = new Map<string, UnitVisualState>()
+  const definitions = new Map<string, UnitVisualDefinition>()
+  const ratios = new Map<string, number>()
   const animation = createAnimationController()
+  const keys = new Set<string>()
   let hpBarUpdates = 0
   const clear = (): void => {
     for (const visual of instances.values()) {
@@ -30,40 +33,48 @@ export const createUnitRenderer = ({ scene, resources, getVisualDefinition = ({ 
     definitions.clear()
     ratios.clear()
     animation.clear()
+    keys.clear()
   }
-  const update = ({ units, unitById, elapsed }: SimulationRenderView, deltaSeconds: number): void => {
+  const update = ({ units, unitById, elapsed, config: { heightMap } }: SimulationRenderView, deltaSeconds: number): void => {
+    keys.clear()
+    for (const unit of units) {
+      keys.add(getUnitKey(unit))
+    }
     for (const [id, visual] of instances) {
-      if (unitById.has(id) === false) {
+      if (keys.has(id) === false) {
         disposeUnitVisual(visual)
         instances.delete(id)
         definitions.delete(id)
         ratios.delete(id)
-        animation.remove(id)
+        animation.remove(visual.mesh.userData.unitId)
       }
     }
     for (const unit of units) {
+      const key = getUnitKey(unit)
       const definition = getVisualDefinition(unit)
-      const existing = instances.get(unit.id)
+      const existing = instances.get(key)
       const ratio = Math.max(0, Math.min(1, unit.hp / unit.max))
       let visual = existing
 
-      if (existing !== undefined && definitions.get(unit.id) !== definition) {
+      if (existing !== undefined && definitions.get(key) !== definition) {
         disposeUnitVisual(existing)
         animation.remove(unit.id)
-        ratios.delete(unit.id)
+        ratios.delete(key)
         visual = undefined
       }
       if (visual === undefined) {
         visual = createUnitVisual({ unit, visualDefinition: definition, scene, resources: resources.createScope() })
-        instances.set(unit.id, visual)
-        definitions.set(unit.id, definition)
+        instances.set(key, visual)
+        definitions.set(key, definition)
       }
-      visual.mesh.position.set(unit.x, 0, unit.z)
-      if (ratios.get(unit.id) !== ratio) {
+      visual.mesh.userData.unitId = unit.id
+      visual.mesh.userData.unitKey = key
+      visual.mesh.position.set(unit.x, getTerrainHeight(heightMap, unit.x, unit.z), unit.z)
+      if (ratios.get(key) !== ratio) {
         visual.bar.scale.x = ratio
         visual.bar.position.x = -.41 * (1 - ratio)
         visual.bar.material.color.set(ratio > .5 ? 0x79c77a : ratio > .25 ? 0xe2b65d : 0xd95e55)
-        ratios.set(unit.id, ratio)
+        ratios.set(key, ratio)
         hpBarUpdates++
       }
       animation.update({ unit, visual, deltaSeconds, elapsed })
@@ -77,8 +88,9 @@ export const createUnitRenderer = ({ scene, resources, getVisualDefinition = ({ 
   const pickable = ({ units }: SimulationRenderView): Object3D[] => {
     const objects: Object3D[] = []
 
-    for (const { id, alive } of units) {
-      const visual = instances.get(id)
+    for (const unit of units) {
+      const { alive } = unit
+      const visual = instances.get(getUnitKey(unit))
 
       if (alive && visual !== undefined) {
         objects.push(visual.mesh)
@@ -87,5 +99,5 @@ export const createUnitRenderer = ({ scene, resources, getVisualDefinition = ({ 
     return objects
   }
 
-  return { update, clear, pickable, hpUpdates: () => hpBarUpdates, count: () => instances.size }
+  return { update, clear, resetAnimation: animation.clear, pickable, hpUpdates: () => hpBarUpdates, count: () => instances.size }
 }

@@ -1,0 +1,299 @@
+{
+  "source": "assets/sources/indeks-bulldozer/original.png",
+  "sourceSha256": "a72465262de2a42a9fc4cf0f42eaa22e48e2f34af584c4c1c9655b5d2c2541e2",
+  "processedSource": "assets/sources/indeks-bulldozer/transparent-sheet.png",
+  "processedSourceSha256": "d9fcb8bf6497f47d55dbc31207b8bd1a60e1beeadcbbbd1352d7fb3f8e6b36bb",
+  "sourceSize": [
+    2048,
+    768
+  ],
+  "frameSize": [
+    320,
+    320
+  ],
+  "groundY": 288,
+  "visualScale": 2,
+  "baseWorldSize": 2.5,
+  "missingAnimations": [
+    "block",
+    "death"
+  ],
+  "excluded": "Eighth column: blade tips reach the right canvas edge and are clipped in the source.",
+  "processing": "Crop, shared chassis baseline, invisible alpha cleanup and transparent padding; no per-frame resizing.",
+  "backgroundRemoval": "imagegen; prompt stored beside original.png",
+  "frames": [
+    {
+      "file": "walk_01.png",
+      "sourceRectangle": [
+        0,
+        0,
+        267,
+        225
+      ],
+      "offset": [
+        32,
+        108
+      ]
+    },
+    {
+      "file": "walk_02.png",
+      "sourceRectangle": [
+        267,
+        0,
+        523,
+        225
+      ],
+      "offset": [
+        43,
+        108
+      ]
+    },
+    {
+      "file": "walk_03.png",
+      "sourceRectangle": [
+        523,
+        0,
+        778,
+        225
+      ],
+      "offset": [
+        43,
+        108
+      ]
+    },
+    {
+      "file": "walk_04.png",
+      "sourceRectangle": [
+        778,
+        0,
+        1034,
+        225
+      ],
+      "offset": [
+        42,
+        107
+      ]
+    },
+    {
+      "file": "walk_05.png",
+      "sourceRectangle": [
+        1034,
+        0,
+        1290,
+        225
+      ],
+      "offset": [
+        42,
+        108
+      ]
+    },
+    {
+      "file": "walk_06.png",
+      "sourceRectangle": [
+        1290,
+        0,
+        1544,
+        225
+      ],
+      "offset": [
+        42,
+        108
+      ]
+    },
+    {
+      "file": "walk_07.png",
+      "sourceRectangle": [
+        1544,
+        0,
+        1800,
+        225
+      ],
+      "offset": [
+        40,
+        108
+      ]
+    },
+    {
+      "file": "attack_01.png",
+      "sourceRectangle": [
+        0,
+        250,
+        267,
+        485
+      ],
+      "offset": [
+        32,
+        102
+      ]
+    },
+    {
+      "file": "attack_02.png",
+      "sourceRectangle": [
+        267,
+        250,
+        523,
+        485
+      ],
+      "offset": [
+        43,
+        102
+      ]
+    },
+    {
+      "file": "attack_03.png",
+      "sourceRectangle": [
+        523,
+        250,
+        778,
+        485
+      ],
+      "offset": [
+        43,
+        100
+      ]
+    },
+    {
+      "file": "attack_04.png",
+      "sourceRectangle": [
+        778,
+        250,
+        1034,
+        485
+      ],
+      "offset": [
+        42,
+        96
+      ]
+    },
+    {
+      "file": "attack_05.png",
+      "sourceRectangle": [
+        1034,
+        250,
+        1290,
+        485
+      ],
+      "offset": [
+        42,
+        83
+      ]
+    },
+    {
+      "file": "attack_06.png",
+      "sourceRectangle": [
+        1290,
+        250,
+        1544,
+        485
+      ],
+      "offset": [
+        42,
+        84
+      ]
+    },
+    {
+      "file": "attack_07.png",
+      "sourceRectangle": [
+        1544,
+        250,
+        1800,
+        485
+      ],
+      "offset": [
+        40,
+        102
+      ]
+    },
+    {
+      "file": "hit_01.png",
+      "sourceRectangle": [
+        0,
+        510,
+        267,
+        745
+      ],
+      "offset": [
+        32,
+        100
+      ]
+    },
+    {
+      "file": "hit_02.png",
+      "sourceRectangle": [
+        267,
+        510,
+        523,
+        745
+      ],
+      "offset": [
+        43,
+        100
+      ]
+    },
+    {
+      "file": "hit_03.png",
+      "sourceRectangle": [
+        523,
+        510,
+        778,
+        745
+      ],
+      "offset": [
+        43,
+        99
+      ]
+    },
+    {
+      "file": "hit_04.png",
+      "sourceRectangle": [
+        778,
+        510,
+        1034,
+        745
+      ],
+      "offset": [
+        42,
+        99
+      ]
+    },
+    {
+      "file": "hit_05.png",
+      "sourceRectangle": [
+        1034,
+        510,
+        1290,
+        745
+      ],
+      "offset": [
+        42,
+        99
+      ]
+    },
+    {
+      "file": "hit_06.png",
+      "sourceRectangle": [
+        1290,
+        510,
+        1544,
+        745
+      ],
+      "offset": [
+        42,
+        100
+      ]
+    },
+    {
+      "file": "hit_07.png",
+      "sourceRectangle": [
+        1544,
+        510,
+        1800,
+        745
+      ],
+      "offset": [
+        40,
+        100
+      ]
+    }
+  ]
+}

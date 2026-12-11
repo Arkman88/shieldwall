@@ -1,0 +1,338 @@
+{
+  "source": "assets/sources/nvidra-singularity/original.png",
+  "sourceSha256": "78e535fa5b2aeab958c2b043588bd2aaa372431c5fb8fe6750ed24bd8cbd17ba",
+  "processedSource": "assets/sources/nvidra-singularity/transparent-sheet.png",
+  "processedSourceSha256": "5ddba31df0d92fae69e11eb844567bbe725f70a08d92068b753f9aa39ae291bb",
+  "sourceSize": [
+    2048,
+    768
+  ],
+  "frameSize": [
+    320,
+    320
+  ],
+  "groundY": 288,
+  "visualScale": 2,
+  "baseWorldSize": 2.5,
+  "missingAnimations": [
+    "block",
+    "death"
+  ],
+  "excluded": null,
+  "processing": "Crop, shared chassis baseline, invisible alpha cleanup and transparent padding; no per-frame resizing.",
+  "backgroundRemoval": "imagegen; prompt stored beside original.png",
+  "frames": [
+    {
+      "file": "walk_01.png",
+      "sourceRectangle": [
+        14,
+        5,
+        243,
+        210
+      ],
+      "offset": [
+        46,
+        99
+      ]
+    },
+    {
+      "file": "walk_02.png",
+      "sourceRectangle": [
+        270,
+        5,
+        499,
+        210
+      ],
+      "offset": [
+        46,
+        99
+      ]
+    },
+    {
+      "file": "walk_03.png",
+      "sourceRectangle": [
+        526,
+        5,
+        754,
+        210
+      ],
+      "offset": [
+        46,
+        99
+      ]
+    },
+    {
+      "file": "walk_04.png",
+      "sourceRectangle": [
+        783,
+        5,
+        1011,
+        210
+      ],
+      "offset": [
+        47,
+        99
+      ]
+    },
+    {
+      "file": "walk_05.png",
+      "sourceRectangle": [
+        1039,
+        5,
+        1267,
+        210
+      ],
+      "offset": [
+        47,
+        99
+      ]
+    },
+    {
+      "file": "walk_06.png",
+      "sourceRectangle": [
+        1296,
+        5,
+        1523,
+        210
+      ],
+      "offset": [
+        48,
+        99
+      ]
+    },
+    {
+      "file": "walk_07.png",
+      "sourceRectangle": [
+        1551,
+        5,
+        1779,
+        210
+      ],
+      "offset": [
+        47,
+        99
+      ]
+    },
+    {
+      "file": "walk_08.png",
+      "sourceRectangle": [
+        1807,
+        5,
+        2035,
+        210
+      ],
+      "offset": [
+        47,
+        99
+      ]
+    },
+    {
+      "file": "attack_01.png",
+      "sourceRectangle": [
+        15,
+        260,
+        242,
+        480
+      ],
+      "offset": [
+        47,
+        98
+      ]
+    },
+    {
+      "file": "attack_02.png",
+      "sourceRectangle": [
+        271,
+        260,
+        498,
+        480
+      ],
+      "offset": [
+        47,
+        97
+      ]
+    },
+    {
+      "file": "attack_03.png",
+      "sourceRectangle": [
+        526,
+        260,
+        755,
+        480
+      ],
+      "offset": [
+        46,
+        97
+      ]
+    },
+    {
+      "file": "attack_04.png",
+      "sourceRectangle": [
+        783,
+        260,
+        1011,
+        480
+      ],
+      "offset": [
+        47,
+        97
+      ]
+    },
+    {
+      "file": "attack_05.png",
+      "sourceRectangle": [
+        1038,
+        260,
+        1271,
+        480
+      ],
+      "offset": [
+        46,
+        89
+      ]
+    },
+    {
+      "file": "attack_06.png",
+      "sourceRectangle": [
+        1287,
+        260,
+        1535,
+        480
+      ],
+      "offset": [
+        39,
+        82
+      ]
+    },
+    {
+      "file": "attack_07.png",
+      "sourceRectangle": [
+        1549,
+        260,
+        1779,
+        480
+      ],
+      "offset": [
+        45,
+        88
+      ]
+    },
+    {
+      "file": "attack_08.png",
+      "sourceRectangle": [
+        1807,
+        260,
+        2035,
+        480
+      ],
+      "offset": [
+        47,
+        98
+      ]
+    },
+    {
+      "file": "hit_01.png",
+      "sourceRectangle": [
+        14,
+        520,
+        242,
+        750
+      ],
+      "offset": [
+        46,
+        102
+      ]
+    },
+    {
+      "file": "hit_02.png",
+      "sourceRectangle": [
+        271,
+        520,
+        500,
+        750
+      ],
+      "offset": [
+        47,
+        88
+      ]
+    },
+    {
+      "file": "hit_03.png",
+      "sourceRectangle": [
+        519,
+        520,
+        759,
+        750
+      ],
+      "offset": [
+        39,
+        78
+      ]
+    },
+    {
+      "file": "hit_04.png",
+      "sourceRectangle": [
+        774,
+        520,
+        1016,
+        750
+      ],
+      "offset": [
+        38,
+        78
+      ]
+    },
+    {
+      "file": "hit_05.png",
+      "sourceRectangle": [
+        1032,
+        520,
+        1272,
+        750
+      ],
+      "offset": [
+        40,
+        78
+      ]
+    },
+    {
+      "file": "hit_06.png",
+      "sourceRectangle": [
+        1288,
+        520,
+        1528,
+        750
+      ],
+      "offset": [
+        40,
+        79
+      ]
+    },
+    {
+      "file": "hit_07.png",
+      "sourceRectangle": [
+        1553,
+        520,
+        1780,
+        750
+      ],
+      "offset": [
+        49,
+        88
+      ]
+    },
+    {
+      "file": "hit_08.png",
+      "sourceRectangle": [
+        1807,
+        520,
+        2035,
+        750
+      ],
+      "offset": [
+        47,
+        102
+      ]
+    }
+  ]
+}
